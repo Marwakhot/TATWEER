@@ -372,6 +372,7 @@ def seed(db) -> None:
     past_window = (at(past.starts_on, 9), at(past.ends_on, 22))
     cur_window = (at(current.starts_on, 9), min(NOW - timedelta(hours=1), at(current.ends_on, 22)))
     holder_past_stamped: list[PassportHolder] = []
+    holder_cur_stamped: list[PassportHolder] = []
 
     def pick_stalls(pool, weights_for, n):
         chosen, available = [], list(pool)
@@ -401,6 +402,8 @@ def seed(db) -> None:
             stamped_biz.add((s.business_id, ts))
         if n_past:
             holder_past_stamped.append(h)
+        if n_cur:
+            holder_cur_stamped.append(h)
         for s in pick_stalls(past_stalls, lambda s: stall_weights[biz_index[s.business_id]], n_past):
             ts = rand_between(*past_window)
             db.add(Stamp(passport_holder_id=h.id, business_id=s.business_id, source="stall", stall_id=s.id,
@@ -408,7 +411,7 @@ def seed(db) -> None:
             stamped_biz.add((s.business_id, ts))
         followed = set()
         for bid, ts in sorted(stamped_biz, key=lambda x: x[1]):
-            if bid not in followed and R.random() < 0.4:
+            if bid not in followed and R.random() < 0.12:
                 followed.add(bid)
                 f = Follow(passport_holder_id=h.id, business_id=bid, source="stamp")
                 f.created_at = ts
@@ -442,6 +445,8 @@ def seed(db) -> None:
         mk_event(1, "Sadu weaving afternoon", "عصرية نسج السدو", "workshop", ["crafts", "heritage"],
                  at(after_past + timedelta(days=270), 15), 3, "completed", 80, 2),
     ]
+    festival_event = mk_event(2, "Festival cooking demo", "عرض طبخ في المهرجان", "workshop", ["farms_food", "family"],
+                              at(TODAY - timedelta(days=2), 17), 2, "completed", 30, 2)
     future_specs = [
         (0, "Festival week farm visit", "زيارة المزرعة في أسبوع المهرجان", "farm_visit", ["farms_food"], 4, 3, "published", 50, 3),
         (3, "Liwa sunrise dunes tour", "جولة شروق كثبان ليوا", "tour", ["desert_nature", "adventure"], 20, 3, "published", 150, 2),
@@ -486,6 +491,19 @@ def seed(db) -> None:
             if status == "checked_in" and e.gives_stamp:
                 db.add(Stamp(passport_holder_id=h.id, business_id=e.host_business_id, source="event", event_id=e.id,
                              stamped_at=checked))
+    for h in R.sample(holder_cur_stamped, min(len(holder_cur_stamped), 25)):
+        t = tier_for(stamp_counts.get(h.id, 0))
+        disc = t.discount_percent if t else Decimal(0)
+        unit = money(festival_event.base_price_aed * (100 - disc) / 100)
+        checked = R.random() < 0.8
+        ts = festival_event.starts_at + timedelta(minutes=R.randint(-15, 20))
+        db.add(Booking(event_id=festival_event.id, passport_holder_id=h.id, party_size=2,
+                       tier_id_at_booking=t.id if t else None, discount_percent_applied=disc, unit_price_aed=unit,
+                       total_aed=money(unit * 2), ticket_code=ticket(), status="checked_in" if checked else "no_show",
+                       checked_in_at=ts if checked else None))
+        if checked:
+            db.add(Stamp(passport_holder_id=h.id, business_id=festival_event.host_business_id, source="event",
+                         event_id=festival_event.id, stamped_at=ts))
     for e in future_events:
         if e.status != "published":
             continue
@@ -556,8 +574,10 @@ def seed(db) -> None:
             total += money(p.price_aed * q)
         cc = code_by_biz.get(b.id) if R.random() < 0.45 else None
         phone = R.choice(repeat_phones) if k % 3 == 0 else f"+9715088{R.randint(10000, 99999)}"
-        holder_id = R.choice(holder_past_stamped).id if (holder_past_stamped and R.random() < 0.3) else None
-        created = rand_between(post_start, NOW - timedelta(hours=2)) if k % 5 else rand_between(*cur_window)
+        during_festival = k % 4 == 0
+        created = rand_between(*cur_window) if during_festival else rand_between(post_start, NOW - timedelta(hours=2))
+        pool = holder_cur_stamped if during_festival else holder_past_stamped
+        holder_id = R.choice(pool).id if (pool and R.random() < (0.7 if during_festival else 0.3)) else None
         roll = R.random()
         status = "fulfilled" if roll < 0.45 else "confirmed" if roll < 0.75 else "pending" if roll < 0.9 else "cancelled"
         order_n += 1

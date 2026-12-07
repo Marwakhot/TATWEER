@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
+from sqlalchemy.exc import DataError, IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import get_settings
@@ -93,6 +94,19 @@ async def http_error_handler(request: Request, exc: StarletteHTTPException):
     return _envelope(request, exc.status_code, _HTTP_CODES.get(exc.status_code, "HTTP_ERROR"), what="resource")
 
 
+@app.exception_handler(IntegrityError)
+async def integrity_error_handler(request: Request, exc: IntegrityError):
+    # A database constraint caught something validation didn't (e.g. a race on a unique key).
+    log.warning("integrity error on %s %s: %s", request.method, request.url.path, exc.orig)
+    return _envelope(request, 409, "CONFLICT")
+
+
+@app.exception_handler(DataError)
+async def data_error_handler(request: Request, exc: DataError):
+    log.warning("data error on %s %s: %s", request.method, request.url.path, exc.orig)
+    return _envelope(request, 422, "VALIDATION_ERROR")
+
+
 @app.exception_handler(Exception)
 async def unhandled_error_handler(request: Request, exc: Exception):
     log.exception("unhandled error on %s %s", request.method, request.url.path)
@@ -102,7 +116,7 @@ async def unhandled_error_handler(request: Request, exc: Exception):
 # ------------------------------------------------------------------ security headers
 
 CSP = (
-    "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; "
+    "default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; "
     "connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; "
     "form-action 'self'; frame-ancestors 'none'"
 )

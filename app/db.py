@@ -51,7 +51,7 @@ def get_engine():
     global _engine, _SessionLocal
     if _engine is None:
         _engine = make_engine(get_settings().database_url)
-        _SessionLocal = sessionmaker(bind=_engine, autoflush=False, expire_on_commit=False)
+        _SessionLocal = sessionmaker(bind=_engine, autoflush=False, expire_on_commit=True)
     return _engine
 
 
@@ -59,7 +59,7 @@ def set_engine(engine) -> None:
     """Used by the test suite to point the app at the test database."""
     global _engine, _SessionLocal
     _engine = engine
-    _SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    _SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=True)
 
 
 def SessionLocal() -> Session:  # noqa: N802 - factory used like a class

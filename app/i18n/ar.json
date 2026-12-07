@@ -57,5 +57,6 @@
   "INVALID_OPENING_HOURS": "ساعات العمل غير صحيحة.",
   "NOT_A_MINOR_ONLY": "موافقة ولي الأمر خاصة بالطلاب دون 18 عامًا.",
   "NOTHING_TO_CERTIFY": "لا توجد ساعات موثقة لإصدار شهادة.",
-  "CANNOT_SUSPEND_ORGANISER_SELF": "لا يمكنك إيقاف حسابك."
+  "CANNOT_SUSPEND_ORGANISER_SELF": "لا يمكنك إيقاف حسابك.",
+  "CONFLICT": "يتعارض هذا مع بيانات موجودة. حدّث الصفحة وحاول مرة أخرى."
 }

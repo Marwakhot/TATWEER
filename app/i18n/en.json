@@ -57,5 +57,6 @@
   "INVALID_OPENING_HOURS": "Opening hours are not valid.",
   "NOT_A_MINOR_ONLY": "Only students under 18 have guardian consent.",
   "NOTHING_TO_CERTIFY": "No verified hours to put on a certificate.",
-  "CANNOT_SUSPEND_ORGANISER_SELF": "You can't suspend yourself."
+  "CANNOT_SUSPEND_ORGANISER_SELF": "You can't suspend yourself.",
+  "CONFLICT": "This conflicts with existing data. Refresh and try again."
 }
