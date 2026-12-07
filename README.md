@@ -9,25 +9,104 @@ The stack is FastAPI, PostgreSQL 16 (local Docker or Supabase), SQLAlchemy 2 and
 
 ---
 
-## 1. Run it
+## 1. Set it up (team with Supabase)
 
-You need Docker Desktop (Windows/macOS) or Docker Engine with the compose plugin (Linux). Nothing else needs to be installed on the host.
+The whole team shares **one Supabase database**. Each person runs the API on their own computer with Docker, and it connects to that shared database.
 
-| Step | Linux / macOS | Windows (PowerShell) |
+Windows commands are shown first. On Mac/Linux, use the `make` version in brackets, e.g. `.\tasks.ps1 up` (`make up`). Run every command from this `rawi` folder: on Windows in **PowerShell** (in File Explorer, open the folder, type `powershell` in the address bar and press Enter), on Mac/Linux in Terminal.
+
+### Step 1: install Docker (everyone, once)
+
+Install **Docker Desktop** (https://www.docker.com/products/docker-desktop/) and start it. Wait until it says it's running. You don't need Python or Postgres on your computer.
+
+### Step 2: create the Supabase database (ONE person, once)
+
+1. In Supabase, click **New project**.
+   - For the **database password**, use only letters and numbers. Symbols like `@ # / :` break the connection string.
+   - Wait a minute or two for the project to finish setting up.
+2. Click **Connect** at the top of the project page, then choose **Session pooler**. Don't use "Direct connection": it needs IPv6, which Docker often doesn't have.
+3. Copy the connection string. It looks like:
+   ```
+   postgresql://postgres.abcdefgh:[YOUR-PASSWORD]@aws-0-eu-central-1.pooler.supabase.com:5432/postgres
+   ```
+4. Turn it into the line Rawi needs, with three changes:
+   - `postgresql://` becomes **`postgresql+psycopg://`**,
+   - `[YOUR-PASSWORD]` becomes your real password (no brackets),
+   - **`?sslmode=require`** is added at the end.
+   ```
+   DATABASE_URL=postgresql+psycopg://postgres.abcdefgh:MyPassword123@aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require
+   ```
+5. Send this line to your teammates **privately** (a direct message, not a public channel and not GitHub). It contains the database password.
+
+### Step 3: create your `.env` file (everyone)
+
+1. Run `.\tasks.ps1 env` (`make env`). This creates a `.env` file with a random secret in it.
+2. Open `.env` in any text editor and replace the `DATABASE_URL=...` line with the line from step 2. Save it.
+
+`.env` is private and is never committed to git. Everyone has their own.
+
+### Step 4: create the tables and demo data (ONE person, once)
+
+```
+.\tasks.ps1 migrate      (make migrate)
+.\tasks.ps1 seed         (make seed)
+```
+
+The first run downloads and builds things, so it can take a few minutes. `seed` prints the demo logins at the end.
+
+Only do this once for the whole team. If `seed` says *"Database already has data"*, someone already did it and you can skip this step.
+
+### Step 5: start it (everyone)
+
+```
+.\tasks.ps1 up           (make up)
+```
+
+Open **http://localhost:8000** and log in as `organiser@rawi.test` with password `demo1234` (other logins in section 2). Interactive API docs are at http://localhost:8000/docs.
+
+To stop it, run `.\tasks.ps1 down` (`make down`). Next time, just run step 5 again.
+
+### All commands
+
+| Command (Windows) | Mac / Linux | What it does |
 |---|---|---|
-| Create `.env` (generates a random `JWT_SECRET`) | `make env` | `./tasks.ps1 env` |
-| Build and start the DB and API | `make up` | `./tasks.ps1 up` |
-| Create the tables, then load the demo data | `make reset` | `./tasks.ps1 reset` |
-| Run the whole demo loop through the API | `make demo` | `./tasks.ps1 demo` |
-| Run the test suite | `make test` | `./tasks.ps1 test` |
-| Follow the API logs (the outbox prints notifications here) | `make logs` | `./tasks.ps1 logs` |
-| Stop | `make down` | `./tasks.ps1 down` |
+| `.\tasks.ps1 env` | `make env` | Creates `.env` (only if it doesn't exist) |
+| `.\tasks.ps1 up` | `make up` | Builds and starts the API at http://localhost:8000 |
+| `.\tasks.ps1 down` | `make down` | Stops it |
+| `.\tasks.ps1 migrate` | `make migrate` | Creates or updates the tables (safe to re-run) |
+| `.\tasks.ps1 seed` | `make seed` | Loads demo data into an empty database |
+| `.\tasks.ps1 logs` | `make logs` | Shows the API logs. Notifications (e.g. guardian consent links) are printed here, since nothing is really sent. |
+| `.\tasks.ps1 test` | `make test` | Runs the tests. They always use a separate local test database, never Supabase. |
+| `.\tasks.ps1 demo` | `make demo` | Runs the whole demo story through the API (see section 3). It changes the demo data. |
+| `.\tasks.ps1 reset` | `make reset` | ⚠️ **Deletes everything** and reloads the demo data. On Supabase this wipes the data for the whole team, so it asks you to type `WIPE` first. |
 
-If PowerShell blocks the script, run `Set-ExecutionPolicy -Scope Process Bypass` once in that window.
+### If something goes wrong
 
-`make reset` drops every table, re-runs all migrations and reseeds. Use it whenever you want a fresh demo.
+| Problem | Fix |
+|---|---|
+| *"running scripts is disabled on this system"* | Run `Set-ExecutionPolicy -Scope Process Bypass` in that PowerShell window, then try again. |
+| *"docker: command not found"* or *"cannot connect to the Docker daemon"* | Start Docker Desktop and wait until it's running. |
+| *"password authentication failed"* | Wrong password in `DATABASE_URL`, or `[YOUR-PASSWORD]` still in it. You can reset the password in Supabase under Project Settings → Database. |
+| *"could not translate host name"* / *"Network is unreachable"* | You copied the "Direct connection" string. Use the **Session pooler** one (step 2). |
+| *"Tenant or user not found"* | The user part must be `postgres.<project-ref>` exactly as Supabase shows it for the pooler. |
+| *"port is already allocated"* (8000) | Something else is using port 8000. Stop it, or run `.\tasks.ps1 down` first. |
+| Login works but pages look empty | Nobody has run step 4 yet (`migrate`, then `seed`). |
 
-Ports are bound to localhost only: the API is at `127.0.0.1:8000` and Postgres at `127.0.0.1:5433` (user `rawi`, password `rawi`, database `rawi`; tests use `rawi_test`).
+### Working without Supabase (optional)
+
+To run everything on your own computer only, skip step 2 and leave the `DATABASE_URL` that `env` created (it points at a local database in Docker). Then run:
+
+```
+.\tasks.ps1 env
+.\tasks.ps1 up
+.\tasks.ps1 reset
+```
+
+### Good to know
+
+- **Supabase is locked down.** The migrations turn on Row Level Security for every table, with no policies, and remove access for Supabase's `anon` and `authenticated` roles. Supabase's auto-generated API and its anon key can read nothing. Everything goes through this API, which does its own login and permission checks.
+- **Uploaded images and documents** are stored by the API on the computer running it (a Docker volume), not in Supabase. So a file uploaded on one teammate's computer won't show on another's. When you deploy, give the API server a persistent disk.
+- **Deploying behind https:** set `APP_BASE_URL=https://your-domain` in `.env`. Links in consent messages, share links and certificate links then use that domain, and cookies are marked secure.
 
 ---
 
@@ -54,9 +133,9 @@ A certificate to verify is at http://localhost:8000/verify/RAWI-DEMO-CERT.
 
 This is the full loop: **organiser approves → business posts a gig → student applies → story session → deliverable approved → order through the creator code → earnings marked paid → dashboard updates.**
 
-**Automated:** run `make reset`, then `make demo`. This runs every step below through the real API and prints what happened, ending with the dashboard numbers before and after.
+**Automated:** run `.\tasks.ps1 demo` (`make demo`) on freshly seeded data. This runs every step below through the real API and prints what happened, ending with the dashboard numbers before and after.
 
-**By hand in the browser** (start with `make reset`; use a private window per account, or log out between steps):
+**By hand in the browser** (on freshly seeded data; use a private window per account, or log out between steps):
 
 1. **Organiser approves a student.** Log in as `organiser@rawi.test` and open **Approvals**. Approve `stu14@rawi.test` (Fatima). Then try `stu08@rawi.test`: it's refused with *"guardian consent required"*.
    - Before you start, note these on the **Dashboard** tab (overview section): *active students* and *youth earnings*.
@@ -86,34 +165,7 @@ This is the full loop: **organiser approves → business posts a gig → student
 
 ---
 
-## 4. Using Supabase (database only)
-
-The FastAPI auth, Alembic migrations and API stay exactly the same. Supabase only hosts PostgreSQL.
-
-1. Create a Supabase project and open **Connect**. Copy the **Session pooler** connection string (port 5432; it works over IPv4).
-2. In `.env`, set `DATABASE_URL` to that string, making two changes:
-   - change the prefix to **`postgresql+psycopg://`**,
-   - add `?sslmode=require` at the end.
-
-   ```
-   DATABASE_URL=postgresql+psycopg://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
-   ```
-   Never commit `.env`; it's git-ignored. The transaction pooler (port 6543) also works, because prepared statements are disabled, but use the session pooler for migrations.
-3. Create the tables: `make migrate` (`./tasks.ps1 migrate`). The second migration also:
-   - enables Row Level Security on every table, with **no policies**,
-   - revokes table access from Supabase's `anon` and `authenticated` roles.
-
-   As a result, Supabase's auto-generated Data API (and the anon key) can read nothing. All access goes through this API, which connects as the table owner.
-4. Optionally load the demo data: `make seed` (`./tasks.ps1 seed`).
-5. **Tests always use the local Docker database** (`rawi_test`). The test suite refuses to run against any database whose name doesn't end in `_test`, so it can never wipe Supabase.
-
-Uploaded files stay on the API server's disk (the `uploads` Docker volume at `/data/uploads`), not in Supabase Storage. When you deploy, give the API a persistent volume.
-
-When you deploy behind https, set `APP_BASE_URL=https://your-domain`. Cookies then become `Secure`, HSTS is sent, and the consent, share and verify links use that domain.
-
----
-
-## 5. For the front-end build
+## 4. For the front-end build
 
 - **Auth.**
   - `POST /api/v1/auth/login` returns `access_token` (a JWT valid for 15 minutes) and the user.
@@ -146,7 +198,7 @@ When you deploy behind https, set `APP_BASE_URL=https://your-domain`. Cookies th
 
 ---
 
-## 6. What is enforced in the API
+## 5. What is enforced in the API
 
 - **Roles and status.** Every portal router returns 403 `WRONG_ROLE` for the wrong role and 403 `ACCOUNT_NOT_ACTIVE` for pending or rejected accounts (except the profile endpoints).
   - Suspended accounts can't log in, and an account's status is re-checked on every request.
@@ -180,7 +232,7 @@ When you deploy behind https, set `APP_BASE_URL=https://your-domain`. Cookies th
 
 ---
 
-## 7. Decisions not covered by the brief
+## 6. Decisions not covered by the brief
 
 These were either confirmed with the product owner or are small calls made during the build.
 
@@ -201,7 +253,7 @@ These were either confirmed with the product owner or are small calls made durin
 
 ---
 
-## 8. Layout and tests
+## 7. Layout and tests
 
 ```
 app/
@@ -218,7 +270,7 @@ tests/               pytest + httpx AsyncClient against a real Postgres (rawi_te
 web/                 throwaway UI
 ```
 
-`make test` runs the full suite. It covers:
+`.\tasks.ps1 test` (`make test`) runs the full suite. It covers:
 - auth and permissions on every router;
 - approvals and consent;
 - QR rotation and tampering;

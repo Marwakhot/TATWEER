@@ -25,6 +25,12 @@ switch ($Task) {
     "seed"    { Invoke-Compose run --rm api python -m scripts.seed }
     "test"    { Invoke-Compose run --rm api pytest -q }
     "reset"   {
+        # reset deletes every table. On a shared database (e.g. Supabase) that wipes the whole team's data.
+        $url = (Get-Content .env | Where-Object { $_ -match '^DATABASE_URL=' }) -replace '^DATABASE_URL=', ''
+        if ($url -notmatch '@db:5432/') {
+            Write-Host "DATABASE_URL is NOT the local Docker database. reset will DELETE ALL DATA in it." -ForegroundColor Red
+            if ((Read-Host "Type WIPE to continue") -cne "WIPE") { Write-Host "Cancelled."; exit 1 }
+        }
         Invoke-Compose run --rm api alembic downgrade base
         Invoke-Compose run --rm api alembic upgrade head
         Invoke-Compose run --rm api python -m scripts.seed

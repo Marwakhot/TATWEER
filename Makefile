@@ -25,6 +25,7 @@ test:
 
 # Drops every table, re-runs all migrations and reseeds (local/dev only).
 reset:
+	@grep -q '^DATABASE_URL=.*@db:5432/' .env || { 	  echo "DATABASE_URL is NOT the local Docker database. reset will DELETE ALL DATA in it."; 	  read -p "Type WIPE to continue: " ans; [ "$$ans" = "WIPE" ] || { echo "Cancelled."; exit 1; }; }
 	$(COMPOSE) run --rm api alembic downgrade base
 	$(COMPOSE) run --rm api alembic upgrade head
 	$(COMPOSE) run --rm api python -m scripts.seed
