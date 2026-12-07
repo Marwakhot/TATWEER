@@ -1,4 +1,4 @@
-.PHONY: env up down build migrate seed test reset logs worker
+.PHONY: env up down build migrate seed test reset demo logs
 
 COMPOSE = docker compose
 
@@ -28,6 +28,10 @@ reset:
 	$(COMPOSE) run --rm api alembic downgrade base
 	$(COMPOSE) run --rm api alembic upgrade head
 	$(COMPOSE) run --rm api python -m scripts.seed
+
+# Runs the whole demo loop through the API (after `make reset`).
+demo:
+	$(COMPOSE) run --rm api python -m scripts.demo_flow
 
 logs:
 	$(COMPOSE) logs -f api

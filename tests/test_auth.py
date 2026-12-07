@@ -137,6 +137,11 @@ async def test_security_headers_present(client):
     assert r.headers["x-content-type-options"] == "nosniff"
     assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
     assert r.headers["referrer-policy"] == "no-referrer"
+    # Pages are strict (no inline or third-party scripts); only the API docs pages are looser.
+    page = await client.get("/index.html")
+    assert "script-src 'self';" in page.headers["content-security-policy"]
+    docs = await client.get("/docs")
+    assert "https://cdn.jsdelivr.net" in docs.headers["content-security-policy"]
 
 
 async def test_login_rate_limit_lockout(client, monkeypatch):

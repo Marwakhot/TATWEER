@@ -1,4 +1,4 @@
-# Windows equivalent of the Makefile:  ./tasks.ps1 <env|up|down|migrate|seed|test|reset|logs>
+# Windows equivalent of the Makefile:  ./tasks.ps1 <env|up|down|migrate|seed|test|reset|demo|logs>
 param([Parameter(Mandatory = $true)][string]$Task)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -10,7 +10,9 @@ function New-EnvFile {
         $bytes = New-Object byte[] 48
         [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
         $secret = [Convert]::ToBase64String($bytes).Replace('+', '-').Replace('/', '_').TrimEnd('=')
-        (Get-Content .env.example) -replace '^JWT_SECRET=.*', "JWT_SECRET=$secret" | Set-Content -Encoding utf8 .env
+        $lines = (Get-Content .env.example) -replace '^JWT_SECRET=.*', "JWT_SECRET=$secret"
+        # UTF-8 without a byte-order mark (Windows PowerShell's -Encoding utf8 adds one, which breaks the first key).
+        [System.IO.File]::WriteAllLines((Join-Path $PSScriptRoot ".env"), $lines, (New-Object System.Text.UTF8Encoding($false)))
         Write-Host ".env created"
     }
 }
@@ -27,6 +29,7 @@ switch ($Task) {
         Invoke-Compose run --rm api alembic upgrade head
         Invoke-Compose run --rm api python -m scripts.seed
     }
+    "demo"    { Invoke-Compose run --rm api python -m scripts.demo_flow }
     "logs"    { Invoke-Compose logs -f api }
-    default   { Write-Error "Unknown task '$Task'. Use env|up|down|migrate|seed|test|reset|logs" }
+    default   { Write-Error "Unknown task '$Task'. Use env|up|down|migrate|seed|test|reset|demo|logs" }
 }
