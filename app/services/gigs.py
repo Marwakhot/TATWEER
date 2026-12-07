@@ -165,6 +165,8 @@ def apply(db: Session, actor: User, student: StudentProfile, gig_id: uuid.UUID, 
     gig = db.scalars(select(Gig).where(Gig.id == gig_id).with_for_update()).first()
     if gig is None or gig.status != "open":
         raise ApiError(409, "GIG_NOT_OPEN") if gig else not_found("gig")
+    if gig.deadline is not None and gig.deadline <= now_utc():
+        raise ApiError(409, "GIG_NOT_OPEN")
     if db.scalar(select(User.status).join(BusinessProfile, BusinessProfile.user_id == User.id)
                  .where(BusinessProfile.id == gig.business_id)) != "active":
         raise ApiError(409, "GIG_NOT_OPEN")

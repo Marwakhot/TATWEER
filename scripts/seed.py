@@ -30,6 +30,26 @@ NOW = now_utc()
 TODAY = dubai_today()
 
 
+
+def _gig_deliverables(title: str) -> list[dict]:
+    t = title.lower()
+    if "tiktok" in t:
+        return [{"type": "video", "count": 3, "platform": "tiktok"}]
+    if "photo" in t:
+        return [{"type": "photo_set", "count": 1, "platform": "instagram"}, {"type": "story", "count": 3, "platform": "snapchat"}]
+    if "voiceover" in t:
+        return [{"type": "video", "count": 1, "platform": "youtube"}]
+    return [{"type": "reel", "count": 2, "platform": "instagram"}]
+
+
+def _gig_skills(title: str) -> list[str]:
+    t = title.lower()
+    if "photo" in t:
+        return ["photography", "copywriting_ar"]
+    if "voiceover" in t:
+        return ["voiceover", "editing"]
+    return ["video", "editing"]
+
 def at(d: date, hour: int = 10, minute: int = 0) -> datetime:
     return datetime.combine(d, time(hour, minute), tzinfo=DUBAI).astimezone(UTC)
 
@@ -276,8 +296,8 @@ def seed(db) -> None:
     for bi, semail, gstatus, cstatus, ten, tar in gig_specs:
         b = B[bi]
         g = Gig(business_id=b.id, title_en=ten, title_ar=tar, brief_en=f"Tell the story of {b.name_en}.",
-                brief_ar=f"احكِ قصة {b.name_ar}.", deliverables=[{"type": "reel", "count": 2, "platform": "instagram"}],
-                skills_needed=["video"] if bi % 2 == 0 else ["photography"], fee_aed=Decimal(R.choice([250, 300, 400, 500])),
+                brief_ar=f"احكِ قصة {b.name_ar}.", deliverables=_gig_deliverables(ten),
+                skills_needed=_gig_skills(ten), fee_aed=Decimal(R.choice([250, 300, 400, 500])),
                 commission_percent=Decimal(R.choice([5, 8, 10, 12])), status=gstatus,
                 deadline=NOW + timedelta(days=R.randint(10, 40)), requires_story_session=True)
         db.add(g)

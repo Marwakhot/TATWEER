@@ -20,7 +20,10 @@ from app.routers.common import PageParams
 from app.schemas.business import ProductOut
 from app.schemas.common import In, Page, Phone
 from app.schemas.views import BusinessPublic, EventPublic
+from app.schemas.creator import ConsentDecisionIn, ConsentView, VerifyOut
 from app.services import attribution
+from app.services import certificates as cert_svc
+from app.services import consent as consent_svc
 from app.services import business as biz_svc
 from app.services.common import dubai_day_after, dubai_day_start, escape_like, now_utc, paginate
 from app.services.notifications import first_name
@@ -141,6 +144,27 @@ def place_order(business_id: uuid.UUID, data: PublicOrderIn, request: Request, d
         request.cookies.get(attribution.REF_COOKIE),
     )
     return PublicOrderOut(reference=order.reference, total_aed=order.total_aed, whatsapp_url=wa)
+
+
+# ------------------------------------------------------------------ guardian consent & certificate verification
+
+@router.get("/consent/{token}", response_model=ConsentView,
+            dependencies=[Depends(ratelimit.limit("consent", 30, 600))])
+def view_consent(token: str, db: Session = Depends(get_db)):
+    """What the guardian needs to decide. The link is one-time and expires after CONSENT_TOKEN_DAYS."""
+    return consent_svc.view_by_token(db, token)
+
+
+@router.post("/consent/{token}", dependencies=[Depends(ratelimit.limit("consent", 30, 600))])
+def decide_consent(token: str, data: ConsentDecisionIn, db: Session = Depends(get_db)):
+    c = consent_svc.decide(db, token, data.decision)
+    return {"status": c.status}
+
+
+@router.get("/verify/{code}", response_model=VerifyOut,
+            dependencies=[Depends(ratelimit.limit("verify", 30, 60))])
+def verify_certificate(code: str, db: Session = Depends(get_db)):
+    return cert_svc.verify(db, code)
 
 
 @top_level.get("/r/{code}")

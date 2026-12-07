@@ -2,9 +2,11 @@ import asyncio
 import contextlib
 import logging
 from contextlib import asynccontextmanager
+from decimal import Decimal
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import ENCODERS_BY_TYPE
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -19,6 +21,10 @@ from app.i18n import pick_lang, translate
 
 log = logging.getLogger("rawi")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+# Money, hours and ratios are exact decimal strings in every response (as pydantic models already
+# serialise them), never binary floats, including endpoints that return plain dicts.
+ENCODERS_BY_TYPE[Decimal] = str
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 

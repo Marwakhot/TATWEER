@@ -55,6 +55,16 @@ def _https_url(v: str | None) -> str | None:
 HttpsUrl = Annotated[str | None, AfterValidator(_https_url)]
 
 
+def _required_https_url(v: str) -> str:
+    out = _https_url(v)
+    if out is None:
+        raise ValueError("must be an https:// URL")
+    return out
+
+
+RequiredHttpsUrl = Annotated[str, AfterValidator(_required_https_url)]
+
+
 def _social(domains: tuple[str, ...]):
     def check(v: str | None) -> str | None:
         v = _https_url(v)

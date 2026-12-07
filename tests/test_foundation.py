@@ -58,3 +58,20 @@ def test_phone_rejects_garbage():
     for bad in ["abc", "+1", "12"]:
         with pytest.raises(ApiError):
             normalize_phone(bad)
+
+
+def test_every_error_code_is_translated():
+    """Every ApiError code raised anywhere in app/ has an English and an Arabic message."""
+    import json
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent / "app"
+    raised = set()
+    for path in root.rglob("*.py"):
+        raised |= set(re.findall(r'ApiError\(\s*\d{3}\s*,\s*"([A-Z_]+)"', path.read_text(encoding="utf-8")))
+    assert raised, "pattern found nothing"
+    for lang in ("en", "ar"):
+        messages = json.loads((root / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        missing = raised - set(messages)
+        assert not missing, (lang, sorted(missing))
