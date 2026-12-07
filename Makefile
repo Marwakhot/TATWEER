@@ -1,0 +1,33 @@
+.PHONY: env up down build migrate seed test reset logs worker
+
+COMPOSE = docker compose
+
+env:
+	@test -f .env || (sed "s|^JWT_SECRET=.*|JWT_SECRET=$$(python3 -c 'import secrets;print(secrets.token_urlsafe(48))')|" .env.example > .env && echo ".env created")
+
+up: env
+	$(COMPOSE) up -d --build
+
+down:
+	$(COMPOSE) down
+
+build:
+	$(COMPOSE) build
+
+migrate:
+	$(COMPOSE) run --rm api alembic upgrade head
+
+seed:
+	$(COMPOSE) run --rm api python -m scripts.seed
+
+test:
+	$(COMPOSE) run --rm api pytest -q
+
+# Drops every table, re-runs all migrations and reseeds (local/dev only).
+reset:
+	$(COMPOSE) run --rm api alembic downgrade base
+	$(COMPOSE) run --rm api alembic upgrade head
+	$(COMPOSE) run --rm api python -m scripts.seed
+
+logs:
+	$(COMPOSE) logs -f api
