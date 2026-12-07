@@ -13,7 +13,7 @@ The stack is FastAPI, PostgreSQL 16 (local Docker or Supabase), SQLAlchemy 2 and
 
 The whole team shares **one Supabase database**. Each person runs the API on their own computer with Docker, and it connects to that shared database.
 
-Windows commands are shown first. On Mac/Linux, use the `make` version in brackets, e.g. `.\tasks.ps1 up` (`make up`). Run every command from this `rawi` folder: on Windows in **PowerShell** (in File Explorer, open the folder, type `powershell` in the address bar and press Enter), on Mac/Linux in Terminal.
+Windows commands are shown first. On Mac/Linux, use the `make` version in brackets, e.g. `.\tasks.ps1 up` (`make up`). Run every command from the project folder (the one with this README, e.g. `TATWEER` after `git clone https://github.com/Marwakhot/TATWEER`): on Windows in **PowerShell** (in File Explorer, open the folder, type `powershell` in the address bar and press Enter), on Mac/Linux in Terminal.
 
 ### Step 1: install Docker (everyone, once)
 
