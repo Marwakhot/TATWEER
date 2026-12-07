@@ -165,3 +165,44 @@ function nav(sections, render) {
   n.append(button("Log out", () => Rawi.logout(), "secondary"));
   return n;
 }
+
+// Shared message-thread view (business + creator portals).
+async function threadsView() {
+  const threads = await Rawi.get("/api/v1/threads");
+  const out = el("div", {}, el("h2", {}, "Messages"));
+  const pane = el("div", { class: "card" }, el("p", { class: "muted" }, "Pick a thread."));
+  out.append(table(threads, ["gig_title_en", "business_name_en", "student_name", "last_message_at"], (t) => [
+    button("Open", async () => {
+      const page = await Rawi.get(`/api/v1/threads/${t.id}/messages?page_size=100`);
+      const msgs = page.items.slice().reverse();
+      pane.replaceChildren(
+        el("h3", {}, t.gig_title_en || "Thread"),
+        ...msgs.map((m) => el("p", {}, el("strong", {}, m.sender_user_id === Rawi.me().id ? "You" : "Them"), ": ", m.body,
+                                m.was_redacted ? el("span", { class: "muted" }, " (contact details hidden)") : null,
+                                m.sender_user_id !== Rawi.me().id ? button("Report", async () => {
+                                  const reason = prompt("Why are you reporting this message?"); if (!reason) return;
+                                  await Rawi.post("/api/v1/reports", { target_type: "message", target_id: m.id, reason });
+                                  flash("Reported. An organiser will review it.");
+                                }, "secondary") : null)),
+        form([["body", "Message", "textarea"]], "Send", async (d) => {
+          await Rawi.post(`/api/v1/threads/${t.id}/messages`, d); flash("Sent");
+        }));
+    }),
+  ]), pane);
+  return out;
+}
+
+async function notificationsView() {
+  const page = await Rawi.get("/api/v1/me/notifications?page_size=50");
+  await Rawi.post("/api/v1/me/notifications/read");
+  return el("div", {}, el("h2", {}, "Notifications"), table(page.items, ["created_at", "template_key", "payload", "read_at"]));
+}
+
+function statusBanner(me) {
+  if (me.status === "active") return null;
+  const box = el("div", { class: "card" }, el("strong", {}, `Account status: ${me.status}`),
+    me.status_note ? el("p", {}, me.status_note) : null,
+    me.status === "pending" ? el("p", { class: "muted" }, "An organiser will review your profile. Until then you can only edit your profile.") : null);
+  if (me.status === "rejected") box.append(button("Resubmit for approval", async () => { await Rawi.post("/api/v1/me/resubmit"); location.reload(); }));
+  return box;
+}

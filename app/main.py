@@ -64,17 +64,18 @@ def _lang(request: Request) -> str:
     )
 
 
-def _envelope(request: Request, status: int, code: str, details=None, headers=None, **params) -> JSONResponse:
-    body: dict = {"error": {"code": code, "message": translate(code, _lang(request), **params)}}
+def _envelope(request: Request, http_status: int, code: str, details=None, headers=None,
+              params: dict | None = None) -> JSONResponse:
+    body: dict = {"error": {"code": code, "message": translate(code, _lang(request), **(params or {}))}}
     if details is not None:
         body["error"]["details"] = details
-    return JSONResponse(status_code=status, content=body, headers=headers)
+    return JSONResponse(status_code=http_status, content=body, headers=headers)
 
 
 @app.exception_handler(ApiError)
 async def api_error_handler(request: Request, exc: ApiError):
     headers = {"Retry-After": str(exc.params["retry_after"])} if "retry_after" in exc.params else None
-    return _envelope(request, exc.status_code, exc.code, exc.details, headers, **exc.params)
+    return _envelope(request, exc.status_code, exc.code, exc.details, headers, exc.params)
 
 
 @app.exception_handler(RequestValidationError)
@@ -91,7 +92,8 @@ _HTTP_CODES = {401: "NOT_AUTHENTICATED", 403: "FORBIDDEN", 404: "NOT_FOUND", 405
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error_handler(request: Request, exc: StarletteHTTPException):
-    return _envelope(request, exc.status_code, _HTTP_CODES.get(exc.status_code, "HTTP_ERROR"), what="resource")
+    return _envelope(request, exc.status_code, _HTTP_CODES.get(exc.status_code, "HTTP_ERROR"),
+                     params={"what": "resource"})
 
 
 @app.exception_handler(IntegrityError)
