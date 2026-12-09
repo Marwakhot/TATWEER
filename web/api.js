@@ -51,7 +51,7 @@ const Rawi = (() => {
 
   async function logout() {
     try { await call("POST", "/api/v1/auth/logout"); } catch (e) { /* ignore */ }
-    accessToken = null; me = null; location.href = "/";
+    accessToken = null; me = null; location.href = "/#login";
   }
 
   // Require a logged-in user of `role`; otherwise go to the login page.

@@ -4,12 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rawi</title>
-  <link rel="stylesheet" href="/style.css?v=3">
+  <link rel="stylesheet" href="/style.css?v=12">
 </head>
 <body class="auth-page">
-  <div class="auth">
+  <section id="intro" class="intro" aria-label="Intro">
+    <svg class="liwa" viewBox="0 0 1120 440" role="img" aria-label="LIWA 2026, Moreeb Dune">
+      <g class="ink">
+        <path class="w1" pathLength="1" d="M102 128 V322 H218"/>
+        <path class="w2" pathLength="1" d="M288 130 V322"/>
+        <path class="w3" pathLength="1" d="M354 134 L398 318 L442 196 L486 318 L530 134"/>
+        <path class="w4" pathLength="1" d="M566 318 L628 132 L704 392"/>
+        <path class="w5" pathLength="1" d="M592 246 H659"/>
+      </g>
+      <text class="t1" x="728" y="246" textLength="304" lengthAdjust="spacingAndGlyphs">2026</text>
+      <text class="t2" x="728" y="306" textLength="304" lengthAdjust="spacingAndGlyphs">MOREEB DUNE</text>
+      <path class="border" pathLength="1"
+            d="M60 58 L1052 112 Q1082 114 1082 144 L1080 318 Q1080 346 1052 348 L60 392 Q30 394 30 364 L30 88 Q30 56 60 58 Z"/>
+    </svg>
+    <div class="intro-hint">Scroll<span></span></div>
+  </section>
+  <div class="auth" id="login">
     <section class="auth-hero">
-      <div class="brand-mark">Rawi</div>
+      <div class="logo-slot" aria-hidden="true"></div>
       <div>
         <h1>Stories, crafts and young talent from Al Dhafra.</h1>
         <p>Local businesses and young creators working together, from the farm to the festival.</p>
@@ -23,7 +39,8 @@
       </div>
     </section>
   </div>
-  <script src="/api.js?v=3"></script>
-  <script src="/index.js?v=3"></script>
+  <script src="/api.js?v=12"></script>
+  <script src="/index.js?v=12"></script>
+  <script src="/intro.js?v=12"></script>
 </body>
 </html>
