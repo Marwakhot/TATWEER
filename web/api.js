@@ -91,6 +91,11 @@ function el(tag, attrs, ...children) {
 
 function fmt(v) {
   if (v === null || v === undefined) return "";
+  if (v === true) return "Yes";
+  if (v === false) return "No";
+  if (typeof v === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v)) {
+    const d = new Date(v); if (!isNaN(d)) return d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  }
   if (Array.isArray(v)) return v.map(fmt).join(", ");
   if (typeof v === "object") return JSON.stringify(v);
   return String(v);
@@ -100,15 +105,50 @@ function fmt(v) {
 function table(rows, cols, actions) {
   if (!rows || rows.length === 0) return el("p", { class: "muted" }, "Nothing here.");
   cols = cols || Object.keys(rows[0]);
-  const head = el("tr", {}, cols.map((c) => el("th", {}, c)), actions ? el("th", {}, "") : null);
+  const head = el("tr", {}, cols.map((c) => el("th", {}, colLabel(c))), actions ? el("th", {}, "") : null);
   const body = rows.map((r) => el("tr", {}, cols.map((c) => el("td", {}, fmt(r[c]))),
                                   actions ? el("td", { class: "actions" }, actions(r)) : null));
   return el("table", {}, el("thead", {}, head), el("tbody", {}, body));
 }
 
+// "price_aed" -> "Price (AED)", "name_en" -> "Name (EN)"
+function colLabel(c) {
+  const words = c.split("_");
+  const last = words[words.length - 1];
+  const tag = ["en", "ar", "aed", "id", "url"].includes(last) && words.length > 1 ? words.pop().toUpperCase() : null;
+  const text = words.join(" ");
+  return text.charAt(0).toUpperCase() + text.slice(1) + (tag ? ` (${tag})` : "");
+}
+
+// Dashboard layout: each <h2> and what follows it becomes a card; "New/Create/Register" forms fold behind a button.
+function polish(root) {
+  if (!(root instanceof HTMLElement) || !root.querySelector(":scope > h2")) return;
+  const sections = [];
+  let cur = null;
+  for (const child of [...root.children]) {
+    if (child.tagName === "H2") { cur = { h2: child, body: [] }; sections.push(cur); }
+    else if (cur) cur.body.push(child);
+  }
+  for (const { h2, body } of sections) {
+    const card = el("section", { class: "panel" });
+    h2.before(card);
+    const isCreate = /^(new|create|register)\b/i.test(h2.textContent) && body.some((b) => b.classList.contains("form"));
+    if (isCreate) {
+      const inner = el("div", { class: "hidden" }, body);
+      const toggle = button("+ " + h2.textContent, () => { inner.classList.toggle("hidden"); toggle.classList.toggle("hidden"); }, "secondary add");
+      h2.remove();
+      card.classList.add("panel-create");
+      card.append(toggle, inner);
+    } else {
+      card.append(el("div", { class: "panel-head" }, h2), ...body);
+    }
+  }
+}
+
 function show(target, ...nodes) {
   const t = typeof target === "string" ? document.getElementById(target) : target;
   t.replaceChildren(...nodes);
+  if (t.id === "main") nodes.forEach(polish);
 }
 
 function flash(msg, isError) {
@@ -161,8 +201,19 @@ function form(fields, submitLabel, onSubmit) {
 function button(label, handler, cls) { return el("button", { type: "button", class: cls || "", onclick: safe(handler) }, label); }
 
 function nav(sections, render) {
-  const n = el("nav", {}, sections.map(([key, label]) => button(label, () => render(key))));
-  n.append(button("Log out", () => Rawi.logout(), "secondary"));
+  const n = el("nav", {});
+  const select = (key) => {
+    for (const b of n.querySelectorAll("button[data-key]")) b.classList.toggle("active", b.dataset.key === key);
+  };
+  for (const [key, label] of sections) {
+    const b = button(label, () => { select(key); return render(key); }, "nav-item");
+    b.dataset.key = key; n.append(b);
+  }
+  n.append(el("div", { class: "nav-spacer" }), button("Log out", () => Rawi.logout(), "nav-item logout"));
+  const who = document.getElementById("who");
+  const me = Rawi.me();
+  if (who && me) who.textContent = me.email;
+  select(sections[0][0]);
   return n;
 }
 
