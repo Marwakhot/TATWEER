@@ -125,7 +125,3 @@ async def test_filters(client, db, setup):
     assert names(await client.get(STORIES, params={"business_id": str(biz2.id)})) == ["Sadu House"]
     assert (await client.get(STORIES, params={"topic": "nope"})).status_code == 422
 
-
-async def test_stories_page_is_served(client):
-    r = await client.get("/stories")
-    assert r.status_code == 200 and "Stories of Al Dhafra" in r.text

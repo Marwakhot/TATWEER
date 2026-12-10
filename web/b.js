@@ -105,8 +105,7 @@ safe(async () => {
   const heritage = data.stories.length ? el("section", { class: "mp-section", id: "stories" },
     el("h2", {}, "Stories from this family"),
     el("p", { class: "mp-sub" }, "What young creators learned when they sat down with the family, in their own words."),
-    el("div", { class: "st-list" }, data.stories.map((s) => MP.storyCard(s, false))),
-    el("p", {}, el("a", { href: "/stories" }, "More Stories of Al Dhafra →"))) : null;
+    el("div", { class: "st-list" }, data.stories.map((s) => MP.storyCard(s, false)))) : null;
 
   // ---- creators' posts
   const stories = el("section", { class: "mp-section" },

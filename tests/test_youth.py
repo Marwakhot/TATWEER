@@ -262,7 +262,3 @@ async def test_candidates_rank_and_exclude_current(client, db, world):
     cands = (await client.get(f"{O}/ambassadors/candidates", params={"area": "liwa"}, headers=f.headers(w["org"]))).json()
     assert [c["full_name"] for c in cands] == ["Someone Else"]
 
-
-async def test_youth_page_is_served(client):
-    r = await client.get("/youth")
-    assert r.status_code == 200 and "youth of Al Dhafra" in r.text

@@ -97,10 +97,10 @@ loginView();
 // Chapters: the pillars rise in as they scroll into view. (Kept here, not inline in the page:
 // the site's Content-Security-Policy blocks inline scripts.)
 (() => {
-  const nodes = document.querySelectorAll(".pillar, .chapters-head");
+  const nodes = document.querySelectorAll(".pillar, .chapters-head, .reveal");
   if (!("IntersectionObserver" in window)) { nodes.forEach((n) => n.classList.add("seen")); return; }
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); } }),
-                                     { threshold: 0.15 });
+                                     { threshold: 0.12 });
   nodes.forEach((n) => io.observe(n));
 })();
 

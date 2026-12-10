@@ -79,7 +79,7 @@ async def test_stale_or_forged_scan_is_refused(client, db, market):
     old, _ = qr.generate_token(market["stall"], time.time() - 3 * step)
     for token in (old, "liwa:s:not-a-token", old[:-3] + "xyz"):
         r = await client.get(f"/s/{token}", follow_redirects=False)
-        assert r.status_code == 302 and r.headers["location"] == "/producers?scan=expired"
+        assert r.status_code == 302 and r.headers["location"] == "/?scan=expired"
     assert db.scalars(select(Stamp)).all() == [] and db.scalars(select(PassportHolder)).all() == []
 
 
@@ -88,7 +88,7 @@ async def test_scan_of_inactive_stall_is_refused(client, db, market):
     db.commit()
     token, _ = qr.generate_token(market["stall"])
     r = await client.get(f"/s/{token}", follow_redirects=False)
-    assert r.headers["location"] == "/producers?scan=expired"
+    assert r.headers["location"] == "/?scan=expired"
 
 
 async def test_passport_lists_saved_producers_with_level(client, db, market):
@@ -150,7 +150,3 @@ async def test_stall_qr_encodes_scan_link(client, db, market):
     body = r.json()
     assert body["scan_url"] == f"{get_settings().app_base_url}/s/{body['token']}"
 
-
-async def test_producers_page_is_served(client):
-    r = await client.get("/producers")
-    assert r.status_code == 200 and "Meet the producers" in r.text

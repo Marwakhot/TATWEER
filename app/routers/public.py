@@ -335,11 +335,11 @@ def scan_stall(token: str, request: Request, db: Session = Depends(get_db)):
     ratelimit.enforce(f"s:{ratelimit.client_ip(request)}", 30, 60)
     stall = qr.verify_token(db, token)
     if stall is None:
-        return RedirectResponse("/producers?scan=expired", status_code=302)
+        return RedirectResponse("/?scan=expired", status_code=302)
     try:
         attribution.active_business_or_404(db, stall.business_id)
     except ApiError:
-        return RedirectResponse("/producers?scan=expired", status_code=302)
+        return RedirectResponse("/?scan=expired", status_code=302)
     holder, new_cookie = visitors.ensure_holder(db, request.cookies.get(visitors.PASSPORT_COOKIE))
     new_stamp = visitors.stamp_at_stall(db, holder, stall)
     resp = RedirectResponse(f"/b/{stall.business_id}?stamped={'new' if new_stamp else 'again'}", status_code=302)

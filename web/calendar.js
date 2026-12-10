@@ -55,8 +55,7 @@ function paintPassport(p) {
     box.replaceChildren(el("div", { class: "mp-mine-head" },
       el("div", {}, el("h2", {}, "Start your passport at the festival"),
         el("p", { class: "mp-sub" }, "Scan a stall's QR code at Liwa Festival to get your first stamp. Every stamp moves you up a level, "
-          + "and higher levels take more off every ticket here.")),
-      el("a", { class: "mp-btn", href: "/producers" }, "Meet the producers")));
+          + "and higher levels take more off every ticket here."))));
     return;
   }
   const t = p.tier, n = p.next_tier;
