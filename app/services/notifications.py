@@ -13,7 +13,7 @@ from app.models import GuardianConsent, NotificationOutbox, StudentProfile
 from app.services.audit import _jsonable
 from app.services.common import now_utc
 
-log = logging.getLogger("rawi.outbox")
+log = logging.getLogger("liwa.outbox")
 
 # Payload keys holding one-time secrets (e.g. the consent link). After the worker "sends"
 # an item, these are scrubbed so the secret doesn't sit in the database.

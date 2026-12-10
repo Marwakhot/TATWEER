@@ -25,7 +25,7 @@ def headers(user: User) -> dict[str, str]:
 
 
 def _email(prefix: str) -> str:
-    return f"{prefix}-{uuid.uuid4().hex[:8]}@rawi.test"
+    return f"{prefix}-{uuid.uuid4().hex[:8]}@liwa.test"
 
 
 def organiser(db: Session) -> User:

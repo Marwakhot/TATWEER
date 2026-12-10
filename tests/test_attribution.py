@@ -36,7 +36,7 @@ async def test_referral_link_logs_visit_sets_cookie_and_redirects(client, db, sh
     r = await client.get("/r/sara-shop12", headers={"User-Agent": "test-agent"}, follow_redirects=False)
     assert r.status_code == 302 and r.headers["location"] == f"/b/{shop['b'].id}"
     cookie = r.headers["set-cookie"]
-    assert "rawi_ref=SARA-SHOP12" in cookie and "Max-Age=2592000" in cookie and "HttpOnly" in cookie
+    assert "liwa_ref=SARA-SHOP12" in cookie and "Max-Age=2592000" in cookie and "HttpOnly" in cookie
     visit = db.scalars(select(CodeVisit)).one()
     assert visit.ip_hash and visit.ua_hash and visit.ua_hash != "test-agent"  # hashes only
     r = await client.get("/r/NOPE-NOPE", follow_redirects=False)
@@ -66,14 +66,14 @@ async def test_code_from_another_business_is_ignored(client, db, shop):
 
 
 async def test_cookie_fallback(client, db, shop):
-    client.cookies.set("rawi_ref", "SARA-SHOP12")
+    client.cookies.set("liwa_ref", "SARA-SHOP12")
     r = await client.post(f"/api/v1/public/businesses/{shop['b'].id}/orders", json=order_body(shop))
     assert r.status_code == 201
     assert db.scalars(select(Order)).one().creator_code_id == shop["code"].id
 
 
 async def test_body_code_wins_over_cookie_and_foreign_cookie_ignored(client, db, shop):
-    client.cookies.set("rawi_ref", "SARA-OTHER34")
+    client.cookies.set("liwa_ref", "SARA-OTHER34")
     await client.post(f"/api/v1/public/businesses/{shop['b'].id}/orders", json=order_body(shop))
     assert db.scalars(select(Order)).one().creator_code_id is None
 

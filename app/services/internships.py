@@ -27,7 +27,7 @@ from app.services.common import dubai_today, is_minor, now_utc
 from app.services.notifications import first_name, notify_guardian, notify_user
 
 EDITABLE = ("draft", "rejected")
-CODE_PREFIX = "RAWI-"
+CODE_PREFIX = "LIWA-"
 
 
 def age_on(dob: date, day: date) -> int:

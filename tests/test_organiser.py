@@ -187,7 +187,7 @@ async def test_users_list_filters_and_search(client, db):
 async def test_create_organiser(client, db):
     org = f.organiser(db)
     r = await client.post("/api/v1/organiser/organisers", headers=f.headers(org),
-                          json={"email": "new.org@rawi.test", "password": "a-strong-password"})
+                          json={"email": "new.org@liwa.test", "password": "a-strong-password"})
     assert r.status_code == 201 and r.json()["role"] == "organiser" and r.json()["status"] == "active"
     assert "organiser.created" in actions(db)
 

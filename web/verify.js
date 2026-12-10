@@ -5,7 +5,7 @@ const code = new URLSearchParams(location.search).get("code") || location.pathna
 
 safe(async () => {
   let v;
-  try { v = await Rawi.get(`/api/v1/public/verify/${encodeURIComponent(code)}`); } catch (e) {
+  try { v = await Liwa.get(`/api/v1/public/verify/${encodeURIComponent(code)}`); } catch (e) {
     show("main", el("h1", {}, "Certificate verification"), el("p", {}, "No certificate matches this code.")); return;
   }
   if (v.kind === "internship") {

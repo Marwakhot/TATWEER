@@ -1,4 +1,4 @@
-"""Walk through the whole Rawi loop against the seeded database, through the real API.
+"""Walk through the whole Liwa loop against the seeded database, through the real API.
 
     organiser approves a student → business posts a gig → student applies → business accepts →
     story session → deliverable approved → visitor orders through the creator code →
@@ -18,7 +18,7 @@ import httpx
 from app.main import app
 
 PASSWORD = "demo1234"
-ORG, BIZ, STUDENT = "organiser@rawi.test", "farm@rawi.test", "stu14@rawi.test"
+ORG, BIZ, STUDENT = "organiser@liwa.test", "farm@liwa.test", "stu14@liwa.test"
 
 
 def step(n: int, text: str) -> None:
@@ -100,7 +100,7 @@ async def main() -> None:
         step(6, "Student submits the reel; business approves it")
         deliverable = check(await api.post(f"/api/v1/creator/collaborations/{collab_id}/deliverables", headers=stu,
                                            json={"items": [{"platform": "instagram",
-                                                            "post_url": "https://instagram.com/p/rawi-demo-harvest",
+                                                            "post_url": "https://instagram.com/p/liwa-demo-harvest",
                                                             "caption": "Harvest day at Nakheel Al Waha 🌴"}]}))[0]
         check(await api.patch(f"/api/v1/business/deliverables/{deliverable['id']}", headers=biz,
                               json={"status": "approved"}))
@@ -114,7 +114,7 @@ async def main() -> None:
         product = store["products"][0]
         order = check(await visitor.post(f"/api/v1/public/businesses/{business_id}/orders", json={
             "customer_name": "Demo Visitor", "customer_phone": "+971501230000", "channel": "whatsapp",
-            "items": [{"product_id": product["id"], "qty": 3}]}))  # no code typed: the rawi_ref cookie attributes it
+            "items": [{"product_id": product["id"], "qty": 3}]}))  # no code typed: the liwa_ref cookie attributes it
         orders = check(await api.get("/api/v1/business/orders?status=pending", headers=biz))
         order_id = next(o["id"] for o in orders["items"] if o["reference"] == order["reference"])
         check(await api.patch(f"/api/v1/business/orders/{order_id}", headers=biz, json={"status": "confirmed"}))

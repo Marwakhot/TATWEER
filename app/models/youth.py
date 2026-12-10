@@ -69,7 +69,7 @@ class InternshipPlacement(IdTimestampMixin, Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completion_note: Mapped[str | None] = mapped_column(Text)
     verified_hours: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
-    # Shares the RAWI-... code space with volunteering certificates; checked at /verify/{code}.
+    # Shares the LIWA-... code space with volunteering certificates; checked at /verify/{code}.
     verification_code: Mapped[str | None] = mapped_column(String(16), unique=True)
 
 

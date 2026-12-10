@@ -230,7 +230,7 @@ def _approve(db: Session, actor: User, c: Collaboration) -> None:
         db.add(ContentPost(business_id=c.business_id, student_id=c.student_id, deliverable_id=d.id,
                            platform=d.platform, url=d.post_url, caption_en=None if arabic else caption,
                            caption_ar=caption if arabic else None, posted_at=c.approved_at))
-        db.add(PortfolioItem(student_id=c.student_id, title=gig.title_en or gig.title_ar or "Rawi collaboration",
+        db.add(PortfolioItem(student_id=c.student_id, title=gig.title_en or gig.title_ar or "Liwa collaboration",
                              url=d.post_url, platform=d.platform, collaboration_id=c.id))
     student_user = db.scalar(select(StudentProfile.user_id).where(StudentProfile.id == c.student_id))
     if student_user:

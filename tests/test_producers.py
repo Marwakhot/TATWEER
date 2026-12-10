@@ -77,7 +77,7 @@ async def test_scan_stamps_follows_and_sets_cookie(client, db, market):
 async def test_stale_or_forged_scan_is_refused(client, db, market):
     step = get_settings().qr_step_seconds
     old, _ = qr.generate_token(market["stall"], time.time() - 3 * step)
-    for token in (old, "rawi:s:not-a-token", old[:-3] + "xyz"):
+    for token in (old, "liwa:s:not-a-token", old[:-3] + "xyz"):
         r = await client.get(f"/s/{token}", follow_redirects=False)
         assert r.status_code == 302 and r.headers["location"] == "/producers?scan=expired"
     assert db.scalars(select(Stamp)).all() == [] and db.scalars(select(PassportHolder)).all() == []

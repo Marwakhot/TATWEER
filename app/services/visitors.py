@@ -23,7 +23,7 @@ from app.services import stories as stories_svc
 from app.services.common import escape_like, now_utc
 from app.services.notifications import first_name
 
-PASSPORT_COOKIE = "rawi_passport"
+PASSPORT_COOKIE = "liwa_passport"
 PASSPORT_COOKIE_DAYS = 365
 DEFAULT_NAME = "Web visitor"
 

@@ -6,13 +6,13 @@
 function popover(trigger, panelNode, onOpen) {
   const close = () => { panelNode.hidden = true; trigger.setAttribute("aria-expanded", "false"); };
   const open = () => {
-    document.dispatchEvent(new Event("rawi:close-popovers"));
+    document.dispatchEvent(new Event("liwa:close-popovers"));
     panelNode.hidden = false; trigger.setAttribute("aria-expanded", "true");
     if (onOpen) onOpen();
   };
   close();
   trigger.addEventListener("click", () => (panelNode.hidden ? open() : close()));
-  document.addEventListener("rawi:close-popovers", close);
+  document.addEventListener("liwa:close-popovers", close);
   document.addEventListener("click", (e) => { if (!panelNode.contains(e.target) && !trigger.contains(e.target)) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panelNode.hidden) { close(); trigger.focus(); } });
   return { close };
@@ -22,14 +22,14 @@ const byId = (id) => document.getElementById(id);
 
 // Opens whatever a notification is about: a section, or the chat window.
 function follow(key) {
-  document.dispatchEvent(new Event("rawi:close-popovers"));
+  document.dispatchEvent(new Event("liwa:close-popovers"));
   if (key === "messages") Chat.open(); else if (location.hash === "#" + key) go(key); else location.hash = key;
 }
 
 const Bell = {
   async count() {
     if (!ME) return;
-    const r = await Rawi.get("/api/v1/me/notifications?unread_only=true&page_size=100");
+    const r = await Liwa.get("/api/v1/me/notifications?unread_only=true&page_size=100");
     this.show(r.items.filter((n) => n.template_key !== "message.new").length); // messages show on the chat icon
   },
   show(n) {
@@ -40,8 +40,8 @@ const Bell = {
     const list = byId("bell-list");
     list.replaceChildren(el("h2", {}, t("Updates", "التنبيهات")), p("muted", t("Loading…", "جارٍ التحميل…")));
     try {
-      const r = await Rawi.get("/api/v1/me/notifications?page_size=50");
-      await Rawi.post("/api/v1/me/notifications/read");
+      const r = await Liwa.get("/api/v1/me/notifications?page_size=50");
+      await Liwa.post("/api/v1/me/notifications/read");
       this.show(0);
       list.lastChild.replaceWith(r.items.length ? el("ul", { class: "y-todo" }, r.items.map((n) => {
         const [text, key] = notice(n);
@@ -65,12 +65,12 @@ function paintTopbar() {
   byId("me-menu").replaceChildren(
     div("y-menu-who", el("strong", {}, user(PROFILE.full_name)), el("small", { dir: "ltr" }, ME.email)),
     el("button", { type: "button", class: "y-plain", onclick: () => follow("profile") }, navIcon("profile"), t("My profile", "ملفي")),
-    el("button", { type: "button", class: "y-plain", onclick: () => Rawi.logout() }, navIcon("logout"), t("Log out", "تسجيل الخروج")));
+    el("button", { type: "button", class: "y-plain", onclick: () => Liwa.logout() }, navIcon("logout"), t("Log out", "تسجيل الخروج")));
 }
 
 // ------------------------------------------------------------------ chat window
 const Chat = {
-  threads: [], timer: null, seenKey: () => "rawi_seen_" + ME.id,
+  threads: [], timer: null, seenKey: () => "liwa_seen_" + ME.id,
   seen() { try { return JSON.parse(localStorage.getItem(this.seenKey())) || {}; } catch { return {}; } },
   markSeen(th) { localStorage.setItem(this.seenKey(), JSON.stringify({ ...this.seen(), [th.id]: th.last_message_at })); },
   isNew(th) { return !!th.last_message_at && this.seen()[th.id] !== th.last_message_at; },
@@ -89,7 +89,7 @@ const Chat = {
   },
   async refresh() {
     if (ME.status !== "active") return;
-    this.threads = await Rawi.get("/api/v1/threads");
+    this.threads = await Liwa.get("/api/v1/threads");
     const n = this.threads.filter((th) => this.isNew(th)).length;
     byId("chat-count").textContent = n || "";
   },
@@ -101,7 +101,7 @@ const Chat = {
   },
   // Shows the contact list, or goes straight to one conversation.
   async open(threadId) {
-    document.dispatchEvent(new Event("rawi:close-popovers"));
+    document.dispatchEvent(new Event("liwa:close-popovers"));
     byId("chat").hidden = false;
     byId("chat-btn").setAttribute("aria-expanded", "true");
     await this.contacts();
@@ -130,7 +130,7 @@ const Chat = {
     const log = div("y-log");
     let newest = "";
     const load = async () => {
-      const r = await Rawi.get(`/api/v1/threads/${th.id}/messages?page_size=100`);
+      const r = await Liwa.get(`/api/v1/threads/${th.id}/messages?page_size=100`);
       const top = r.items[0]?.id || "none";
       if (top === newest || !log.isConnected) return;
       newest = top;
@@ -150,7 +150,7 @@ const Chat = {
       ev.preventDefault();
       const text = box.value.trim();
       if (!text) return;
-      await Rawi.post(`/api/v1/threads/${th.id}/messages`, { body: text });
+      await Liwa.post(`/api/v1/threads/${th.id}/messages`, { body: text });
       box.value = ""; await load();
     }));
     byId("chat").replaceChildren(this.head(pick(th, "business_name"), pick(th, "gig_title"), true), log,
@@ -180,7 +180,7 @@ const CREDITS = [
 ];
 
 async function reportDialog() {
-  const [collabs, vol] = await Promise.all([Rawi.get(`${C}/collaborations`), Rawi.get(`${C}/volunteering`)]);
+  const [collabs, vol] = await Promise.all([Liwa.get(`${C}/collaborations`), Liwa.get(`${C}/volunteering`)]);
   const seen = new Set();
   const about = [...collabs.filter((c) => c.gig).map((c) => ["gig:" + c.gig.id, `${gigTitle(c)} · ${bizName(c.business)}`]),
     ...vol.items.map((s) => ["event:" + s.event_id, `${pick(s, "event_title")} · ${pick(s, "host_name")}`])].filter(([id]) => !seen.has(id) && seen.add(id));
@@ -192,7 +192,7 @@ async function reportDialog() {
       { name: "details", label: t("Details (optional)", "تفاصيل (اختياري)"), type: "textarea", max: 2000 },
     ], t("Send report", "إرسال البلاغ"), async (d) => {
       const [target_type, target_id] = d.about.split(":");
-      await Rawi.post("/api/v1/reports", { target_type, target_id, reason: d.reason, details: d.details });
+      await Liwa.post("/api/v1/reports", { target_type, target_id, reason: d.reason, details: d.details });
       flash(t("Reported. An organiser will review it.", "تم الإبلاغ. سيراجعه أحد المنظمين."));
     });
 }

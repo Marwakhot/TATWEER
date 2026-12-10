@@ -9,7 +9,7 @@ function plural(n, one, many) { return `${n} ${Number(n) === 1 ? one : many}`; }
 function stat(n, label) { return el("span", {}, el("b", {}, String(n)), label); }
 
 safe(async () => {
-  const d = await Rawi.get("/api/v1/public/youth");
+  const d = await Liwa.get("/api/v1/public/youth");
   const t = d.totals;
   document.getElementById("totals").replaceChildren(
     stat(t.ambassadors, t.ambassadors === 1 ? " Youth Ambassador" : " Youth Ambassadors"),

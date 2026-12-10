@@ -16,7 +16,7 @@ async def test_register_business_starts_pending_and_logs_in(client, db):
     body = r.json()
     assert body["user"]["status"] == "pending"
     assert body["user"]["email"] == "farm@example.test"
-    assert "rawi_refresh" in r.headers.get("set-cookie", "")
+    assert "liwa_refresh" in r.headers.get("set-cookie", "")
     assert "httponly" in r.headers["set-cookie"].lower()
     assert "password" not in r.text
     user = db.scalars(select(User).where(User.email == "farm@example.test")).one()
@@ -78,7 +78,7 @@ async def test_refresh_via_cookie_and_logout(client):
     await client.post("/api/v1/auth/register", json=BIZ)
     r = await client.post("/api/v1/auth/login", json={"email": "farm@example.test", "password": "longpassword1"})
     token = r.json()["refresh_token"]
-    client.cookies.set("rawi_refresh", token, path="/api/v1/auth")
+    client.cookies.set("liwa_refresh", token, path="/api/v1/auth")
     r = await client.post("/api/v1/auth/refresh")
     assert r.status_code == 200
     new = r.json()["refresh_token"]

@@ -80,8 +80,8 @@ const views = {
   async home() {
     if (ME.status !== "active") return onboarding();
     const [apps, collabs, gigs, badges, events, items] = await Promise.all([
-      Rawi.get(`${C}/applications`), Rawi.get(`${C}/collaborations`), Rawi.get(`${C}/gigs?page_size=50`), Rawi.get(`${C}/badges`),
-      Rawi.get(`${C}/volunteering/events?page_size=50`), Rawi.get(`${C}/portfolio`)]);
+      Liwa.get(`${C}/applications`), Liwa.get(`${C}/collaborations`), Liwa.get(`${C}/gigs?page_size=50`), Liwa.get(`${C}/badges`),
+      Liwa.get(`${C}/volunteering/events?page_size=50`), Liwa.get(`${C}/portfolio`)]);
     const todo = [];
     for (const a of apps) if (a.status === "pending" && a.initiated_by === "business")
       todo.push([t(`${bizName(a.business)} invited you to a gig`, `${bizName(a.business)} دعاك إلى مهمة`), "gigs"]);
@@ -110,10 +110,10 @@ const views = {
 
   // ---------------------------------------------------------------- gig board, invitations, applications
   async gigs() {
-    const apps = await Rawi.get(`${C}/applications`);
+    const apps = await Liwa.get(`${C}/applications`);
     const invites = apps.filter((a) => a.status === "pending" && a.initiated_by === "business");
     const others = apps.filter((a) => !invites.includes(a));
-    const doAction = async (a, action, msg) => { await Rawi.patch(`${C}/applications/${a.id}`, { action }); flash(msg); go(action === "accept" ? "collabs" : "gigs"); };
+    const doAction = async (a, action, msg) => { await Liwa.patch(`${C}/applications/${a.id}`, { action }); flash(msg); go(action === "accept" ? "collabs" : "gigs"); };
 
     const list = div("y-grid"), more = div("y-more"), count = p("muted");
     const filter = { skills: [], platforms: [], area: "" };
@@ -125,7 +125,7 @@ const views = {
       if (filter.skills.length) q.set("skills", filter.skills);
       if (filter.platforms.length) q.set("platforms", filter.platforms);
       if (filter.area) q.set("area", filter.area);
-      const r = await Rawi.get(`${C}/gigs?${q}`);
+      const r = await Liwa.get(`${C}/gigs?${q}`);
       if (mine !== run) return; // a newer filter won
       if (reset) list.replaceChildren();
       list.append(...r.items.map((g) => gigCard(g, () => go("gigs"))));
@@ -164,7 +164,7 @@ const views = {
 
   // ---------------------------------------------------------------- collaborations
   async collabs() {
-    const list = await Rawi.get(`${C}/collaborations`);
+    const list = await Liwa.get(`${C}/collaborations`);
     if (!list.length) return stack(panel("", empty(t("You haven't been chosen for a gig yet. Apply to a few to get started.", "لم يتم اختيارك لمهمة بعد. قدّم على بعض المهام للبدء."),
       el("a", { class: "y-cta", href: "#gigs" }, t("Find a gig", "ابحث عن مهمة")))), panel(t("How a gig works", "كيف تعمل المهمة"), howItWorks()));
     return stack(...list.map(collabPanel));
@@ -172,7 +172,7 @@ const views = {
 
   // ---------------------------------------------------------------- creator codes
   async codes() {
-    const codes = await Rawi.get(`${C}/codes`);
+    const codes = await Liwa.get(`${C}/codes`);
     const fact = (v, text) => div("y-fact", el("strong", {}, v), el("span", {}, text));
     const cards = codes.map((c) => {
       const name = bizName(c.business);
@@ -205,7 +205,7 @@ const views = {
       const mine = ++run;
       const q = new URLSearchParams({ page, page_size: 20 });
       for (const k in filter) if (filter[k]) q.set(k, filter[k]);
-      const r = await Rawi.get(`${C}/earnings?${q}`);
+      const r = await Liwa.get(`${C}/earnings?${q}`);
       if (mine !== run) return;
       summary = r.summary;
       if (reset) body.replaceChildren();
@@ -242,7 +242,7 @@ const views = {
 
   // ---------------------------------------------------------------- story sessions and badges
   async heritage() {
-    const [collabs, badges, vol] = await Promise.all([Rawi.get(`${C}/collaborations`), Rawi.get(`${C}/badges`), Rawi.get(`${C}/volunteering`)]);
+    const [collabs, badges, vol] = await Promise.all([Liwa.get(`${C}/collaborations`), Liwa.get(`${C}/badges`), Liwa.get(`${C}/volunteering`)]);
     const sessions = collabs.flatMap((c) => c.story_sessions.map((s) => ({ ...s, c })));
     const done = sessions.filter((s) => s.status === "completed").sort((a, b) => b.scheduled_at.localeCompare(a.scheduled_at));
     const next = sessions.filter((s) => s.status === "scheduled");
@@ -261,12 +261,12 @@ const views = {
 
   // ---------------------------------------------------------------- volunteering and certificates
   async volunteering() {
-    const [events, mine, certs] = await Promise.all([Rawi.get(`${C}/volunteering/events?page_size=50`), Rawi.get(`${C}/volunteering`), Rawi.get(`${C}/certificates`)]);
+    const [events, mine, certs] = await Promise.all([Liwa.get(`${C}/volunteering/events?page_size=50`), Liwa.get(`${C}/volunteering`), Liwa.get(`${C}/certificates`)]);
     const hours = Number(mine.verified_hours), goal = hours < 10 ? 10 : 25;
     return stack(
       panel("", div("y-hours", div("", el("strong", {}, num(hours)), el("span", {}, t("verified hours", "ساعة معتمدة"))),
         div("y-grow", meter(hours, goal), p("muted", hours >= 25 ? t("You've earned every volunteering badge.", "حصلت على كل أوسمة التطوع.") : t(`${num(goal - hours)} hours to your ${goal}-hour badge`, `باقي ${num(goal - hours)} ساعة لوسام ${goal} ساعة`))),
-        hours > 0 ? button(t("Get my certificate", "احصل على شهادتي"), async () => { await Rawi.post(`${C}/certificates`); flash(t("Your certificate is ready below.", "شهادتك جاهزة في الأسفل.")); go("volunteering"); }) : null)),
+        hours > 0 ? button(t("Get my certificate", "احصل على شهادتي"), async () => { await Liwa.post(`${C}/certificates`); flash(t("Your certificate is ready below.", "شهادتك جاهزة في الأسفل.")); go("volunteering"); }) : null)),
       panel(t("Upcoming events", "الفعاليات القادمة"), events.items.length ? div("y-grid", events.items.map((e) => el("article", { class: "y-card y-pic" }, cardPic(evPic(e)),
         div("y-tags", tag(label(e.type)), tag(label(e.area))), el("h3", {}, user(pick(e, "title"))),
         p("muted", user(pick(e, "host_name"))), p("", user(pick(e, "description"))),
@@ -280,30 +280,30 @@ const views = {
         : empty(t("Sign up for an event and it will show up here.", "سجّل في فعالية وستظهر هنا."))),
       panel(t("Certificates", "الشهادات"), certs.length ? div("", certs.map((c) => div("y-item y-row",
         div("y-grow", el("h3", {}, t(`${num(c.total_hours)} hours of volunteering`, `${num(c.total_hours)} ساعة تطوع`)), p("muted", day(c.issued_at), " · ", el("code", { dir: "ltr" }, c.verification_code))),
-        button(t("Download PDF", "تنزيل PDF"), () => Rawi.download(c.pdf_url, `rawi-certificate-${c.verification_code}.pdf`)),
+        button(t("Download PDF", "تنزيل PDF"), () => Liwa.download(c.pdf_url, `liwa-certificate-${c.verification_code}.pdf`)),
         button(t("Copy proof link", "نسخ رابط التحقق"), () => copy(c.verify_url), "secondary"), ext(`/verify/${c.verification_code}`, t("Verify", "تحقق"), "y-a"))))
         : empty(t("Once a host verifies your hours, you can get a certificate for school, university applications or your CV.", "بعد أن يعتمد المضيف ساعاتك، يمكنك الحصول على شهادة للمدرسة أو الجامعة أو سيرتك الذاتية."))));
   },
 
   // ---------------------------------------------------------------- portfolio
   async portfolio() {
-    const [items, badges] = await Promise.all([Rawi.get(`${C}/portfolio`), Rawi.get(`${C}/badges`)]);
+    const [items, badges] = await Promise.all([Liwa.get(`${C}/portfolio`), Liwa.get(`${C}/badges`)]);
     const started = items.length || PROFILE.bio_en || PROFILE.bio_ar || PROFILE.skills.length;
     const editLink = (i) => dialog(i ? t("Edit", "تعديل") : t("Add a link", "أضف رابطاً"), null, [
       { name: "title", label: t("Title", "العنوان"), required: true, max: 200, value: i?.title },
       { name: "url", label: t("Link", "الرابط"), type: "url", required: true, value: i?.url, placeholder: "https://", hint: t("Starts with https://", "يبدأ بـ https://") },
       { name: "platform", label: t("Platform", "المنصة"), type: "select", value: i?.platform || "", options: [["", t("Other", "أخرى")], ...opts(PLATFORMS)] },
     ], t("Save", "حفظ"), async (d) => {
-      if (i) await Rawi.patch(`${C}/portfolio/${i.id}`, d); else await Rawi.post(`${C}/portfolio`, d);
+      if (i) await Liwa.patch(`${C}/portfolio/${i.id}`, d); else await Liwa.post(`${C}/portfolio`, d);
       go("portfolio");
     });
     const editTitle = (i) => dialog(t("Edit", "تعديل"), null, [{ name: "title", label: t("Title", "العنوان"), required: true, max: 200, value: i.title }], t("Save", "حفظ"),
-      async (d) => { await Rawi.patch(`${C}/portfolio/${i.id}`, d); go("portfolio"); });
+      async (d) => { await Liwa.patch(`${C}/portfolio/${i.id}`, d); go("portfolio"); });
     const isPicture = (i) => i.url.startsWith("/uploads/");
     const changePicture = (i) => filePicker(i.thumbnail_url ? t("Change picture", "تغيير الصورة") : t("Add a picture", "أضف صورة"), "image", async (up) => {
-      await Rawi.patch(`${C}/portfolio/${i.id}`, isPicture(i) ? { url: up.url, thumbnail_url: up.url } : { thumbnail_url: up.url }); go("portfolio");
+      await Liwa.patch(`${C}/portfolio/${i.id}`, isPicture(i) ? { url: up.url, thumbnail_url: up.url } : { thumbnail_url: up.url }); go("portfolio");
     });
-    const remove = async (i) => { if (!confirm(t(`Remove "${i.title}"?`, `حذف "${i.title}"؟`))) return; await Rawi.del(`${C}/portfolio/${i.id}`); go("portfolio"); };
+    const remove = async (i) => { if (!confirm(t(`Remove "${i.title}"?`, `حذف "${i.title}"؟`))) return; await Liwa.del(`${C}/portfolio/${i.id}`); go("portfolio"); };
 
     if (!started) return panel("", div("y-start", el("h2", {}, t("Create your portfolio", "أنشئ معرض أعمالك")),
       p("muted", t("Say who you are, choose your skills and add some pictures. It takes about two minutes.", "عرّف بنفسك واختر مهاراتك وأضف بعض الصور. لن يستغرق سوى دقيقتين.")),
@@ -325,7 +325,7 @@ const views = {
 
   // ---------------------------------------------------------------- internships (Amsha)
   async internships(query = "") {
-    const [mine, open] = await Promise.all([Rawi.get(`${C}/internship-placements`), Rawi.get(`${C}/internships${query}`)]);
+    const [mine, open] = await Promise.all([Liwa.get(`${C}/internship-placements`), Liwa.get(`${C}/internships${query}`)]);
     const TRACKS = ["documenting", "marketing", "guiding", "hosting", "operations"];
     const facts = (i) => p("muted", label(i.track), " · ", label(i.area), " · ", day(i.starts_on), " – ", day(i.ends_on), " · ",
       t(`${i.hours_per_week} h a week`, `${i.hours_per_week} ساعة أسبوعياً`));
@@ -348,8 +348,8 @@ const views = {
             { name: "work_date", label: t("Date", "التاريخ"), type: "date", required: true },
             { name: "hours", label: t("Hours", "الساعات"), type: "number", required: true, min: 0.5 },
             { name: "summary", label: t("What did you do?", "ماذا فعلت؟"), type: "textarea", required: true, max: 1000 },
-          ], t("Log", "سجّل"), async (d) => { await Rawi.post(`${C}/internship-placements/${pl.id}/logs`, { ...d, hours: Number(d.hours) }); flash(t("Logged. The business will verify it.", "تم التسجيل. سيعتمده المشروع.")); go("internships"); })) : null,
-          pl.status === "applied" ? button(t("Withdraw", "سحب"), async () => { await Rawi.post(`${C}/internship-placements/${pl.id}/withdraw`); go("internships"); }, "secondary") : null));
+          ], t("Log", "سجّل"), async (d) => { await Liwa.post(`${C}/internship-placements/${pl.id}/logs`, { ...d, hours: Number(d.hours) }); flash(t("Logged. The business will verify it.", "تم التسجيل. سيعتمده المشروع.")); go("internships"); })) : null,
+          pl.status === "applied" ? button(t("Withdraw", "سحب"), async () => { await Liwa.post(`${C}/internship-placements/${pl.id}/withdraw`); go("internships"); }, "secondary") : null));
     };
     const track = el("select", { "aria-label": t("Track", "المسار") }, el("option", { value: "" }, t("All tracks", "كل المسارات")), TRACKS.map((k) => el("option", { value: k }, label(k))));
     const area = el("select", { "aria-label": t("Area", "المنطقة") }, el("option", { value: "" }, t("All of Al Dhafra", "كل الظفرة")), AREAS.map((a) => el("option", { value: a }, label(a))));
@@ -368,7 +368,7 @@ const views = {
           div("y-foot", i.my_status ? status(i.my_status) : i.eligible && i.seats_left > 0 ? button(t("Apply", "تقديم"), () => dialog(pick(i, "title"),
               t(`${pick(i, "business_name")} will see your profile and portfolio.`, `سيرى ${pick(i, "business_name")} ملفك وأعمالك.`),
               [{ name: "message", label: t("Why would you like this internship? (optional)", "لماذا ترغب في هذا التدريب؟ (اختياري)"), type: "textarea", rows: 4, max: 1000 }],
-              t("Apply", "تقديم"), async (d) => { await Rawi.post(`${C}/internships/${i.id}/apply`, d); flash(t("Applied", "تم التقديم")); go("internships"); }))
+              t("Apply", "تقديم"), async (d) => { await Liwa.post(`${C}/internships/${i.id}/apply`, d); flash(t("Applied", "تم التقديم")); go("internships"); }))
             : el("span", { class: "muted" }, i.seats_left > 0 ? t(`From age ${i.min_age}`, `من عمر ${i.min_age}`) : t("Full", "مكتمل")),
             el("span", { class: "muted" }, t(`Places left: ${i.seats_left}`, `الأماكن المتبقية: ${i.seats_left}`))))))
         : empty(t("No open internships match. Try another track or area.", "لا توجد فرص مطابقة. جرّب مساراً أو منطقة أخرى."))));
@@ -376,14 +376,14 @@ const views = {
 
   // ---------------------------------------------------------------- Youth Ambassadors (Amsha)
   async ambassador() {
-    const { ambassador: a } = await Rawi.get(`${C}/ambassador`);
+    const { ambassador: a } = await Liwa.get(`${C}/ambassador`);
     if (!a) return stack(panel("", div("y-row", el("img", { class: "y-evthumb", src: "/img/ch-creators.jpg", alt: "" }), div("y-grow",
       p("", t("Youth Ambassadors lead the young people of their area: they welcome new creators, endorse students to businesses and mentor interns.", "يقود سفراء الشباب شباب منطقتهم: يرحبون بالمبدعين الجدد، ويزكّون الطلاب لدى المشاريع، ويرشدون المتدربين.")),
       p("muted", t("The festival committee appoints ambassadors from students who have done the most: completed gigs, recorded stories, volunteered and finished internships. Keep going and you could be next.", "تختار لجنة المهرجان السفراء من الطلاب الأكثر عطاءً: مهام مكتملة، وقصص مسجلة، وتطوع، وتدريب منجز. واصل وقد تكون التالي."))))));
-    const [students, interns] = await Promise.all([Rawi.get(`${C}/ambassador/students`), Rawi.get(`${C}/ambassador/interns`)]);
+    const [students, interns] = await Promise.all([Liwa.get(`${C}/ambassador/students`), Liwa.get(`${C}/ambassador/interns`)]);
     const endorse = (st) => dialog(t(`Endorse ${st.full_name}`, `زكِّ ${st.full_name}`), t("Businesses see your endorsement when they choose who to work with.", "ترى المشاريع تزكيتك عند اختيار من تعمل معه."),
       [{ name: "note", label: t(`What makes ${st.full_name} stand out?`, `ما الذي يميز ${st.full_name}؟`), type: "textarea", required: true, max: 500, value: st.my_endorsement }],
-      t("Save", "حفظ"), async (d) => { await Rawi.put(`${C}/ambassador/endorsements/${st.id}`, d); flash(t("Saved", "تم الحفظ")); go("ambassador"); });
+      t("Save", "حفظ"), async (d) => { await Liwa.put(`${C}/ambassador/endorsements/${st.id}`, d); flash(t("Saved", "تم الحفظ")); go("ambassador"); });
     return stack(
       el("section", { class: "panel y-amb" }, el("img", { class: "y-amb-pic", src: "/img/liwa-festival.jpg", alt: "" }),
         div("y-amb-in", tag(t("Youth Ambassador", "سفير الشباب"), "hot"), el("h2", {}, label(a.area)),
@@ -405,13 +405,13 @@ const views = {
               `${num(st.gigs_completed)} مهام · ${num(st.stories_recorded)} قصص · ${num(st.volunteer_hours)} ساعة تطوع · ${num(st.internships_completed)} تدريب`)),
             st.my_endorsement ? p("y-quote", user(`“${st.my_endorsement}”`)) : null),
           div("y-actions", button(st.endorsed ? t("Edit", "تعديل") : t("Endorse", "زكِّ"), () => endorse(st), st.endorsed ? "secondary" : ""),
-            st.endorsed ? button(t("Remove", "إزالة"), async () => { await Rawi.del(`${C}/ambassador/endorsements/${st.id}`); go("ambassador"); }, "y-link") : null))))
+            st.endorsed ? button(t("Remove", "إزالة"), async () => { await Liwa.del(`${C}/ambassador/endorsements/${st.id}`); go("ambassador"); }, "y-link") : null))))
           : empty(t("No other students in your area yet.", "لا يوجد طلاب آخرون في منطقتك بعد."))));
   },
 
   // ---------------------------------------------------------------- other creators
   async creators() {
-    const people = await Rawi.get(`${C}/community`);
+    const people = await Liwa.get(`${C}/community`);
     const grid = div("y-grid");
     const paint = (skill) => {
       const list = people.filter((c) => !skill || c.skills.includes(skill));
@@ -432,7 +432,7 @@ const views = {
 
   // ---------------------------------------------------------------- profile
   async profile() {
-    const g = await Rawi.get(`${C}/guardian`);
+    const g = await Liwa.get(`${C}/guardian`);
     const langs = [...new Set(["ar", "en", "hi", "ur", "fr", ...PROFILE.languages])];
     const pic = PROFILE.avatar_url ? el("img", { class: "y-avatar big", src: PROFILE.avatar_url, alt: "" }) : div("y-avatar big", firstName().charAt(0));
     return stack(
@@ -499,14 +499,14 @@ function guardianPanel(g) {
           { name: "guardian_phone", label: t("Phone", "الهاتف"), type: "tel", value: g.guardian_phone, hint: t("Phone or email, or both", "الهاتف أو البريد أو كلاهما") },
           { name: "guardian_email", label: t("Email", "البريد الإلكتروني"), type: "email", value: g.guardian_email },
         ], g.status === "pending" ? t("Send a new link", "إرسال رابط جديد") : t("Send the link", "إرسال الرابط"), async (d) => {
-          await Rawi.post(`${C}/guardian`, d); flash(t("Link sent", "تم إرسال الرابط")); go("profile");
+          await Liwa.post(`${C}/guardian`, d); flash(t("Link sent", "تم إرسال الرابط")); go("profile");
         }));
 }
 
 function applyDialog(g, after) {
   dialog(pick(g, "title"), t(`${bizName(g.business)} will see your profile, portfolio and ratings.`, `سيرى ${bizName(g.business)} ملفك وأعمالك وتقييماتك.`),
     [{ name: "message", label: t("Why you? (optional)", "لماذا أنت؟ (اختياري)"), type: "textarea", rows: 4, max: 1000 }], t("Apply", "تقديم"),
-    async (d) => { await Rawi.post(`${C}/gigs/${g.id}/apply`, d); flash(t("Applied. Good luck!", "تم التقديم. بالتوفيق!")); after(); });
+    async (d) => { await Liwa.post(`${C}/gigs/${g.id}/apply`, d); flash(t("Applied. Good luck!", "تم التقديم. بالتوفيق!")); after(); });
 }
 
 function eventDialog(e, after) {
@@ -514,7 +514,7 @@ function eventDialog(e, after) {
     ["Documenting the event", t("Documenting the event", "توثيق الفعالية")], ["Learning to guide", t("Learning to guide", "تعلّم الإرشاد")]];
   dialog(pick(e, "title"), [`${dayTime(e.starts_at)} · ${e.location_text}`, t("You'll help out as a volunteer. The host confirms your place, then your hours after the event.", "ستشارك كمتطوع. يؤكد المضيف مكانك، ثم ساعاتك بعد الفعالية.")],
     [{ name: "role", label: t("How would you like to help?", "كيف تود المساعدة؟"), type: "select", options: roles }], t("Apply", "تقديم"),
-    async (d) => { await Rawi.post(`${C}/volunteering/events/${e.id}/signup`, { role_text: d.role }); flash(t("Applied. The host will confirm your place.", "تم التقديم. سيؤكد المضيف مكانك.")); after(); });
+    async (d) => { await Liwa.post(`${C}/volunteering/events/${e.id}/signup`, { role_text: d.role }); flash(t("Applied. The host will confirm your place.", "تم التقديم. سيؤكد المضيف مكانك.")); after(); });
 }
 
 function dateBox(iso) {
@@ -565,7 +565,7 @@ function collabPanel(c) {
     out.push(p("", el("strong", {}, dayTime(s.scheduled_at)), " · ", user(s.location_text), s.supervisor_name ? t(` · with ${s.supervisor_name}`, ` · بحضور ${s.supervisor_name}`) : ""),
       wrote ? p("muted", t("Notes sent. Waiting for the business to confirm you met.", "تم إرسال الملاحظات. بانتظار تأكيد المشروع.")) : p("muted", s.business_confirmed_at ? t("The business confirmed you met. Add your notes to finish this step.", "أكد المشروع اللقاء. أضف ملاحظاتك لإكمال الخطوة.") : t("After you meet, write up what you learned.", "بعد اللقاء، اكتب ما تعلمته.")),
       div("y-actions", button(wrote ? t("Edit my notes", "تعديل ملاحظاتي") : t("Write up the story", "اكتب القصة"), () => notesDialog(s), wrote ? "secondary" : ""),
-        button(t("Cancel session", "إلغاء الجلسة"), async () => { if (!confirm(t("Cancel this story session?", "إلغاء جلسة القصة؟"))) return; await Rawi.patch(`${C}/story-sessions/${s.id}`, { action: "cancel" }); go("collabs"); }, "secondary")));
+        button(t("Cancel session", "إلغاء الجلسة"), async () => { if (!confirm(t("Cancel this story session?", "إلغاء جلسة القصة؟"))) return; await Liwa.patch(`${C}/story-sessions/${s.id}`, { action: "cancel" }); go("collabs"); }, "secondary")));
   }
   if (["creating", "changes_requested", "submitted"].includes(c.status)) out.push(
     c.status === "submitted" ? p("muted", t("The business is reviewing your work.", "يراجع المشروع عملك.")) : null,
@@ -593,7 +593,7 @@ function scheduleDialog(c) {
       { name: "location_text", label: t("Where", "المكان"), required: true, max: 500, hint: t("For example: the farm shop", "مثال: متجر المزرعة") },
       { name: "supervisor_name", label: minor ? t("Adult who will be there", "الشخص البالغ الحاضر") : t("Supervisor (optional)", "المشرف (اختياري)"), required: minor, max: 200 },
       { name: "is_public_location", label: t("This is a public place", "هذا مكان عام"), type: "checkbox" },
-    ], t("Schedule", "جدولة"), async (d) => { await Rawi.post(`${C}/collaborations/${c.id}/story-session`, d); flash(t("Session scheduled", "تمت جدولة الجلسة")); go("collabs"); });
+    ], t("Schedule", "جدولة"), async (d) => { await Liwa.post(`${C}/collaborations/${c.id}/story-session`, d); flash(t("Session scheduled", "تمت جدولة الجلسة")); go("collabs"); });
 }
 
 function notesDialog(s) {
@@ -604,7 +604,7 @@ function notesDialog(s) {
       hint: t("Only your first name is shown, and phone numbers, emails and social handles are removed. The business can hide it at any time.", "يظهر اسمك الأول فقط، وتُحذف أرقام الهواتف والبريد وحسابات التواصل. ويمكن للمشروع إخفاؤها في أي وقت.") },
   ], t("Save the story", "حفظ القصة"), async (d) => {
     if (!d.notes_en) throw new Error(t("Write something first.", "اكتب شيئاً بالعربية أو الإنجليزية أولاً."));
-    await Rawi.patch(`${C}/story-sessions/${s.id}`, d); flash(t("Story saved", "تم حفظ القصة")); go("collabs");
+    await Liwa.patch(`${C}/story-sessions/${s.id}`, d); flash(t("Story saved", "تم حفظ القصة")); go("collabs");
   });
 }
 
@@ -620,7 +620,7 @@ function linksDialog(c) {
       { name: "caption" + i, label: t("Caption (optional)", "النص (اختياري)"), max: 2200, full: true }]),
     t("Submit", "إرسال"), async (d) => {
       const items = rows.map((_, i) => ({ platform: d["platform" + i], post_url: d["url" + i], caption: d["caption" + i] })).filter((x) => x.post_url);
-      await Rawi.post(`${C}/collaborations/${c.id}/deliverables`, { items }); flash(t("Sent for review", "أُرسلت للمراجعة")); go("collabs");
+      await Liwa.post(`${C}/collaborations/${c.id}/deliverables`, { items }); flash(t("Sent for review", "أُرسلت للمراجعة")); go("collabs");
     });
 }
 
@@ -628,7 +628,7 @@ function rateDialog(c) {
   dialog(t(`Rate ${bizName(c.business)}`, `قيّم ${bizName(c.business)}`), t("Your rating helps other students choose who to work with.", "تقييمك يساعد الطلاب الآخرين على الاختيار."), [
     { name: "stars", label: t("Stars", "النجوم"), type: "stars" },
     { name: "comment", label: t("Comment (optional)", "تعليق (اختياري)"), type: "textarea", max: 1000 },
-  ], t("Send rating", "إرسال التقييم"), async (d) => { await Rawi.post(`${C}/collaborations/${c.id}/ratings`, d); flash(t("Thanks for rating", "شكراً لتقييمك")); go("collabs"); });
+  ], t("Send rating", "إرسال التقييم"), async (d) => { await Liwa.post(`${C}/collaborations/${c.id}/ratings`, d); flash(t("Thanks for rating", "شكراً لتقييمك")); go("collabs"); });
 }
 
 function badgeName(kind) {
@@ -690,7 +690,7 @@ function portfolioDialog() {
   ], t("Save portfolio", "حفظ المعرض"), async (d) => {
     const chosen = [...pics.files];
     checkPictures([...photo.files, ...chosen]);
-    if (photo.files[0]) d.avatar_url = (await Rawi.upload("image", photo.files[0])).url;
+    if (photo.files[0]) d.avatar_url = (await Liwa.upload("image", photo.files[0])).url;
     await saveProfile(d);
     flash(t("Portfolio saved", "تم حفظ المعرض"));
     go("portfolio");
@@ -722,8 +722,8 @@ function picturesDialog(files) {
   t("Add to portfolio", "إضافة إلى المعرض"), async (d) => {
     for (let i = 0; i < files.length; i++) {
       if (saved.has(i)) continue;
-      const up = await Rawi.upload("image", files[i]);
-      await Rawi.post(`${C}/portfolio`, { title: d["t" + i], url: up.url, thumbnail_url: up.url });
+      const up = await Liwa.upload("image", files[i]);
+      await Liwa.post(`${C}/portfolio`, { title: d["t" + i], url: up.url, thumbnail_url: up.url });
       saved.add(i);
     }
     urls.forEach((u) => URL.revokeObjectURL(u));
@@ -739,7 +739,7 @@ function filePicker(text, kind, done, cls) {
     if (!input.files[0]) return;
     if (input.files[0].size > 5 * 1024 * 1024) throw new Error(t("That file is over 5 MB. Choose a smaller one.", "الملف أكبر من 5 ميغابايت. اختر ملفاً أصغر."));
     b.disabled = true;
-    try { await done(await Rawi.upload(kind, input.files[0])); } finally { b.disabled = false; input.value = ""; }
+    try { await done(await Liwa.upload(kind, input.files[0])); } finally { b.disabled = false; input.value = ""; }
   }));
   return el("span", {}, b, input);
 }
@@ -749,7 +749,7 @@ function proofPanel() {
   return panel(t("Proof that you study here", "إثبات الدراسة"),
     p("muted", have ? t("Uploaded. Only you and the organisers can see it.", "تم الرفع. لا يراه سواك والمنظمون.") : t("A student card or enrolment letter (photo or PDF, up to 5 MB). Only you and the organisers can see it.", "بطاقة طالب أو شهادة قيد (صورة أو PDF حتى 5 ميغابايت). لا يراها سواك والمنظمون.")),
     div("y-actions", filePicker(have ? t("Replace file", "استبدال الملف") : t("Upload proof", "رفع الإثبات"), "private_doc", async (up) => { await saveProfile({ proof_of_enrolment_url: up.url }); flash(t("Uploaded", "تم الرفع")); go(CURRENT); }, have ? "secondary" : " "),
-      have ? button(t("Download", "تنزيل"), () => Rawi.download(have, "proof-of-enrolment"), "secondary") : null));
+      have ? button(t("Download", "تنزيل"), () => Liwa.download(have, "proof-of-enrolment"), "secondary") : null));
 }
 
 // PUT replaces the whole profile, so start from what's saved and apply the changes.
@@ -757,13 +757,13 @@ async function saveProfile(changes) {
   const body = {};
   for (const k of ["full_name", "education_level", "institution_name", "grade_or_year", "home_area", "bio_en", "bio_ar", "skills", "platforms", "languages", "avatar_url", "proof_of_enrolment_url"])
     body[k] = k in changes ? changes[k] : PROFILE[k];
-  PROFILE = await Rawi.put(`${C}/profile`, body);
+  PROFILE = await Liwa.put(`${C}/profile`, body);
   paintChrome();
 }
 
 // Home for accounts that aren't approved yet.
 async function onboarding() {
-  const g = await Rawi.get(`${C}/guardian`);
+  const g = await Liwa.get(`${C}/guardian`);
   const steps = [
     [t("Tell us about yourself", "عرّفنا بنفسك"), t("Skills, platforms, languages and a short bio.", "المهارات والمنصات واللغات ونبذة قصيرة."), PROFILE.skills.length > 0 && !!(PROFILE.bio_en || PROFILE.bio_ar), "profile"],
     [t("Upload proof that you study here", "ارفع إثبات دراستك"), t("A student card or enrolment letter.", "بطاقة طالب أو شهادة قيد."), !!PROFILE.proof_of_enrolment_url, "profile"],
@@ -780,7 +780,7 @@ function banner() {
   const rejected = ME.status === "rejected";
   return [div("card", el("strong", {}, rejected ? t("Your account wasn't approved", "لم تتم الموافقة على حسابك") : t("Your account is waiting for approval", "حسابك بانتظار الموافقة")),
     ME.status_note ? p("", user(ME.status_note)) : null,
-    rejected ? button(t("Send it again", "إعادة الإرسال"), async () => { await Rawi.post("/api/v1/me/resubmit"); location.reload(); }) : null)];
+    rejected ? button(t("Send it again", "إعادة الإرسال"), async () => { await Liwa.post("/api/v1/me/resubmit"); location.reload(); }) : null)];
 }
 
 // Notification -> [text, section to open]
@@ -822,7 +822,7 @@ function paintChrome() {
   paintTopbar(); paintFooter(); Chat.paint();
   const items = navItems().map(([key, name, group]) => el("button", { type: "button", class: "nav-item", "data-keys": group.join(" "),
     onclick: () => (location.hash === "#" + key ? go(key) : (location.hash = key)) }, navIcon(key === "gigs" ? "explore" : key), el("span", {}, name)));
-  const out = el("button", { type: "button", class: "nav-item logout", onclick: () => Rawi.logout() }, navIcon("logout"), el("span", {}, t("Log out", "تسجيل الخروج")));
+  const out = el("button", { type: "button", class: "nav-item logout", onclick: () => Liwa.logout() }, navIcon("logout"), el("span", {}, t("Log out", "تسجيل الخروج")));
   document.getElementById("nav").replaceChildren(div("dock-items", items, out));
   document.getElementById("banner").replaceChildren(...banner());
   markNav();
@@ -859,9 +859,9 @@ async function go(key) {
 const fromHash = () => { const k = location.hash.slice(1); return canOpen(k) ? k : "home"; };
 
 (async () => {
-  ME = await Rawi.boot("student");
+  ME = await Liwa.boot("student");
   if (!ME) return;
-  PROFILE = await Rawi.get(`${C}/profile`);
+  PROFILE = await Liwa.get(`${C}/profile`);
   CURRENT = fromHash();
   window.addEventListener("hashchange", () => go(fromHash()));
   setupTopbar(); Chat.setup(); paintChrome();

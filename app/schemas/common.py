@@ -9,7 +9,7 @@ from app.services.common import normalize_phone
 
 T = TypeVar("T")
 
-# UAE bounding box; all Rawi locations are in Al Dhafra / the UAE.
+# UAE bounding box; all Liwa locations are in Al Dhafra / the UAE.
 LAT_RANGE = (Decimal("22.0"), Decimal("26.5"))
 LNG_RANGE = (Decimal("51.0"), Decimal("56.5"))
 
@@ -84,7 +84,7 @@ SnapchatUrl = Annotated[str | None, AfterValidator(_social(("snapchat.com",)))]
 
 
 def _upload_url(v: str | None) -> str | None:
-    """Image fields only accept files uploaded to Rawi (served from /uploads/...)."""
+    """Image fields only accept files uploaded to Liwa (served from /uploads/...)."""
     if v is None or v == "":
         return None
     if not v.startswith("/uploads/") or ".." in v or len(v) > 200:

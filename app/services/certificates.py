@@ -22,7 +22,7 @@ from app.models import BusinessProfile, Certificate, Event, StudentProfile, Volu
 from app.services.attribution import REF_ALPHABET
 from app.services.common import DUBAI, now_utc
 
-CODE_PREFIX = "RAWI-"
+CODE_PREFIX = "LIWA-"
 CODE_LENGTH = 10  # 31^10 ≈ 8e14 possibilities; the verify endpoint is also rate limited
 CERT_DIR = "certificates"
 
@@ -161,8 +161,8 @@ def _font() -> str:
         for candidate in _FONT_CANDIDATES:
             if Path(candidate).is_file():
                 try:
-                    pdfmetrics.registerFont(TTFont("RawiSans", candidate))
-                    _font_name = "RawiSans"
+                    pdfmetrics.registerFont(TTFont("LiwaSans", candidate))
+                    _font_name = "LiwaSans"
                     break
                 except Exception:  # pragma: no cover - unreadable font file
                     continue
@@ -190,8 +190,8 @@ def render_pdf(full_name: str, cert: Certificate, rows) -> bytes:
     font = _font()
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
-    c.setTitle(f"Rawi volunteering certificate {cert.verification_code}")
-    c.setAuthor("Rawi")
+    c.setTitle(f"Liwa volunteering certificate {cert.verification_code}")
+    c.setAuthor("Liwa")
     width, height = A4
     left, right = 56, width - 56
     issued = cert.issued_at.astimezone(DUBAI).date().isoformat()
@@ -199,9 +199,7 @@ def render_pdf(full_name: str, cert: Certificate, rows) -> bytes:
 
     def header() -> float:
         c.setFont(font, 22)
-        c.drawCentredString(width / 2, height - 80, "Rawi Volunteering Certificate")
-        c.setFont(font, 16)
-        c.drawCentredString(width / 2, height - 104, _shape("شهادة تطوع راوي"))
+        c.drawCentredString(width / 2, height - 80, "Liwa Volunteering Certificate")
         return height - 140
 
     y = header()
@@ -212,7 +210,7 @@ def render_pdf(full_name: str, cert: Certificate, rows) -> bytes:
     c.drawString(left, y, _shape(full_name))
     y -= 26
     c.setFont(font, 12)
-    c.drawString(left, y, f"completed {cert.total_hours} verified volunteering hours at Rawi heritage events.")
+    c.drawString(left, y, f"completed {cert.total_hours} verified volunteering hours at Liwa heritage events.")
     y -= 36
 
     def table_head(y: float) -> float:

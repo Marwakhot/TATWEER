@@ -2,7 +2,7 @@
 # The database lives on Supabase (see README, "Set it up"). In Render: New > Blueprint > pick this repo.
 services:
   - type: web
-    name: rawi
+    name: liwa
     runtime: docker
     plan: free            # free sleeps after ~15 min idle; an UptimeRobot ping on /health keeps it awake
     region: frankfurt     # pick the region closest to your Supabase project
@@ -16,6 +16,7 @@ services:
       sh -c 'export APP_BASE_URL="${APP_BASE_URL:-$RENDER_EXTERNAL_URL}";
       alembic upgrade head &&
       (python -m scripts.seed || echo "seed skipped: database already has data") &&
+      (python -m scripts.demo_media --shared || echo "demo pictures skipped") &&
       exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --proxy-headers --forwarded-allow-ips="*"'
     envVars:
       - key: DATABASE_URL

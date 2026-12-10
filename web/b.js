@@ -7,8 +7,8 @@ const bizId = params.get("id") || location.pathname.split("/").filter(Boolean)[1
 
 safe(async () => {
   const [data, pass] = await Promise.all([
-    Rawi.get(`/api/v1/public/businesses/${encodeURIComponent(bizId)}`),
-    Rawi.get("/api/v1/public/passport"),
+    Liwa.get(`/api/v1/public/businesses/${encodeURIComponent(bizId)}`),
+    Liwa.get("/api/v1/public/passport"),
   ]);
   const b = data.business;
   document.title = `Liwa 2026 · ${b.name_en || b.name_ar}`;
@@ -85,7 +85,7 @@ safe(async () => {
       "Place order", async (d) => {
         const items = Object.entries(qty).filter(([, q]) => q > 0).map(([product_id, q]) => ({ product_id, qty: q }));
         if (!items.length) throw new Error("Choose at least one product.");
-        const r = await Rawi.post(`/api/v1/public/businesses/${encodeURIComponent(bizId)}/orders`, { ...d, items });
+        const r = await Liwa.post(`/api/v1/public/businesses/${encodeURIComponent(bizId)}/orders`, { ...d, items });
         result.replaceChildren(el("div", { class: "mp-done", role: "status" },
           el("b", {}, `Order ${r.reference} sent · ${r.total_aed} AED`),
           el("p", {}, `${b.name_en || b.name_ar} will confirm it with you.`),
@@ -119,7 +119,7 @@ safe(async () => {
       : el("p", { class: "mp-sub" }, "No stories yet. Local students will be telling this family's story soon."));
 
   // ---- year-round visits with this producer (booked on the calendar page)
-  const cal = await Rawi.get(`/api/v1/public/calendar?business_id=${encodeURIComponent(b.id)}&page_size=6`);
+  const cal = await Liwa.get(`/api/v1/public/calendar?business_id=${encodeURIComponent(b.id)}&page_size=6`);
   const visits = cal.items.length ? el("section", { class: "mp-section", id: "visits" },
     el("h2", {}, "Visit them"),
     el("p", { class: "mp-sub" }, "Book a visit with your passport discount. Checking in adds a stamp."),

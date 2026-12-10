@@ -20,7 +20,7 @@ from app.services.common import is_minor, keyed_hash, money, now_utc
 from app.services.notifications import notify_user
 
 REF_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O/1/I/L
-REF_COOKIE = "rawi_ref"
+REF_COOKIE = "liwa_ref"
 REF_COOKIE_DAYS = 30
 
 ORDER_TRANSITIONS: dict[str, set[str]] = {
@@ -40,10 +40,10 @@ def _ascii_slug(text: str | None, max_len: int) -> str:
 
 
 def make_code_string(student: StudentProfile, business: BusinessProfile) -> str:
-    """e.g. SARA-NAKHEEL7. For minors the student's name is left out (RAWI-NAKHEEL42)."""
+    """e.g. SARA-NAKHEEL7. For minors the student's name is left out (LIWA-NAKHEEL42)."""
     first = _ascii_slug((student.full_name or "").split(" ")[0], 10)
     if is_minor(student.date_of_birth) or not first:
-        first = "RAWI"
+        first = "LIWA"
     biz = _ascii_slug(business.name_en, 10) or "SHOP"
     return f"{first}-{biz}{secrets.randbelow(90) + 10}"
 
@@ -65,7 +65,7 @@ def get_or_create_code(db: Session, student: StudentProfile, business: BusinessP
         if db.scalar(select(CreatorCode.id).where(CreatorCode.code == code)) is None:
             break
     else:  # pragma: no cover - astronomically unlikely
-        code = f"RAWI-{secrets.token_hex(4).upper()}"
+        code = f"LIWA-{secrets.token_hex(4).upper()}"
     cc = CreatorCode(code=code, student_id=student.id, business_id=business.id,
                      collaboration_id=collaboration.id if collaboration else None,
                      commission_percent=commission_percent)
@@ -149,7 +149,7 @@ def create_order(db: Session, business_id: uuid.UUID, customer_name: str, custom
         order_items.append({"product_id": str(p.id), "name": p.name_en or p.name_ar, "name_ar": p.name_ar,
                             "qty": qty, "unit_price": str(money(p.price_aed))})
 
-    # Body code first, then the rawi_ref cookie. A code from another business is ignored.
+    # Body code first, then the liwa_ref cookie. A code from another business is ignored.
     code_obj = None
     for candidate in (normalize_code(body_code), normalize_code(cookie_code)):
         if candidate is None:
@@ -172,7 +172,7 @@ def create_order(db: Session, business_id: uuid.UUID, customer_name: str, custom
 def whatsapp_url(business: BusinessProfile, order: Order, code: CreatorCode | None) -> str | None:
     if not business.whatsapp_number:
         return None
-    lines = [f"New Rawi order {order.reference}"]
+    lines = [f"New Liwa order {order.reference}"]
     for it in order.items:
         lines.append(f"- {it['qty']} x {it['name']} @ {it['unit_price']} AED")
     lines.append(f"Total: {money(order.total_aed)} AED")

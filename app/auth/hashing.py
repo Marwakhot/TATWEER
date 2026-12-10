@@ -3,7 +3,7 @@ from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatc
 
 _ph = PasswordHasher()
 # Used to keep login timing similar whether or not the email exists.
-_DUMMY_HASH = _ph.hash("rawi-dummy-password-for-timing")
+_DUMMY_HASH = _ph.hash("liwa-dummy-password-for-timing")
 
 
 def hash_password(password: str) -> str:

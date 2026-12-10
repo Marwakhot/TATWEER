@@ -35,7 +35,7 @@ const MP = {
   price(p) { return `${p.price_aed} AED${p.unit ? " / " + p.unit : ""}`; },
   async toggleSave(b, btn, onChange) {
     const saving = !btn.classList.contains("on");
-    await Rawi.call(saving ? "POST" : "DELETE", `/api/v1/public/passport/saved/${encodeURIComponent(b.id)}`);
+    await Liwa.call(saving ? "POST" : "DELETE", `/api/v1/public/passport/saved/${encodeURIComponent(b.id)}`);
     MP.paintSave(btn, saving);
     if (onChange) onChange(saving);
   },
@@ -82,7 +82,7 @@ if (document.getElementById("grid")) {
     if (state.area) p.set("area", state.area);
     if (state.category) p.set("category", state.category);
     if (state.visitors_welcome) p.set("visitors_welcome", "true");
-    const data = await Rawi.get(`/api/v1/public/producers?${p}`);
+    const data = await Liwa.get(`/api/v1/public/producers?${p}`);
     const cards = data.items.map(card);
     if (append) grid.append(...cards); else grid.replaceChildren(...cards);
     if (!append && !data.items.length) {
@@ -94,7 +94,7 @@ if (document.getElementById("grid")) {
   }
 
   async function loadMine() {
-    const d = await Rawi.get("/api/v1/public/passport");
+    const d = await Liwa.get("/api/v1/public/passport");
     const box = document.getElementById("mine");
     box.classList.toggle("hidden", !d.producers.length);
     if (!d.producers.length) return;

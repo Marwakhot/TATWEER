@@ -75,7 +75,7 @@ class GuardianOut(Out):
 
 
 def _work_url(v: str) -> str:
-    """A portfolio item is a link to a post, or a picture uploaded to Rawi."""
+    """A portfolio item is a link to a post, or a picture uploaded to Liwa."""
     return (_upload_url(v) or "") if v.startswith("/uploads/") else _required_https_url(v)
 
 

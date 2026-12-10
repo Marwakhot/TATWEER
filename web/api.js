@@ -2,7 +2,7 @@
 // The refresh token lives in an httpOnly cookie the browser sends to /api/v1/auth only.
 "use strict";
 
-const Rawi = (() => {
+const Liwa = (() => {
   let accessToken = null;
   let me = null;
 
@@ -280,7 +280,7 @@ function nav(sections, render) {
     b.dataset.key = key; b.dataset.label = label; b.title = label;
     n.append(b);
   }
-  const out = button("", () => Rawi.logout(), "nav-item logout");
+  const out = button("", () => Liwa.logout(), "nav-item logout");
   out.append(navIcon("logout"), el("span", {}, "Log out")); out.title = "Log out";
   n.append(el("i", { class: "dock-sep" }), out);
 
@@ -296,7 +296,7 @@ function nav(sections, render) {
     bell = el("button", { type: "button", class: "bell", title: "Notifications", "aria-label": "Notifications" }, navIcon("notifications"), badge);
     bell.addEventListener("click", async () => { badge.classList.add("hidden"); await open("notifications", "Notifications"); });
     chip.before(bell);
-    Rawi.get("/api/v1/me/notifications?unread_only=true&page_size=1").then((p) => {
+    Liwa.get("/api/v1/me/notifications?unread_only=true&page_size=1").then((p) => {
       if (p.total > 0) { badge.textContent = p.total > 9 ? "9+" : String(p.total); badge.classList.remove("hidden"); }
     }).catch(() => {});
   }
@@ -308,7 +308,7 @@ function nav(sections, render) {
   }
   const who = document.getElementById("who");
   const avatar = document.getElementById("avatar");
-  const me = Rawi.me();
+  const me = Liwa.me();
   if (who && me) who.textContent = me.email;
   if (avatar && me) avatar.textContent = (me.email || "?").charAt(0).toUpperCase();
   const start = items.length ? items[0][0] : "profile";
@@ -319,24 +319,24 @@ function nav(sections, render) {
 
 // Shared message-thread view (business + creator portals).
 async function threadsView() {
-  const threads = await Rawi.get("/api/v1/threads");
+  const threads = await Liwa.get("/api/v1/threads");
   const out = el("div", {}, el("h2", {}, "Messages"));
   const pane = el("div", { class: "card" }, el("p", { class: "muted" }, "Pick a thread."));
   out.append(table(threads, ["gig_title_en", "business_name_en", "student_name", "last_message_at"], (t) => [
     button("Open", async () => {
-      const page = await Rawi.get(`/api/v1/threads/${t.id}/messages?page_size=100`);
+      const page = await Liwa.get(`/api/v1/threads/${t.id}/messages?page_size=100`);
       const msgs = page.items.slice().reverse();
       pane.replaceChildren(
         el("h3", {}, t.gig_title_en || "Thread"),
-        ...msgs.map((m) => el("p", {}, el("strong", {}, m.sender_user_id === Rawi.me().id ? "You" : "Them"), ": ", m.body,
+        ...msgs.map((m) => el("p", {}, el("strong", {}, m.sender_user_id === Liwa.me().id ? "You" : "Them"), ": ", m.body,
                                 m.was_redacted ? el("span", { class: "muted" }, " (contact details hidden)") : null,
-                                m.sender_user_id !== Rawi.me().id ? button("Report", async () => {
+                                m.sender_user_id !== Liwa.me().id ? button("Report", async () => {
                                   const reason = prompt("Why are you reporting this message?"); if (!reason) return;
-                                  await Rawi.post("/api/v1/reports", { target_type: "message", target_id: m.id, reason });
+                                  await Liwa.post("/api/v1/reports", { target_type: "message", target_id: m.id, reason });
                                   flash("Reported. An organiser will review it.");
                                 }, "secondary") : null)),
         form([["body", "Message", "textarea"]], "Send", async (d) => {
-          await Rawi.post(`/api/v1/threads/${t.id}/messages`, d); flash("Sent");
+          await Liwa.post(`/api/v1/threads/${t.id}/messages`, d); flash("Sent");
         }));
     }),
   ]), pane);
@@ -344,8 +344,8 @@ async function threadsView() {
 }
 
 async function notificationsView() {
-  const page = await Rawi.get("/api/v1/me/notifications?page_size=50");
-  await Rawi.post("/api/v1/me/notifications/read");
+  const page = await Liwa.get("/api/v1/me/notifications?page_size=50");
+  await Liwa.post("/api/v1/me/notifications/read");
   return el("div", {}, el("h2", {}, "Notifications"), table(page.items, ["created_at", "template_key", "payload", "read_at"]));
 }
 
@@ -354,6 +354,6 @@ function statusBanner(me) {
   const box = el("div", { class: "card" }, el("strong", {}, `Account status: ${me.status}`),
     me.status_note ? el("p", {}, me.status_note) : null,
     me.status === "pending" ? el("p", { class: "muted" }, "An organiser will review your profile. Until then you can only edit your profile.") : null);
-  if (me.status === "rejected") box.append(button("Resubmit for approval", async () => { await Rawi.post("/api/v1/me/resubmit"); location.reload(); }));
+  if (me.status === "rejected") box.append(button("Resubmit for approval", async () => { await Liwa.post("/api/v1/me/resubmit"); location.reload(); }));
   return box;
 }

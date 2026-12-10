@@ -110,8 +110,8 @@ const countBy = (rows, key) => rows.reduce((m, r) => { const k = r[key] || "othe
 const views = {
   async home() {
     const [ov, biz, stu, evs] = await Promise.all([
-      Rawi.get(`${O}/dashboard/overview`),
-      Rawi.get(`${O}/approvals?type=business`), Rawi.get(`${O}/approvals?type=student`), Rawi.get(`${O}/approvals?type=event`)]);
+      Liwa.get(`${O}/dashboard/overview`),
+      Liwa.get(`${O}/approvals?type=business`), Liwa.get(`${O}/approvals?type=student`), Liwa.get(`${O}/approvals?type=event`)]);
     const pending = biz.length + stu.length + evs.length;
     const range = ov.starts_on ? `${fmtDay(ov.starts_on)} – ${fmtDay(ov.ends_on)}` : "";
     return el("div", { class: "home" },
@@ -129,10 +129,10 @@ const views = {
   },
 
   async approvals() {
-    const [biz, stu, evs] = await Promise.all(["business", "student", "event"].map((t) => Rawi.get(`${O}/approvals?type=${t}`)));
+    const [biz, stu, evs] = await Promise.all(["business", "student", "event"].map((t) => Liwa.get(`${O}/approvals?type=${t}`)));
     const decide = (type, id) => [
-      async () => { await Rawi.post(`${O}/approvals/${type}/${id}`, { decision: "approve" }); flash("Approved"); go("approvals"); },
-      async () => { await Rawi.post(`${O}/approvals/${type}/${id}`, { decision: "reject", note: ask("Reason for rejection") }); flash("Rejected"); go("approvals"); }];
+      async () => { await Liwa.post(`${O}/approvals/${type}/${id}`, { decision: "approve" }); flash("Approved"); go("approvals"); },
+      async () => { await Liwa.post(`${O}/approvals/${type}/${id}`, { decision: "reject", note: ask("Reason for rejection") }); flash("Rejected"); go("approvals"); }];
     const section = (title, lede, rows, view, cols, type, idOf, extra) => [
       el("h2", {}, `${title} · ${rows.length}`),
       el("p", { class: "muted" }, lede),
@@ -154,7 +154,7 @@ const views = {
         (r, i) => ({ _i: i, student: r.full_name, studying_at: `${r.institution_name || "—"} (${words(r.education_level)})`, area: words(r.home_area),
                      under_18: r.is_minor ? "Yes" : "No", guardian_consent: words(r.consent_status) || "—", email: r.email }),
         ["student", "studying_at", "area", "under_18", "guardian_consent", "email"], "student", (r) => r.user_id,
-        (r) => (r.proof_of_enrolment_url ? [button("Enrolment doc", () => Rawi.download(r.proof_of_enrolment_url, "enrolment"), "secondary")] : [])),
+        (r) => (r.proof_of_enrolment_url ? [button("Enrolment doc", () => Liwa.download(r.proof_of_enrolment_url, "enrolment"), "secondary")] : [])),
       ...section("Pending events", "Events go on the public calendar once you approve them.", evs,
         (r, i) => ({ _i: i, event: r.title_en || r.title_ar, type: words(r.type), area: words(r.area), starts: fmtWhen(r.starts_at),
                      capacity: r.capacity, price_aed: num(r.base_price_aed) ? aed(r.base_price_aed) : "Free" }),
@@ -162,12 +162,12 @@ const views = {
   },
 
   async internships() {
-    const [pending, all] = await Promise.all([Rawi.get(`${O}/internships?status=pending`), Rawi.get(`${O}/internships`)]);
+    const [pending, all] = await Promise.all([Liwa.get(`${O}/internships?status=pending`), Liwa.get(`${O}/internships`)]);
     const approve = (i) => async () => {
       const f = ask("Who funds the stipend? committee, business or other", i.funding_requested);
-      await Rawi.post(`${O}/internships/${i.id}/decision`, { decision: "approve", funding_source: f || null }); flash("Approved"); go("internships");
+      await Liwa.post(`${O}/internships/${i.id}/decision`, { decision: "approve", funding_source: f || null }); flash("Approved"); go("internships");
     };
-    const reject = (i) => async () => { await Rawi.post(`${O}/internships/${i.id}/decision`, { decision: "reject", note: ask("Reason") }); go("internships"); };
+    const reject = (i) => async () => { await Liwa.post(`${O}/internships/${i.id}/decision`, { decision: "reject", note: ask("Reason") }); go("internships"); };
     const card = (i) => el("article", { class: "intern-card" },
       el("div", { class: "ic-pic" }, el("img", { src: TRACK_PIC[i.track] || "/img/ch-festival.jpg", alt: "", loading: "lazy" }),
         el("span", { class: "ic-status s-" + i.status }, words(i.status))),
@@ -199,11 +199,11 @@ const views = {
   },
 
   async ambassadors(area = "") {
-    const [current, candidates] = await Promise.all([Rawi.get(`${O}/ambassadors`), Rawi.get(`${O}/ambassadors/candidates${area ? "?area=" + area : ""}`)]);
-    const endRole = (a) => async () => { await Rawi.post(`${O}/ambassadors/${a.id}/end`); go("ambassadors"); };
+    const [current, candidates] = await Promise.all([Liwa.get(`${O}/ambassadors`), Liwa.get(`${O}/ambassadors/candidates${area ? "?area=" + area : ""}`)]);
+    const endRole = (a) => async () => { await Liwa.post(`${O}/ambassadors/${a.id}/end`); go("ambassadors"); };
     const appoint = (c) => async () => {
       const a = ask(`Area (${AREAS.join(", ")})`, c.home_area || "liwa");
-      await Rawi.post(`${O}/ambassadors`, { student_id: c.student_id, area: a, citation_en: ask("Why are they being appointed? (shown publicly)") || null });
+      await Liwa.post(`${O}/ambassadors`, { student_id: c.student_id, area: a, citation_en: ask("Why are they being appointed? (shown publicly)") || null });
       flash("Appointed"); go("ambassadors");
     };
     const facts = (r) => el("div", { class: "ic-facts four" },
@@ -245,63 +245,63 @@ const views = {
   },
 
   async tiers() {
-    const rows = await Rawi.get(`${O}/tiers`);
+    const rows = await Liwa.get(`${O}/tiers`);
     const move = (i, dir) => async () => {
       const ids = rows.map((r) => r.id); const j = i + dir;
       if (j < 0 || j >= ids.length) return;
       [ids[i], ids[j]] = [ids[j], ids[i]];
-      await Rawi.post(`${O}/tiers/reorder`, { ids }); go("users");
+      await Liwa.post(`${O}/tiers/reorder`, { ids }); go("users");
     };
     return el("div", {}, el("h2", {}, "Stamp levels"),
       table(rows, ["sort_order", "name_en", "min_stamps", "discount_percent", "perks_en"], (r) => {
         const i = rows.indexOf(r);
         return [button("↑", move(i, -1)), button("↓", move(i, 1)),
           button("Edit", async () => {
-            await Rawi.patch(`${O}/tiers/${r.id}`, { min_stamps: Number(ask("Min stamps")), discount_percent: Number(ask("Discount %")) });
+            await Liwa.patch(`${O}/tiers/${r.id}`, { min_stamps: Number(ask("Min stamps")), discount_percent: Number(ask("Discount %")) });
             go("users");
           }),
-          button("Delete", async () => { await Rawi.del(`${O}/tiers/${r.id}`); go("users"); }, "danger")];
+          button("Delete", async () => { await Liwa.del(`${O}/tiers/${r.id}`); go("users"); }, "danger")];
       }),
       el("h2", {}, "New level"),
       form([["name_en", "Name"], ["min_stamps", "Min stamps", "number"],
             ["discount_percent", "Discount %", "number"], ["perks_en", "Perks"]],
-        "Create", async (d) => { await Rawi.post(`${O}/tiers`, d); go("users"); }));
+        "Create", async (d) => { await Liwa.post(`${O}/tiers`, d); go("users"); }));
   },
 
   async users(params = "") {
-    const [page, levels] = await Promise.all([Rawi.get(`${O}/users?page_size=100${params}`), views.tiers()]);
+    const [page, levels] = await Promise.all([Liwa.get(`${O}/users?page_size=100${params}`), views.tiers()]);
     const filter = form([["role", "Role", "select", ["", "business", "student", "organiser"]],
                          ["status", "Status", "select", ["", "pending", "active", "suspended", "rejected"]], ["q", "Search"]],
       "Filter", async (d) => render(await views.users("&" + new URLSearchParams(d).toString())));
     return el("div", {}, el("h2", {}, `Users (${page.total})`), filter,
       table(page.items, ["display_name", "email", "role", "status", "open_reports", "flagged", "status_note"], (r) => [
         r.status === "suspended"
-          ? button("Reactivate", async () => { await Rawi.patch(`${O}/users/${r.id}`, { status: "active", reason: ask("Reason") }); go("users"); })
-          : button("Suspend", async () => { await Rawi.patch(`${O}/users/${r.id}`, { status: "suspended", reason: ask("Reason") }); go("users"); }, "danger"),
+          ? button("Reactivate", async () => { await Liwa.patch(`${O}/users/${r.id}`, { status: "active", reason: ask("Reason") }); go("users"); })
+          : button("Suspend", async () => { await Liwa.patch(`${O}/users/${r.id}`, { status: "suspended", reason: ask("Reason") }); go("users"); }, "danger"),
       ]),
       el("h2", {}, "Create organiser"),
       form([["email", "Email", "email"], ["password", "Password (10+)", "password"], ["phone", "Phone"]], "Create",
-        async (d) => { await Rawi.post(`${O}/organisers`, d); flash("Organiser created"); go("users"); }),
+        async (d) => { await Liwa.post(`${O}/organisers`, d); flash("Organiser created"); go("users"); }),
       el("h2", {}, "Revoke guardian consent"),
       form([["student_id", "Student profile id"], ["reason", "Reason"]], "Revoke", async (d) => {
-        await Rawi.post(`${O}/students/${d.student_id}/revoke-consent`, { reason: d.reason }); flash("Consent revoked");
+        await Liwa.post(`${O}/students/${d.student_id}/revoke-consent`, { reason: d.reason }); flash("Consent revoked");
       }),
       ...levels.childNodes);
   },
 
   async reports() {
-    const page = await Rawi.get(`${O}/reports?page_size=100`);
+    const page = await Liwa.get(`${O}/reports?page_size=100`);
     return el("div", {}, el("h2", {}, "Reports (flagged users first)"),
       table(page.items, ["flagged", "subject_display", "subject_open_reports", "target_type", "reason", "details", "status",
                          "target_snapshot", "resolution_note"], (r) => [
-        button("Reviewing", async () => { await Rawi.patch(`${O}/reports/${r.id}`, { status: "reviewing" }); go("reports"); }),
-        button("Resolve", async () => { await Rawi.patch(`${O}/reports/${r.id}`, { status: "resolved", note: ask("Resolution note") }); go("reports"); }),
-        button("Dismiss", async () => { await Rawi.patch(`${O}/reports/${r.id}`, { status: "dismissed", note: ask("Note") }); go("reports"); }, "secondary"),
+        button("Reviewing", async () => { await Liwa.patch(`${O}/reports/${r.id}`, { status: "reviewing" }); go("reports"); }),
+        button("Resolve", async () => { await Liwa.patch(`${O}/reports/${r.id}`, { status: "resolved", note: ask("Resolution note") }); go("reports"); }),
+        button("Dismiss", async () => { await Liwa.patch(`${O}/reports/${r.id}`, { status: "dismissed", note: ask("Note") }); go("reports"); }, "secondary"),
       ]));
   },
 
   async payments(params = "") {
-    const page = await Rawi.get(`${O}/earnings?page_size=100${params}`);
+    const page = await Liwa.get(`${O}/earnings?page_size=100${params}`);
     const selected = new Set();
     const filter = form([["status", "Status", "select", ["", "owed", "paid", "void"]], ["type", "Type", "select", ["", "gig_fee", "commission", "stipend"]],
                          ["funding_source", "Funding", "select", ["", "committee", "business", "other"]], ["student_id", "Student id"]],
@@ -315,18 +315,18 @@ const views = {
       el("p", {}, `Totals: owed ${page.totals_aed.owed} · paid ${page.totals_aed.paid} · void ${page.totals_aed.void} AED`), t,
       form([["funding_source", "Funding source", "select", ["committee", "business", "other"]], ["note", "Note"]], "Mark selected as paid",
         async (d) => {
-          await Rawi.post(`${O}/earnings/mark-paid`, { ids: [...selected], ...d }); flash("Marked paid"); go("payments");
+          await Liwa.post(`${O}/earnings/mark-paid`, { ids: [...selected], ...d }); flash("Marked paid"); go("payments");
         }));
   },
 
   async audit() {
-    const page = await Rawi.get(`${O}/audit-log?page_size=100`);
+    const page = await Liwa.get(`${O}/audit-log?page_size=100`);
     return el("div", {}, el("h2", {}, "Audit log"), table(page.items, ["at", "action", "target_type", "target_id", "actor_user_id", "data"]));
   },
 
 
   async dashboard(query = "") {
-    const editions = await Rawi.get(`${O}/festival-editions`);
+    const editions = await Liwa.get(`${O}/festival-editions`);
     const label = (e) => `${e.name} ${e.year}${e.is_current ? " (current)" : ""}`;
     const f = form([["edition_id", "Edition", "select", ["", ...editions.map((e) => e.id)]], ["from", "From", "date"], ["to", "To", "date"]],
       "Apply", async (d) => render(await views.dashboard("?" + new URLSearchParams(d).toString())));
@@ -335,9 +335,9 @@ const views = {
     for (const [k, v] of params) if (f.elements[k]) f.elements[k].value = v;
     const sep = query ? "&" : "?";
     const SECTS = ["overview", "festival", "returns", "orders", "youth", "heritage", "loop"];
-    const get = (section) => Rawi.get(`${O}/dashboard/${section}${query}`);
+    const get = (section) => Liwa.get(`${O}/dashboard/${section}${query}`);
     const [data, ints, ambs, earn] = await Promise.all([Promise.all(SECTS.map(get)),
-      Rawi.get(`${O}/internships`), Rawi.get(`${O}/ambassadors`), Rawi.get(`${O}/earnings?page_size=100`)]);
+      Liwa.get(`${O}/internships`), Liwa.get(`${O}/ambassadors`), Liwa.get(`${O}/earnings?page_size=100`)]);
     const [ov, fest, ret, ord, youth, her, loop] = data;
 
     // youth by area and by level
@@ -361,7 +361,7 @@ const views = {
     const tables = el("div", { class: "dash-tables hidden" });
     data.forEach((d, i) => {
       const section = SECTS[i];
-      tables.append(el("h2", {}, section, " ", button("CSV", () => Rawi.download(`${O}/dashboard/${section}${query}${sep}format=csv`, `${section}.csv`), "ghost")));
+      tables.append(el("h2", {}, section, " ", button("CSV", () => Liwa.download(`${O}/dashboard/${section}${query}${sep}format=csv`, `${section}.csv`), "ghost")));
       tables.append(table(Object.entries(d).filter(([, v]) => !Array.isArray(v)).map(([k, v]) => ({ metric: words(k), value: v }))));
       for (const [k, v] of Object.entries(d)) if (Array.isArray(v) && v.length) tables.append(el("h3", {}, words(k)), table(v));
     });
@@ -428,7 +428,7 @@ const views = {
       el("div", { class: "dash-filter" }, el("p", { class: "tag" }, `(showing ${ov.edition_name || "current edition"})`), f),
       el("div", { class: "dash-bar" }, toggle,
         el("span", { class: "csv-row" }, el("span", { class: "tag" }, "(download)"),
-          SECTS.map((s) => button(`${s} CSV`, () => Rawi.download(`${O}/dashboard/${s}${query}${sep}format=csv`, `${s}.csv`), "ghost")))),
+          SECTS.map((s) => button(`${s} CSV`, () => Liwa.download(`${O}/dashboard/${s}${query}${sep}format=csv`, `${s}.csv`), "ghost")))),
       charts, tables);
   },
 };
@@ -452,7 +452,7 @@ const go = safe(async (key) => {
 });
 
 (async () => {
-  if (!(await Rawi.boot("organiser"))) return;
+  if (!(await Liwa.boot("organiser"))) return;
   const bar = nav(SECTIONS, go);
   show("nav", bar);
   go(bar.dataset.start);

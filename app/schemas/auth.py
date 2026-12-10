@@ -8,7 +8,7 @@ from pydantic import EmailStr, Field, field_validator, model_validator
 from app.models.enums import BUSINESS_CATEGORIES, EDUCATION_LEVELS
 from app.schemas.common import In, Out, Phone, require_pair
 
-# The demo accounts use @rawi.test (brief §12); allow the reserved "test" TLD.
+# The demo accounts use @liwa.test (brief §12); allow the reserved "test" TLD.
 if "test" in email_validator.SPECIAL_USE_DOMAIN_NAMES:
     email_validator.SPECIAL_USE_DOMAIN_NAMES.remove("test")
 

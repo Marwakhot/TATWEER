@@ -1,6 +1,6 @@
 "use strict";
 
-// Rawi's palm-garden QR: the stall's live QR code is laid out as a raised plot of sand blocks, seen in isometric
+// Liwa's palm-garden QR: the stall's live QR code is laid out as a raised plot of sand blocks, seen in isometric
 // 3D, with a Liwa date palm growing out of it and desert grass around the edge. Tap it and the camera turns and
 // flattens to a straight top-down view, the palm and grass fade away, and what is left is a plain, scannable QR.
 // Tap again to bring the garden back. Pure 2D canvas, no libraries (the site's CSP only allows its own scripts).

@@ -72,7 +72,7 @@ function paintPassport(p) {
 // ---------------------------------------------------------------- tickets
 
 async function loadTickets() {
-  const all = await Rawi.get(`${API}/passport/bookings`);
+  const all = await Liwa.get(`${API}/passport/bookings`);
   const list = all.filter((b) => b.upcoming && b.status !== "cancelled");
   const wrap = document.getElementById("tickets-wrap");
   wrap.classList.toggle("hidden", list.length === 0);
@@ -93,7 +93,7 @@ function ticketCard(b) {
       el("p", { class: "ca-ticket-actions" }, el("a", { href: map, target: "_blank", rel: "noopener" }, "Directions"),
         b.can_cancel ? el("button", { type: "button", class: "ca-link", onclick: safe(async () => {
           if (!confirm("Cancel this booking? Your places go back to other visitors.")) return;
-          await Rawi.post(`${API}/passport/bookings/${b.id}/cancel`, {});
+          await Liwa.post(`${API}/passport/bookings/${b.id}/cancel`, {});
           flash("Booking cancelled"); loadTickets(); load(true);
         }) }, "Cancel booking") : null)),
     el("div", { class: "ca-code" }, el("small", {}, b.status === "checked_in" ? "Checked in" : "Ticket"), el("b", {}, b.ticket_code)));
@@ -168,7 +168,7 @@ function openBooking(e, foot) {
     ev.preventDefault();
     confirmBtn.disabled = true;
     try {
-      const r = await Rawi.post(`${API}/events/${e.id}/bookings`, { party_size: n, name: name.value.trim() || null });
+      const r = await Liwa.post(`${API}/events/${e.id}/bookings`, { party_size: n, name: name.value.trim() || null });
       e.my_booking = r; e.seats_left -= n;
       paintFoot(e, foot);
       flash(`Booked. Your ticket code is ${r.ticket_code}`);
@@ -185,7 +185,7 @@ async function load(reset) {
   const params = new URLSearchParams({ page: state.page, page_size: 20, ...range(state.when) });
   for (const k of ["interest", "type", "area"]) if (state[k]) params.set(k, state[k]);
   if (state.family) params.set("family", "true");
-  const d = await Rawi.get(`${API}/calendar?${params}`);
+  const d = await Liwa.get(`${API}/calendar?${params}`);
   if (reset) paintPassport(d.passport);
   document.getElementById("count").textContent = d.total ? `${d.total} event${d.total === 1 ? "" : "s"} coming up` : "";
   if (reset && !d.items.length) months.append(el("p", { class: "mp-empty" }, "Nothing matches yet. Try another month or interest."));

@@ -2,7 +2,7 @@
 
 Usage:  python -m scripts.demo_media        (after scripts.seed; safe to run again)
 
-Only touches the seeded @rawi.test students, and never replaces a photo or portfolio item that's already there."""
+Only touches the seeded @liwa.test students, and never replaces a photo or portfolio item that's already there."""
 
 import sys
 from pathlib import Path
@@ -51,7 +51,7 @@ def main() -> None:
     try:
         for login, (bio_en, bio_ar, work) in PEOPLE.items():
             row = db.execute(select(User, StudentProfile).join(StudentProfile, StudentProfile.user_id == User.id)
-                             .where(User.email == f"{login}@rawi.test")).first()
+                             .where(User.email == f"{login}@liwa.test")).first()
             if row is None:
                 continue
             user, student = row
@@ -59,21 +59,38 @@ def main() -> None:
             def picture(name: str) -> str:
                 return uploads.public_url(uploads.save_upload(db, user, "image", (MEDIA / f"{name}.jpg").read_bytes()))
 
-            if not student.avatar_url:
+            def gone(url: str | None) -> bool:
+                # No picture yet, or its file is missing (e.g. a host whose disk is wiped on every restart).
+                if not url:
+                    return True
+                if not url.startswith("/uploads/"):
+                    return False
+                try:
+                    uploads.find_public_image(db, url.rsplit("/", 1)[1])
+                    return False
+                except Exception:
+                    return True
+
+            if gone(student.avatar_url):
                 student.avatar_url = picture(f"avatar-{login}")
             # Only replace the seed's placeholder bio.
             if bio_en and (not student.bio_en or student.bio_en.startswith("I love telling stories about")):
                 student.bio_en, student.bio_ar = bio_en, bio_ar
             items = db.scalars(select(PortfolioItem).where(PortfolioItem.student_id == student.id)).all()
-            for item, name in zip([i for i in items if not i.thumbnail_url], ("liwa-dates", "coffee"), strict=False):
+            work_titles = {title for _, title in work}
+            for item, name in zip([i for i in items if i.title not in work_titles and gone(i.thumbnail_url)],
+                                  ("liwa-dates", "coffee"), strict=False):
                 item.thumbnail_url = picture(name)
-            titles = {i.title for i in items}
+            by_title = {i.title: i for i in items}
             for name, title in work:
-                if title not in titles:
+                item = by_title.get(title)
+                if item is None:
                     url = picture(name)
                     db.add(PortfolioItem(student_id=student.id, title=title, url=url, thumbnail_url=url))
+                elif gone(item.url):
+                    item.url = item.thumbnail_url = picture(name)
             db.commit()
-        print("Sample pictures added.")
+        print("Sample pictures added (missing ones put back).")
     finally:
         db.close()
 

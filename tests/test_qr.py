@@ -18,7 +18,7 @@ def test_current_and_previous_step_verify(db, stall):
     now = time.time()
     token, expires_in = qr.generate_token(stall, now)
     assert 1 <= expires_in <= step
-    assert token.startswith(f"rawi:s:{stall.id}:")
+    assert token.startswith(f"liwa:s:{stall.id}:")
     assert qr.verify_token(db, token, now).id == stall.id
     # A token from the previous step is still accepted...
     assert qr.verify_token(db, token, now + step).id == stall.id
@@ -59,7 +59,7 @@ def test_tampered_signature_fails(db, stall):
 
 def test_malformed_and_inactive(db, stall):
     now = time.time()
-    for bad in ["", "rawi:s:x:y:z", "garbage", "rawi:e:" + str(stall.id) + ":1:abc", "a" * 500]:
+    for bad in ["", "liwa:s:x:y:z", "garbage", "liwa:e:" + str(stall.id) + ":1:abc", "a" * 500]:
         assert qr.verify_token(db, bad, now) is None
     token, _ = qr.generate_token(stall, now)
     stall.is_active = False
@@ -68,4 +68,4 @@ def test_malformed_and_inactive(db, stall):
 
 
 def test_png_data_url():
-    assert qr.png_data_url("rawi:s:test:1:abc").startswith("data:image/png;base64,")
+    assert qr.png_data_url("liwa:s:test:1:abc").startswith("data:image/png;base64,")

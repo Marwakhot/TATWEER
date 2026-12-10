@@ -174,7 +174,7 @@ def list_certificates(ctx=Depends(student_active), db: Session = Depends(get_db)
 def certificate_pdf(cert_id: uuid.UUID, ctx=Depends(student_active), db: Session = Depends(get_db)):
     cert = cert_svc.for_student(db, ctx[1], cert_id)
     path = cert_svc.ensure_pdf(db, cert)
-    return FileResponse(path, media_type="application/pdf", filename=f"rawi-certificate-{cert.verification_code}.pdf",
+    return FileResponse(path, media_type="application/pdf", filename=f"liwa-certificate-{cert.verification_code}.pdf",
                         headers={"Cache-Control": "private, no-store"})
 
 

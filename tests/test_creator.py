@@ -268,7 +268,7 @@ async def test_gig_flow_end_to_end_for_a_minor(client, db):
     collab = db.get(Collaboration, collab_id)
     assert collab.status == "story_session"
     code = db.scalars(select(CreatorCode).where(CreatorCode.student_id == sp.id)).one()
-    assert code.code.startswith("RAWI-")  # minors' codes don't carry their name
+    assert code.code.startswith("LIWA-")  # minors' codes don't carry their name
     assert db.scalar(select(MessageThread.id).where(MessageThread.collaboration_id == collab.id))
     assert db.scalars(select(GigApplication.status).where(GigApplication.student_id == op.id)).one() == "rejected"
     assert outbox(db, "guardian.collaboration_accepted"), "guardian told about the collaboration"
@@ -518,7 +518,7 @@ async def test_volunteering_hours_certificate_verify_and_badges(client, db):
     r = await client.post(f"{C}/certificates", headers=f.headers(su))
     assert r.status_code == 201, r.text
     cert = r.json()
-    assert cert["total_hours"] == "10.5" and cert["verification_code"].startswith("RAWI-")
+    assert cert["total_hours"] == "10.5" and cert["verification_code"].startswith("LIWA-")
     again = await client.post(f"{C}/certificates", headers=f.headers(su))
     assert again.status_code == 200 and again.json()["id"] == cert["id"]
 
@@ -536,7 +536,7 @@ async def test_volunteering_hours_certificate_verify_and_badges(client, db):
     assert sum(Decimal(e["hours"]) for e in body["events"]) == Decimal(body["total_hours"])
     assert not _keys(body) & FORBIDDEN_KEYS
     assert (await client.get(f"{P}/verify/{cert['verification_code'].lower()}")).status_code == 200
-    assert (await client.get(f"{P}/verify/RAWI-NOTAREALCODE")).status_code == 404
+    assert (await client.get(f"{P}/verify/LIWA-NOTAREALCODE")).status_code == 404
     assert (await client.get(f"/verify/{cert['verification_code']}")).status_code == 200  # the HTML page
 
     # The PDF is regenerated if it goes missing (e.g. a seeded certificate).

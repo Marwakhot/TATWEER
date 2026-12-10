@@ -65,7 +65,7 @@ async def test_profile_validation(client, db):
     assert bad_social.status_code == 422
     ok = await client.put(f"{B}/profile", headers=h, json={
         **base, "opening_hours": {"sat": [{"open": "08:00", "close": "12:00"}, {"open": "16:00", "close": "21:00"}]},
-        "whatsapp_number": "٠٥٠١٢٣٤٥٦٧", "instagram_url": "https://www.instagram.com/rawi_farm"})
+        "whatsapp_number": "٠٥٠١٢٣٤٥٦٧", "instagram_url": "https://www.instagram.com/liwa_farm"})
     assert ok.status_code == 200, ok.text
     assert ok.json()["whatsapp_number"] == "+971501234567"
     appt = await client.put(f"{B}/profile", headers=h, json={**base, "opening_hours": "by_appointment"})

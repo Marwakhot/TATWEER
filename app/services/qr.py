@@ -1,6 +1,6 @@
 """Rotating stall QR, TOTP-style (brief §6).
 
-token = rawi:s:{stall_id}:{step}:{sig}
+token = liwa:s:{stall_id}:{step}:{sig}
 step  = floor(unix_time / QR_STEP_SECONDS)
 sig   = base64url(HMAC_SHA256(qr_secret, f"{stall_id}:{step}"))[:16]
 
@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.models import Stall
 
-PREFIX = "rawi:s"
+PREFIX = "liwa:s"
 
 
 def new_secret() -> bytes:

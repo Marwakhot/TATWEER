@@ -8,18 +8,18 @@ const link = (text, onclick) => el("a", { href: "#", onclick: (e) => { e.prevent
 const DEMO_PASSWORD = "demo1234";
 const DEMO = [
   ["Main roles", [
-    ["Organiser", "Festival committee: approvals, payments, dashboard", "organiser@rawi.test"],
-    ["Farm", "Nakheel Al Waha Farm: products, stall QR, gigs, events", "farm@rawi.test"],
-    ["Student", "Adult creator: collaborations, earnings, certificate", "student@rawi.test"],
+    ["Organiser", "Festival committee: approvals, payments, dashboard", "organiser@liwa.test"],
+    ["Farm", "Nakheel Al Waha Farm: products, stall QR, gigs, events", "farm@liwa.test"],
+    ["Student", "Adult creator: collaborations, earnings, certificate", "student@liwa.test"],
   ]],
   ["Other scenarios", [
-    ["Student under 18", "Guardian consent approved; minor safety rules apply", "minor@rawi.test"],
-    ["Craft workshop", "Bait Al Sadu: weaving workshops and crafts", "biz02@rawi.test"],
+    ["Student under 18", "Guardian consent approved; minor safety rules apply", "minor@liwa.test"],
+    ["Craft workshop", "Bait Al Sadu: weaving workshops and crafts", "biz02@liwa.test"],
   ]],
   ["Waiting for approval", [
-    ["Pending business", "Signed up, waiting for the organiser", "pending-biz1@rawi.test"],
-    ["Pending student", "Adult, ready for the organiser to approve", "stu14@rawi.test"],
-    ["Minor, consent pending", "Can't be approved until a guardian agrees", "stu08@rawi.test"],
+    ["Pending business", "Signed up, waiting for the organiser", "pending-biz1@liwa.test"],
+    ["Pending student", "Adult, ready for the organiser to approve", "stu14@liwa.test"],
+    ["Minor, consent pending", "Can't be approved until a guardian agrees", "stu08@liwa.test"],
   ]],
 ];
 
@@ -29,7 +29,7 @@ function demoLogins() {
   for (const [group, items] of DEMO) {
     box.append(el("p", { class: "demo-group" }, el("span", {}, group), el("i", {})),
       el("div", { class: "demo-grid" }, items.map(([title, desc, email]) =>
-        button("", async () => go(await Rawi.login(email, DEMO_PASSWORD)), "demo-btn"))));
+        button("", async () => go(await Liwa.login(email, DEMO_PASSWORD)), "demo-btn"))));
     const btns = box.lastChild.children;
     items.forEach(([title, desc, email], i) => {
       btns[i].append(el("b", {}, String(++n).padStart(2, "0")), el("strong", {}, title), el("span", {}, desc),
@@ -76,7 +76,7 @@ function businessView() {
     ["category", "Category", "select", ["farm", "date_grower", "food", "crafts", "family_business", "tour_guide", "experience", "other"]],
     ["email", "Email", "email"], ["phone", "Phone"], ["password", "Password (8+ characters)", "password"],
   ], "Create business account", async (d) => {
-    go(await Rawi.register({ email: d.email, password: d.password, phone: d.phone, role: "business",
+    go(await Liwa.register({ email: d.email, password: d.password, phone: d.phone, role: "business",
       business: { name_en: d.name_en, category: d.category } }));
   }));
 }
@@ -87,7 +87,7 @@ function studentView() {
     ["education_level", "Education", "select", ["school", "university"]],
     ["email", "Email", "email"], ["phone", "Phone"], ["password", "Password (8+ characters)", "password"],
   ], "Create student account", async (d) => {
-    go(await Rawi.register({ email: d.email, password: d.password, phone: d.phone, role: "student",
+    go(await Liwa.register({ email: d.email, password: d.password, phone: d.phone, role: "student",
       student: { full_name: d.full_name, date_of_birth: d.date_of_birth, education_level: d.education_level } }));
   }));
 }
@@ -105,4 +105,4 @@ loginView();
 })();
 
 // Already logged in? Go straight to the portal.
-Rawi.refresh().then((ok) => { if (ok) go(Rawi.me()); });
+Liwa.refresh().then((ok) => { if (ok) go(Liwa.me()); });

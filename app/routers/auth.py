@@ -16,7 +16,7 @@ from app.services.common import now_utc, paginate
 
 router = APIRouter(prefix="/api/v1", tags=["auth"])
 
-REFRESH_COOKIE = "rawi_refresh"
+REFRESH_COOKIE = "liwa_refresh"
 REFRESH_COOKIE_PATH = "/api/v1/auth"
 
 

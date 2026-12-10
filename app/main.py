@@ -19,7 +19,7 @@ from app.db import SessionLocal
 from app.errors import ApiError
 from app.i18n import pick_lang, translate
 
-log = logging.getLogger("rawi")
+log = logging.getLogger("liwa")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 # Money, hours and ratios are exact decimal strings in every response (as pydantic models already
@@ -57,7 +57,7 @@ async def lifespan(app: FastAPI):
             await task
 
 
-app = FastAPI(title="Rawi API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Liwa API", version="1.0.0", lifespan=lifespan)
 
 
 # ------------------------------------------------------------------ errors

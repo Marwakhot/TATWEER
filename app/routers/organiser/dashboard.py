@@ -25,5 +25,5 @@ def dashboard_section(
     scope = dashboard.resolve_scope(db, edition_id, from_, to)
     result = dashboard.SECTIONS[section](db, scope)
     if format == "csv":
-        return csv_response(result, f"rawi-{section}")
+        return csv_response(result, f"liwa-{section}")
     return result

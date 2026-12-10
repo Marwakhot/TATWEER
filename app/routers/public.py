@@ -142,7 +142,7 @@ class PublicOrderOut(BaseModel):
 @router.post("/businesses/{business_id}/orders", response_model=PublicOrderOut, status_code=201,
              dependencies=[Depends(ratelimit.limit("public_order", 10, 600))])
 def place_order(business_id: uuid.UUID, data: PublicOrderIn, request: Request, db: Session = Depends(get_db)):
-    """Creator code: from the body, else the rawi_ref cookie; ignored unless it belongs to this business."""
+    """Creator code: from the body, else the liwa_ref cookie; ignored unless it belongs to this business."""
     if not data.customer_phone:
         from app.errors import ApiError
         raise ApiError(422, "INVALID_PHONE")

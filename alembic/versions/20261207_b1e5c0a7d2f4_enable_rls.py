@@ -1,7 +1,7 @@
 """Lock every table down for Supabase.
 
 Supabase auto-exposes the `public` schema through its Data API (PostgREST) to the
-`anon` and `authenticated` roles. Rawi never uses that API: all access goes through
+`anon` and `authenticated` roles. Liwa never uses that API: all access goes through
 FastAPI, which connects as the table owner (owners bypass RLS). Enabling RLS with no
 policies, and revoking grants from those roles, means the Data API can read nothing.
 On plain Postgres (local/dev/tests) the roles don't exist and only RLS is enabled.

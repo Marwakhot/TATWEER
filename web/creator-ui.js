@@ -152,7 +152,7 @@ function reportButton(type, id) {
      { name: "details", label: t("Details (optional)", "تفاصيل (اختياري)"), type: "textarea", max: 2000 }],
     t("Send report", "إرسال البلاغ"),
     async (d) => {
-      await Rawi.post("/api/v1/reports", { target_type: type, target_id: id, reason: d.reason, details: d.details });
+      await Liwa.post("/api/v1/reports", { target_type: type, target_id: id, reason: d.reason, details: d.details });
       flash(t("Reported. An organiser will review it.", "تم الإبلاغ. سيراجعه أحد المنظمين."));
     }) }, t("Report", "إبلاغ"));
 }
@@ -160,7 +160,7 @@ const REPORT_REASONS = () => [
   ["Asked for private contact details", t("Asked for private contact details", "طلب معلومات اتصال خاصة")],
   ["Asked to meet somewhere unsafe", t("Asked to meet somewhere unsafe", "طلب اللقاء في مكان غير آمن")],
   ["Rude or inappropriate", t("Rude or inappropriate", "سلوك غير لائق")],
-  ["Offered payment outside Rawi", t("Offered payment outside the platform", "عرض الدفع خارج راوي")],
+  ["Offered payment outside Liwa", t("Offered payment outside the platform", "عرض الدفع خارج راوي")],
   ["Something else", t("Something else", "شيء آخر")],
 ];
 

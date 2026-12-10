@@ -6,13 +6,13 @@ const api = `/api/v1/public/consent/${encodeURIComponent(token)}`;
 
 safe(async () => {
   let c;
-  try { c = await Rawi.get(api); } catch (e) {
+  try { c = await Liwa.get(api); } catch (e) {
     show("main", el("h1", {}, "Guardian consent"), el("p", {}, e.message)); return;
   }
   const decide = (decision) => async () => {
-    const r = await Rawi.post(api, { decision });
+    const r = await Liwa.post(api, { decision });
     show("main", el("h1", {}, "Thank you"), el("p", {}, r.status === "approved"
-      ? `You approved ${c.student_first_name}'s participation in Rawi.`
+      ? `You approved ${c.student_first_name}'s participation in Liwa.`
       : `You declined. ${c.student_first_name} won't be able to take part.`));
   };
   show("main",

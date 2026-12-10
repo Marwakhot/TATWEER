@@ -4,7 +4,7 @@ import tempfile
 # Settings must be in place before anything imports app.config.
 os.environ["RATE_LIMIT_ENABLED"] = "false"
 os.environ["OUTBOX_WORKER_ENABLED"] = "false"
-os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="rawi-test-uploads-")
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="liwa-test-uploads-")
 os.environ.setdefault("JWT_SECRET", "test-secret-" + "x9F2kQ7mZ4pL8wR1vB6nC3" * 2)
 os.environ.setdefault("DATABASE_URL", os.environ.get("TEST_DATABASE_URL", ""))
 

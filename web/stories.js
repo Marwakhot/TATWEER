@@ -25,7 +25,7 @@ function buildChips(counts) {
 async function load(append) {
   const p = new URLSearchParams({ page: state.page, page_size: 10 });
   for (const k of ["q", "area", "topic"]) if (state[k]) p.set(k, state[k]);
-  const data = await Rawi.get(`/api/v1/public/stories?${p}`);
+  const data = await Liwa.get(`/api/v1/public/stories?${p}`);
   if (!chipsBuilt) buildChips(data.topics);
   const cards = data.items.map((s) => MP.storyCard(s, true));
   if (append) list.append(...cards); else list.replaceChildren(...cards);

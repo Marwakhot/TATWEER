@@ -149,86 +149,86 @@ def hours(split: bool = False, closed: tuple[str, ...] = ("fri",)):
 
 BUSINESSES = [
     # email, name_en, name_ar, category, area, lat, lng, welcomes, hours, products
-    ("farm@rawi.test", "Nakheel Al Waha Farm", "مزرعة نخيل الواحة", "date_grower", "liwa", 23.1185, 53.7702, True,
+    ("farm@liwa.test", "Nakheel Al Waha Farm", "مزرعة نخيل الواحة", "date_grower", "liwa", 23.1185, 53.7702, True,
      hours(split=True), [("Khalas dates 1kg", "تمر خلاص ١ كغ", 45, "box"), ("Fresh rutab 500g", "رطب طازج ٥٠٠ غ", 30, "box"),
                          ("Date syrup", "دبس التمر", 25, "bottle"), ("Stuffed dates gift box", "علبة تمر محشي", 85, "box")]),
-    ("biz02@rawi.test", "Bait Al Sadu Workshop", "بيت السدو", "crafts", "madinat_zayed", 23.6870, 53.7046, True,
+    ("biz02@liwa.test", "Bait Al Sadu Workshop", "بيت السدو", "crafts", "madinat_zayed", 23.6870, 53.7046, True,
      hours(), [("Sadu coaster set", "طقم قواعد سدو", 60, "set"), ("Woven wall hanging", "معلقة منسوجة", 220, "piece"),
                ("Sadu weaving class", "درس نسج السدو", 150, "person"), ("Mini loom kit", "عدة نول صغيرة", 120, "kit")]),
-    ("biz03@rawi.test", "Umm Saif Kitchen", "مطبخ أم سيف", "food", "ghayathi", 23.8360, 52.8050, False,
+    ("biz03@liwa.test", "Umm Saif Kitchen", "مطبخ أم سيف", "food", "ghayathi", 23.8360, 52.8050, False,
      hours(split=True), [("Luqaimat box", "علبة لقيمات", 25, "box"), ("Chebab pancakes x6", "جباب ٦ قطع", 20, "pack"),
                          ("Harees family pot", "قدر هريس عائلي", 95, "pot"), ("Balaleet", "بلاليط", 30, "plate"),
                          ("Saffron tea mix", "خلطة شاي بالزعفران", 18, "bag")]),
-    ("biz04@rawi.test", "Dune Trails Liwa", "دروب الكثبان ليوا", "tour_guide", "liwa", 23.0870, 53.6360, True,
+    ("biz04@liwa.test", "Dune Trails Liwa", "دروب الكثبان ليوا", "tour_guide", "liwa", 23.0870, 53.6360, True,
      "by_appointment", [("Sunrise dune walk", "مشي الكثبان عند الشروق", 120, "person"),
                         ("Stargazing night", "ليلة مراقبة النجوم", 180, "person"), ("Private family tour", "جولة عائلية خاصة", 650, "group")]),
-    ("biz05@rawi.test", "Sabkha Explorer Tours", "جولات مستكشف السبخة", "tour_guide", "ruwais", 24.1100, 52.7300, True,
+    ("biz05@liwa.test", "Sabkha Explorer Tours", "جولات مستكشف السبخة", "tour_guide", "ruwais", 24.1100, 52.7300, True,
      "by_appointment", [("Salt flats tour", "جولة السبخات", 140, "person"), ("Birdwatching morning", "صباح مراقبة الطيور", 110, "person"),
                         ("Photography trip", "رحلة تصوير", 200, "person")]),
-    ("biz06@rawi.test", "Mirfa Pearl Experiences", "تجارب لؤلؤ المرفأ", "experience", "mirfa", 24.0960, 53.4450, True,
+    ("biz06@liwa.test", "Mirfa Pearl Experiences", "تجارب لؤلؤ المرفأ", "experience", "mirfa", 24.0960, 53.4450, True,
      hours(closed=("fri", "sat")), [("Pearl diving story session", "جلسة حكاية الغوص", 90, "person"),
                                     ("Dhow model making", "صناعة نموذج المحمل", 130, "person"), ("Pearl opening", "فتح المحار", 75, "person")]),
-    ("biz07@rawi.test", "Green Oasis Farm", "مزرعة الواحة الخضراء", "farm", "liwa", 23.1420, 53.8010, True,
+    ("biz07@liwa.test", "Green Oasis Farm", "مزرعة الواحة الخضراء", "farm", "liwa", 23.1420, 53.8010, True,
      hours(), [("Seasonal vegetable box", "صندوق خضار موسمي", 55, "box"), ("Farm eggs x30", "بيض المزرعة ٣٠", 38, "tray"),
                ("Fresh herbs bundle", "حزمة أعشاب", 15, "bundle"), ("Goat cheese", "جبن الماعز", 42, "piece")]),
-    ("biz08@rawi.test", "Sila Honey House", "بيت عسل السلع", "family_business", "sila", 24.0500, 51.7600, False,
+    ("biz08@liwa.test", "Sila Honey House", "بيت عسل السلع", "family_business", "sila", 24.0500, 51.7600, False,
      hours(), [("Sidr honey 500g", "عسل سدر ٥٠٠ غ", 160, "jar"), ("Samar honey 250g", "عسل سمر ٢٥٠ غ", 90, "jar"),
                ("Honey comb", "شهد", 120, "piece")]),
-    ("biz09@rawi.test", "Delma Island Dates", "تمور جزيرة دلما", "date_grower", "delma", 24.5100, 52.3100, False,
+    ("biz09@liwa.test", "Delma Island Dates", "تمور جزيرة دلما", "date_grower", "delma", 24.5100, 52.3100, False,
      hours(split=True), [("Lulu dates 1kg", "تمر لولو ١ كغ", 40, "box"), ("Date paste", "معجون التمر", 22, "tub"),
                          ("Date & sesame bites", "قضمات التمر والسمسم", 28, "box")]),
-    ("biz10@rawi.test", "Bin Rashid Camel Dairy", "ألبان إبل بن راشد", "farm", "liwa", 23.0600, 53.7200, True,
+    ("biz10@liwa.test", "Bin Rashid Camel Dairy", "ألبان إبل بن راشد", "farm", "liwa", 23.0600, 53.7200, True,
      hours(), [("Camel milk 1L", "حليب إبل ١ لتر", 18, "bottle"), ("Camel milk chocolate", "شوكولاتة حليب الإبل", 35, "bar"),
                ("Laban", "لبن", 12, "bottle"), ("Camel milk soap", "صابون حليب الإبل", 25, "bar")]),
-    ("biz11@rawi.test", "Ghayathi Oven", "فرن غياثي", "food", "ghayathi", 23.8410, 52.8120, False,
+    ("biz11@liwa.test", "Ghayathi Oven", "فرن غياثي", "food", "ghayathi", 23.8410, 52.8120, False,
      hours(split=True), [("Regag bread x5", "خبز رقاق ٥", 10, "pack"), ("Khameer bread", "خبز خمير", 8, "piece"),
                          ("Date maamoul x12", "معمول تمر ١٢", 45, "box"), ("Zaatar manakish", "مناقيش زعتر", 9, "piece")]),
-    ("biz12@rawi.test", "Sand & Palm Pottery", "فخار الرمل والنخيل", "crafts", "mirfa", 24.1010, 53.4520, True,
+    ("biz12@liwa.test", "Sand & Palm Pottery", "فخار الرمل والنخيل", "crafts", "mirfa", 24.1010, 53.4520, True,
      hours(), [("Clay incense burner", "مبخرة فخار", 70, "piece"), ("Pottery class", "درس فخار", 140, "person"),
                ("Water jug (jahla)", "جحلة", 95, "piece"), ("Palm frond basket", "سلة خوص", 55, "piece")]),
 ]
 
 PENDING_BUSINESSES = [
-    ("pending-biz1@rawi.test", "Bu Hasa Henna Studio", "استوديو حناء بوحصا", "other", "liwa", 23.40, 53.20),
-    ("pending-biz2@rawi.test", "Mezairaa Falcon Gear", "مستلزمات صقور المزيرعة", "crafts", "liwa", 23.15, 53.79),
+    ("pending-biz1@liwa.test", "Bu Hasa Henna Studio", "استوديو حناء بوحصا", "other", "liwa", 23.40, 53.20),
+    ("pending-biz2@liwa.test", "Mezairaa Falcon Gear", "مستلزمات صقور المزيرعة", "crafts", "liwa", 23.15, 53.79),
 ]
 
 # email, name, age, level, institution, area, status, consent, skills, platforms
 STUDENTS = [
-    ("student@rawi.test", "Mariam Al Fahim", 20, "university", "Al Dhafra Higher College", "madinat_zayed", "active", None,
+    ("student@liwa.test", "Mariam Al Fahim", 20, "university", "Al Dhafra Higher College", "madinat_zayed", "active", None,
      ["video", "editing", "copywriting_en"], ["instagram", "tiktok"]),
-    ("minor@rawi.test", "Sara Al Suwaidi", 16, "school", "Liwa Secondary School", "liwa", "active", "approved",
+    ("minor@liwa.test", "Sara Al Suwaidi", 16, "school", "Liwa Secondary School", "liwa", "active", "approved",
      ["photography", "copywriting_ar"], ["instagram", "snapchat"]),
-    ("stu03@rawi.test", "Hamdan Al Ketbi", 17, "school", "Ghayathi School", "ghayathi", "active", "approved",
+    ("stu03@liwa.test", "Hamdan Al Ketbi", 17, "school", "Ghayathi School", "ghayathi", "active", "approved",
      ["video", "voiceover"], ["tiktok", "youtube"]),
-    ("stu04@rawi.test", "Noura Al Ameri", 15, "school", "Ruwais Girls School", "ruwais", "active", "approved",
+    ("stu04@liwa.test", "Noura Al Ameri", 15, "school", "Ruwais Girls School", "ruwais", "active", "approved",
      ["design", "photography"], ["instagram"]),
-    ("stu05@rawi.test", "Rashid Al Hameli", 17, "school", "Madinat Zayed School", "madinat_zayed", "active", "approved",
+    ("stu05@liwa.test", "Rashid Al Hameli", 17, "school", "Madinat Zayed School", "madinat_zayed", "active", "approved",
      ["video", "editing"], ["tiktok", "snapchat"]),
-    ("stu06@rawi.test", "Aisha Al Marri", 16, "school", "Mirfa School", "mirfa", "active", "approved",
+    ("stu06@liwa.test", "Aisha Al Marri", 16, "school", "Mirfa School", "mirfa", "active", "approved",
      ["copywriting_ar", "copywriting_en"], ["instagram", "x"]),
-    ("stu07@rawi.test", "Saeed Al Mazrouei", 17, "school", "Sila School", "sila", "active", "approved",
+    ("stu07@liwa.test", "Saeed Al Mazrouei", 17, "school", "Sila School", "sila", "active", "approved",
      ["photography"], ["instagram"]),
-    ("stu08@rawi.test", "Latifa Al Dhaheri", 14, "school", "Liwa Secondary School", "liwa", "pending", "pending",
+    ("stu08@liwa.test", "Latifa Al Dhaheri", 14, "school", "Liwa Secondary School", "liwa", "pending", "pending",
      ["design"], ["instagram"]),
-    ("stu09@rawi.test", "Omar Al Shamsi", 22, "university", "Ruwais Technical Institute", "ruwais", "active", None,
+    ("stu09@liwa.test", "Omar Al Shamsi", 22, "university", "Ruwais Technical Institute", "ruwais", "active", None,
      ["video", "photography", "editing"], ["youtube", "instagram"]),
-    ("stu10@rawi.test", "Hessa Al Kaabi", 21, "university", "Al Dhafra Higher College", "liwa", "active", None,
+    ("stu10@liwa.test", "Hessa Al Kaabi", 21, "university", "Al Dhafra Higher College", "liwa", "active", None,
      ["copywriting_ar", "voiceover"], ["tiktok"]),
-    ("stu11@rawi.test", "Majid Al Junaibi", 19, "university", "Al Dhafra Higher College", "ghayathi", "active", None,
+    ("stu11@liwa.test", "Majid Al Junaibi", 19, "university", "Al Dhafra Higher College", "ghayathi", "active", None,
      ["design", "editing"], ["instagram", "x"]),
-    ("stu12@rawi.test", "Shamma Al Neyadi", 23, "university", "Western Region University", "mirfa", "active", None,
+    ("stu12@liwa.test", "Shamma Al Neyadi", 23, "university", "Western Region University", "mirfa", "active", None,
      ["photography", "copywriting_en"], ["instagram", "snapchat"]),
-    ("stu13@rawi.test", "Yousef Al Hosani", 20, "university", "Western Region University", "sila", "active", None,
+    ("stu13@liwa.test", "Yousef Al Hosani", 20, "university", "Western Region University", "sila", "active", None,
      ["video"], ["tiktok", "youtube"]),
-    ("stu14@rawi.test", "Fatima Al Mansoori", 19, "university", "Al Dhafra Higher College", "liwa", "pending", None,
+    ("stu14@liwa.test", "Fatima Al Mansoori", 19, "university", "Al Dhafra Higher College", "liwa", "pending", None,
      ["video", "design"], ["instagram"]),
-    ("stu15@rawi.test", "Khalid Al Rumaithi", 24, "university", "Ruwais Technical Institute", "ruwais", "pending", None,
+    ("stu15@liwa.test", "Khalid Al Rumaithi", 24, "university", "Ruwais Technical Institute", "ruwais", "pending", None,
      ["editing"], ["youtube"]),
 ]
 
 TIERS = [("Visitor", "زائر", 1, 0), ("Explorer", "مستكشف", 5, 10), ("Friend of Liwa", "صديق ليوا", 10, 25),
-         ("Rawi Ambassador", "سفير راوي", 20, 40)]
+         ("Liwa Ambassador", "سفير ليوا", 20, 40)]
 
 
 def dob_for(age: int) -> date:
@@ -258,8 +258,8 @@ def main() -> None:
 
 def seed(db) -> None:
     # ---------------------------------------------------------------- organisers, editions, tiers
-    org = user(db, "organiser@rawi.test", "organiser", phone="+971500000101")
-    user(db, "organiser2@rawi.test", "organiser", phone="+971500000102")
+    org = user(db, "organiser@liwa.test", "organiser", phone="+971500000101")
+    user(db, "organiser2@liwa.test", "organiser", phone="+971500000102")
 
     past_start = TODAY - timedelta(days=370)
     past = FestivalEdition(name="Liwa Festival", year=past_start.year, starts_on=past_start,
@@ -270,8 +270,8 @@ def seed(db) -> None:
     tiers = []
     for i, (en, ar, mn, disc) in enumerate(TIERS):
         t = StampTier(name_en=en, name_ar=ar, min_stamps=mn, discount_percent=Decimal(disc), sort_order=i,
-                      perks_en=f"{disc}% off Rawi event bookings" if disc else "Welcome to the Rawi passport",
-                      perks_ar=f"خصم {disc}٪ على حجوزات فعاليات راوي" if disc else "مرحبًا بك في جواز راوي")
+                      perks_en=f"{disc}% off Liwa event bookings" if disc else "Welcome to the Liwa passport",
+                      perks_ar=f"خصم {disc}٪ على حجوزات فعاليات ليوا" if disc else "مرحبًا بك في جواز ليوا")
         db.add(t)
         tiers.append(t)
     db.flush()
@@ -287,7 +287,7 @@ def seed(db) -> None:
             story_ar=f"{name_ar} مشروع عائلي من منطقة الظفرة يشارك تراثنا المحلي.",
             address_text=f"{area.replace('_', ' ').title()}, Al Dhafra", lat=Decimal(str(lat)), lng=Decimal(str(lng)),
             opening_hours=oh, welcomes_visitors=welcomes, whatsapp_number=f"+9715022200{i:02d}",
-            instagram_url=f"https://instagram.com/rawi_demo_{i:02d}", approved_by=org.id,
+            instagram_url=f"https://instagram.com/liwa_demo_{i:02d}", approved_by=org.id,
             approved_at=NOW - timedelta(days=400 - i),
         )
         db.add(b)
@@ -350,11 +350,11 @@ def seed(db) -> None:
     B = businesses
     gig_specs = [
         # business idx, student email, gig status, collab status, title
-        (0, "student@rawi.test", "completed", "approved", "Harvest season reels", "ريلز موسم الحصاد"),
-        (1, "minor@rawi.test", "completed", "approved", "Sadu weaving photo story", "قصة مصورة عن السدو"),
-        (2, "stu09@rawi.test", "filled", "submitted", "Luqaimat behind the scenes", "خلف كواليس اللقيمات"),
-        (6, "stu03@rawi.test", "filled", "creating", "Farm-to-table TikTok", "من المزرعة إلى المائدة"),
-        (3, "stu10@rawi.test", "filled", "story_session", "Dune trails voiceover", "تعليق صوتي لدروب الكثبان"),
+        (0, "student@liwa.test", "completed", "approved", "Harvest season reels", "ريلز موسم الحصاد"),
+        (1, "minor@liwa.test", "completed", "approved", "Sadu weaving photo story", "قصة مصورة عن السدو"),
+        (2, "stu09@liwa.test", "filled", "submitted", "Luqaimat behind the scenes", "خلف كواليس اللقيمات"),
+        (6, "stu03@liwa.test", "filled", "creating", "Farm-to-table TikTok", "من المزرعة إلى المائدة"),
+        (3, "stu10@liwa.test", "filled", "story_session", "Dune trails voiceover", "تعليق صوتي لدروب الكثبان"),
         (7, "", "open", None, "Honey harvest photo set", "صور قطف العسل"),
         (9, "", "open", None, "Camel dairy explainer video", "فيديو تعريفي بألبان الإبل"),
         (11, "", "draft", None, "Pottery class promo", "إعلان درس الفخار"),
@@ -410,9 +410,9 @@ def seed(db) -> None:
                                 is_public_location=True, supervisor_name=None))
         if cstatus in ("approved", "submitted"):
             for k in range(2):
-                url = f"https://instagram.com/p/rawi-demo-{bi}-{k}"
+                url = f"https://instagram.com/p/liwa-demo-{bi}-{k}"
                 d = Deliverable(collaboration_id=c.id, platform="instagram", post_url=url,
-                                caption=f"Visiting {b.name_en} #Rawi", status="approved" if cstatus == "approved" else "submitted")
+                                caption=f"Visiting {b.name_en} #Liwa", status="approved" if cstatus == "approved" else "submitted")
                 db.add(d)
                 db.flush()
                 if cstatus == "approved":
@@ -434,13 +434,13 @@ def seed(db) -> None:
 
     # Open gigs: pending applications and a business invitation.
     open_gigs = db.scalars(select(Gig).where(Gig.status == "open")).all()
-    db.add(GigApplication(gig_id=open_gigs[0].id, student_id=S["stu12@rawi.test"].id, initiated_by="student",
+    db.add(GigApplication(gig_id=open_gigs[0].id, student_id=S["stu12@liwa.test"].id, initiated_by="student",
                           message="I shoot food and nature photography.", status="pending"))
-    db.add(GigApplication(gig_id=open_gigs[0].id, student_id=S["stu07@rawi.test"].id, initiated_by="student",
+    db.add(GigApplication(gig_id=open_gigs[0].id, student_id=S["stu07@liwa.test"].id, initiated_by="student",
                           message="Honey is my family's trade too!", status="pending"))
-    db.add(GigApplication(gig_id=open_gigs[1].id, student_id=S["stu13@rawi.test"].id, initiated_by="business",
+    db.add(GigApplication(gig_id=open_gigs[1].id, student_id=S["stu13@liwa.test"].id, initiated_by="business",
                           message="We liked your TikTok work. Join us?", status="pending"))
-    db.add(GigApplication(gig_id=open_gigs[1].id, student_id=S["student@rawi.test"].id, initiated_by="student",
+    db.add(GigApplication(gig_id=open_gigs[1].id, student_id=S["student@liwa.test"].id, initiated_by="student",
                           message="I can script and edit this.", status="pending"))
     db.flush()
 
@@ -609,7 +609,7 @@ def seed(db) -> None:
     # ---------------------------------------------------------------- volunteering
     # The main demo student's hours are added separately below.
     active_students = [s for email, s in S.items()
-                       if db.get(User, s.user_id).status == "active" and email != "student@rawi.test"]
+                       if db.get(User, s.user_id).status == "active" and email != "student@liwa.test"]
     verifier = businesses[0].user_id
     for e in past_events:
         for s in R.sample(active_students, min(e.volunteer_slots, len(active_students))):
@@ -622,13 +622,13 @@ def seed(db) -> None:
                 db.add(VolunteerSignup(event_id=e.id, student_id=s.id, role_text="Guest welcome", status="no_show",
                                        verified_by=verifier, verified_at=e.ends_at + timedelta(hours=2)))
     upcoming = [e for e in future_events if e.status == "published"]
-    for e, (semail, status) in zip(upcoming, [("minor@rawi.test", "approved"), ("stu03@rawi.test", "applied"),
-                                              ("stu09@rawi.test", "applied"), ("stu10@rawi.test", "rejected"),
-                                              ("stu04@rawi.test", "approved")]):
+    for e, (semail, status) in zip(upcoming, [("minor@liwa.test", "approved"), ("stu03@liwa.test", "applied"),
+                                              ("stu09@liwa.test", "applied"), ("stu10@liwa.test", "rejected"),
+                                              ("stu04@liwa.test", "approved")]):
         db.add(VolunteerSignup(event_id=e.id, student_id=S[semail].id, role_text="Registration desk", status=status))
     # The main demo student gets enough verified hours for a certificate and the 10h badge.
     for e, h in zip(past_events[:3], (4, 4, 3)):
-        db.add(VolunteerSignup(event_id=e.id, student_id=S["student@rawi.test"].id, role_text="Photographer",
+        db.add(VolunteerSignup(event_id=e.id, student_id=S["student@liwa.test"].id, role_text="Photographer",
                                status="attended", hours=Decimal(h), verified_by=verifier,
                                verified_at=e.ends_at + timedelta(hours=1)))
     db.flush()
@@ -641,9 +641,9 @@ def seed(db) -> None:
         if total >= 25:
             db.add(Badge(student_id=s.id, kind="volunteer_25h", awarded_at=NOW - timedelta(days=10)))
     total_main = db.scalar(select(func.sum(VolunteerSignup.hours)).where(
-        VolunteerSignup.student_id == S["student@rawi.test"].id, VolunteerSignup.status == "attended"))
-    db.add(Certificate(student_id=S["student@rawi.test"].id, total_hours=total_main, issued_at=NOW - timedelta(days=14),
-                       verification_code="RAWI-DEMO-CERT", pdf_path=None))
+        VolunteerSignup.student_id == S["student@liwa.test"].id, VolunteerSignup.status == "attended"))
+    db.add(Certificate(student_id=S["student@liwa.test"].id, total_hours=total_main, issued_at=NOW - timedelta(days=14),
+                       verification_code="LIWA-DEMO-CERT", pdf_path=None))
 
     # ---------------------------------------------------------------- orders & commissions
     code_by_biz = {cc.business_id: cc for cc in codes}
@@ -695,7 +695,7 @@ def seed(db) -> None:
 def seed_youth(db, S, businesses) -> None:
     """Internships and Youth Ambassadors. Runs last so the random sequence above is unchanged."""
     today = dubai_today()
-    org = db.scalars(select(User).where(User.email == "organiser@rawi.test")).one()
+    org = db.scalars(select(User).where(User.email == "organiser@liwa.test")).one()
     farm, sadu, kitchen = businesses[0], businesses[1], businesses[2]
 
     harvest = Internship(
@@ -730,7 +730,7 @@ def seed_youth(db, S, businesses) -> None:
     db.flush()
 
     # Sara (16, Liwa) is interning now: some hours verified, the latest waiting for the farm.
-    sara = InternshipPlacement(internship_id=harvest.id, student_id=S["minor@rawi.test"].id, status="active",
+    sara = InternshipPlacement(internship_id=harvest.id, student_id=S["minor@liwa.test"].id, status="active",
                                message="My grandmother grew dates. I'd love to record how we harvest.",
                                accepted_at=NOW - timedelta(days=20))
     db.add(sara)
@@ -746,44 +746,44 @@ def seed_youth(db, S, businesses) -> None:
                              reviewed_by=farm.user_id if status == "verified" else None,
                              reviewed_at=NOW - timedelta(days=days_ago - 1) if status == "verified" else None))
     # Hessa has applied and is waiting to hear back.
-    db.add(InternshipPlacement(internship_id=harvest.id, student_id=S["stu10@rawi.test"].id, status="applied",
+    db.add(InternshipPlacement(internship_id=harvest.id, student_id=S["stu10@liwa.test"].id, status="applied",
                                message="I can do Arabic voiceovers for the reels."))
 
     # Shamma finished the Sadu marketing internship: verified hours, a stipend and a code anyone can check.
-    shamma = InternshipPlacement(internship_id=sadu_mkt.id, student_id=S["stu12@rawi.test"].id, status="completed",
+    shamma = InternshipPlacement(internship_id=sadu_mkt.id, student_id=S["stu12@liwa.test"].id, status="completed",
                                  accepted_at=NOW - timedelta(days=118), completed_at=NOW - timedelta(days=28),
                                  completion_note="Shamma's photos doubled our online orders.",
-                                 verified_hours=Decimal("96.0"), verification_code="RAWI-DEMO-INTERN")
+                                 verified_hours=Decimal("96.0"), verification_code="LIWA-DEMO-INTERN")
     db.add(shamma)
     db.flush()
     for k in range(8):
         db.add(InternshipLog(placement_id=shamma.id, work_date=sadu_mkt.starts_on + timedelta(days=7 * k + 2),
                              hours=Decimal("12"), summary="Product photography and bilingual posts", status="verified",
                              reviewed_by=sadu.user_id, reviewed_at=NOW - timedelta(days=110 - 7 * k)))
-    db.add(Earning(student_id=S["stu12@rawi.test"].id, placement_id=shamma.id, type="stipend",
+    db.add(Earning(student_id=S["stu12@liwa.test"].id, placement_id=shamma.id, type="stipend",
                    amount_aed=Decimal("1800.00"), status="paid", funding_source="business",
                    paid_marked_by=sadu.user_id, paid_at=NOW - timedelta(days=25)))
 
     # Youth Ambassadors: Mariam leads Liwa, Omar leads Ruwais.
-    mariam = Ambassador(student_id=S["student@rawi.test"].id, area="liwa", appointed_by=org.id,
+    mariam = Ambassador(student_id=S["student@liwa.test"].id, area="liwa", appointed_by=org.id,
                         appointed_at=NOW - timedelta(days=45),
                         citation_en="Recorded more family stories than anyone last season and mentors new creators.",
                         citation_ar="سجّلت أكثر القصص العائلية في الموسم الماضي وترشد المبدعين الجدد.")
-    omar = Ambassador(student_id=S["stu09@rawi.test"].id, area="ruwais", appointed_by=org.id,
+    omar = Ambassador(student_id=S["stu09@liwa.test"].id, area="ruwais", appointed_by=org.id,
                       appointed_at=NOW - timedelta(days=30),
                       citation_en="Filmed the Ruwais fishing families and trains younger students in editing.")
     db.add_all([mariam, omar])
     db.flush()
-    db.add(Endorsement(ambassador_id=mariam.id, student_id=S["stu10@rawi.test"].id,
+    db.add(Endorsement(ambassador_id=mariam.id, student_id=S["stu10@liwa.test"].id,
                        note="Hessa's Arabic voiceovers are the best I've heard. Reliable and always on time."))
-    db.add(Endorsement(ambassador_id=mariam.id, student_id=S["minor@rawi.test"].id,
+    db.add(Endorsement(ambassador_id=mariam.id, student_id=S["minor@liwa.test"].id,
                        note="Sara has a real eye for photographing the farms."))
     db.flush()
 
 
 def seed_calendar(db, businesses, cur_stalls) -> None:
     """More year-round events (the concept's seasons) and a demo visitor. Runs last so the random sequence is unchanged."""
-    org = db.scalars(select(User).where(User.email == "organiser@rawi.test")).one()
+    org = db.scalars(select(User).where(User.email == "organiser@liwa.test")).one()
     tiers = {t.name_en: t for t in db.scalars(select(StampTier))}
     current = cur_stalls[0].festival_edition_id
 
@@ -833,14 +833,14 @@ def seed_calendar(db, businesses, cur_stalls) -> None:
 
 def print_logins() -> None:
     print("\nSeed complete. Demo logins (password for all: demo1234)")
-    print("  Organiser:            organiser@rawi.test")
-    print("  Business (main demo): farm@rawi.test       (also biz02..biz12@rawi.test)")
-    print("  Student (adult):      student@rawi.test")
-    print("  Student (under 18):   minor@rawi.test")
-    print("  Pending approvals:    pending-biz1@rawi.test, stu08@rawi.test (minor, consent pending),")
-    print("                        stu14@rawi.test, stu15@rawi.test")
-    print("  Certificate to verify: /verify/RAWI-DEMO-CERT  (internship: /verify/RAWI-DEMO-INTERN)")
-    print("  Youth Ambassador:     student@rawi.test (Liwa)")
+    print("  Organiser:            organiser@liwa.test")
+    print("  Business (main demo): farm@liwa.test       (also biz02..biz12@liwa.test)")
+    print("  Student (adult):      student@liwa.test")
+    print("  Student (under 18):   minor@liwa.test")
+    print("  Pending approvals:    pending-biz1@liwa.test, stu08@liwa.test (minor, consent pending),")
+    print("                        stu14@liwa.test, stu15@liwa.test")
+    print("  Certificate to verify: /verify/LIWA-DEMO-CERT  (internship: /verify/LIWA-DEMO-INTERN)")
+    print("  Youth Ambassador:     student@liwa.test (Liwa)")
     print("  Demo visitor passport (DEMO_MODE=true): /demo/passport  (7 stamps, Explorer, 10% off)\n")
 
 
