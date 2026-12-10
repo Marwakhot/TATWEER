@@ -4,13 +4,50 @@ const PORTAL = { organiser: "/organiser.html", business: "/business.html", stude
 const go = (user) => { location.href = PORTAL[user.role]; };
 const link = (text, onclick) => el("a", { href: "#", onclick: (e) => { e.preventDefault(); onclick(); } }, text);
 
+// One-click demo logins (the seeded, fictional accounts from the README; every password is demo1234).
+const DEMO_PASSWORD = "demo1234";
+const DEMO = [
+  ["Main roles", [
+    ["Organiser", "Festival committee: approvals, payments, dashboard", "organiser@rawi.test"],
+    ["Farm", "Nakheel Al Waha Farm: products, stall QR, gigs, events", "farm@rawi.test"],
+    ["Student", "Adult creator: collaborations, earnings, certificate", "student@rawi.test"],
+  ]],
+  ["Other scenarios", [
+    ["Student under 18", "Guardian consent approved; minor safety rules apply", "minor@rawi.test"],
+    ["Craft workshop", "Bait Al Sadu: weaving workshops and crafts", "biz02@rawi.test"],
+  ]],
+  ["Waiting for approval", [
+    ["Pending business", "Signed up, waiting for the organiser", "pending-biz1@rawi.test"],
+    ["Pending student", "Adult, ready for the organiser to approve", "stu14@rawi.test"],
+    ["Minor, consent pending", "Can't be approved until a guardian agrees", "stu08@rawi.test"],
+  ]],
+];
+
+function demoLogins() {
+  const box = el("div", { class: "demo-logins" });
+  let n = 0;
+  for (const [group, items] of DEMO) {
+    box.append(el("p", { class: "demo-group" }, el("span", {}, group), el("i", {})),
+      el("div", { class: "demo-grid" }, items.map(([title, desc, email]) =>
+        button("", async () => go(await Rawi.login(email, DEMO_PASSWORD)), "demo-btn"))));
+    const btns = box.lastChild.children;
+    items.forEach(([title, desc, email], i) => {
+      btns[i].append(el("b", {}, String(++n).padStart(2, "0")), el("strong", {}, title), el("span", {}, desc),
+                     el("em", { "aria-hidden": "true" }, "→"));
+      btns[i].title = email;
+    });
+  }
+  return box;
+}
+
+// The card is demo-first for now: no email/password form, just one click into each seeded scenario.
 function loginView() {
   show("auth",
-    el("h2", {}, "Welcome back"),
-    el("p", { class: "muted" }, "Log in to your Rawi account."),
-    form([["email", "Email", "email"], ["password", "Password", "password"]], "Log in",
-      async (d) => go(await Rawi.login(d.email, d.password))),
-    el("p", { class: "switch" }, "New to Rawi? ", link("Create an account", chooseView)));
+    el("p", { class: "demo-eyebrow" }, "Liwa 2026 demo"),
+    el("h2", { class: "demo-title" }, "Try the demo"),
+    el("p", { class: "demo-lede" }, "Pick a seeded account and step straight in. One click, no password."),
+    demoLogins(),
+    el("p", { class: "switch" }, "New here? ", link("Create an account", chooseView)));
 }
 
 function chooseView() {
@@ -22,7 +59,7 @@ function chooseView() {
     el("div", { class: "role-options" },
       option("Business", "A farm, shop, craft or local experience", businessView),
       option("Student", "A young creator looking for gigs and volunteering", studentView)),
-    el("p", { class: "switch" }, "Already have an account? ", link("Log in", loginView)));
+    el("p", { class: "switch" }, "Just looking? ", link("Try the demo", loginView)));
 }
 
 function signupShell(title, f) {
@@ -30,17 +67,17 @@ function signupShell(title, f) {
     el("p", { class: "back" }, link("← Back", chooseView)),
     el("h2", {}, title),
     f,
-    el("p", { class: "switch" }, "Already have an account? ", link("Log in", loginView)));
+    el("p", { class: "switch" }, "Just looking? ", link("Try the demo", loginView)));
 }
 
 function businessView() {
   signupShell("Register your business", form([
-    ["name_en", "Business name (English)"], ["name_ar", "Business name (Arabic)"],
+    ["name_en", "Business name"],
     ["category", "Category", "select", ["farm", "date_grower", "food", "crafts", "family_business", "tour_guide", "experience", "other"]],
     ["email", "Email", "email"], ["phone", "Phone"], ["password", "Password (8+ characters)", "password"],
   ], "Create business account", async (d) => {
     go(await Rawi.register({ email: d.email, password: d.password, phone: d.phone, role: "business",
-      business: { name_en: d.name_en, name_ar: d.name_ar, category: d.category } }));
+      business: { name_en: d.name_en, category: d.category } }));
   }));
 }
 
@@ -56,6 +93,16 @@ function studentView() {
 }
 
 loginView();
+
+// Chapters: the pillars rise in as they scroll into view. (Kept here, not inline in the page:
+// the site's Content-Security-Policy blocks inline scripts.)
+(() => {
+  const nodes = document.querySelectorAll(".pillar, .chapters-head");
+  if (!("IntersectionObserver" in window)) { nodes.forEach((n) => n.classList.add("seen")); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); } }),
+                                     { threshold: 0.15 });
+  nodes.forEach((n) => io.observe(n));
+})();
 
 // Already logged in? Go straight to the portal.
 Rawi.refresh().then((ok) => { if (ok) go(Rawi.me()); });

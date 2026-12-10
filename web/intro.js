@@ -1,33 +1,27 @@
 "use strict";
 
 // Intro: a painted take on a night photo of the Moreeb Dune festival. The camera pushes in and tilts up to the stars,
-// Liwa is written in a flowing script and breathes with a soft
-// glow, fireworks bloom, then the camera flies smoothly into the letters and the site fades in behind them.
+// the LIWA logo is drawn in red one stroke and letter at a time, then the night slides down off the screen while the
+// logo glides into its place in the page's top-left corner.
 (() => {
   const root = document.getElementById("night");
   const arrive = () => document.body.classList.add("arrived");
-  if (!root) { arrive(); return; }
+  if (!root || !document.querySelector(".bar .brand .liwa-logo")) { if (root) root.remove(); arrive(); return; }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || location.hash === "#login") { root.remove(); arrive(); return; }
   document.documentElement.classList.add("intro-lock");
 
   const scene = root.querySelector(".night-scene"), ctx = scene.getContext("2d", { alpha: false });
-  const logoCanvas = root.querySelector(".night-logo");
-  const slot = root.querySelector(".sky-logo");
+  const slot = root.querySelector(".sky-mark");
+  const brand = document.querySelector(".bar .brand .liwa-logo");
 
   // Timeline, in seconds.
-  const ZOOM = [0.1, 2.1], TILT = [1.5, 3.5], LOGO = 3.0, DIVE = 7.6, DIVE_LEN = 2.3, END = DIVE + DIVE_LEN;
-  const ZOOM_TO = 1.35, FOCUS_Y = 0.36, DIVE_TO = 70;
-  const BURSTS = [
-    { at: 5.6, x: 0.2, y: 0.46, size: 1.0, c: ["255,214,140", "255,186,96", "255,240,214"] },
-    { at: 6.05, x: 0.8, y: 0.42, size: 0.9, c: ["255,120,130", "255,196,196", "255,236,236"] },
-    { at: 6.55, x: 0.5, y: 0.5, size: 0.8, c: ["255,246,224", "255,220,150", "190,210,255"] },
-  ];
+  const ZOOM = [0.1, 2.1], TILT = [1.5, 3.5], LOGO = 3.0, SLIDE = 7.4, SLIDE_LEN = 1.5, END = SLIDE + SLIDE_LEN;
+  const ZOOM_TO = 1.35, FOCUS_Y = 0.36;
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const c01 = (t) => Math.min(Math.max(t, 0), 1);
   const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const sine = (t) => (1 - Math.cos(Math.PI * t)) / 2;
-  const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
   const sprites = {};
   function glow(rgb) {
@@ -42,8 +36,8 @@
   const blit = (c, rgb, x, y, w, h, a) => { c.globalAlpha = a; c.drawImage(glow(rgb), x - w / 2, y - h / 2, w, h); };
 
   // ---------- camera ----------
-  // The final dive scales everything about one point (OX, OY) by CS. camSet applies it on top of a drawing transform.
-  let CS = 1, OX = 0, OY = 0;
+  // CS/OX/OY scale everything about one point; the intro keeps them at rest (no dive).
+  const CS = 1, OX = 0, OY = 0;
   const camSet = (c, a, b, cc, d, e, f) =>
     c.setTransform(DPR * CS * a, DPR * CS * b, DPR * CS * cc, DPR * CS * d, DPR * (CS * e + OX * (1 - CS)), DPR * (CS * f + OY * (1 - CS)));
 
@@ -58,8 +52,9 @@
     PW = Math.max(Math.round((PH * W) / H), 400);
     const c = document.createElement("canvas");
     c.width = PW; c.height = PH;
-    const g = c.getContext("2d"), s = PH / photo.naturalHeight, iw = photo.naturalWidth * s, ox = (PW - iw) / 2;
+    const g = c.getContext("2d");
     g.fillStyle = `rgb(${sky})`; g.fillRect(0, 0, PW, PH);
+    const s = PH / photo.naturalHeight, iw = photo.naturalWidth * s, ox = (PW - iw) / 2;
     if (ox > 0) {
       const strip = Math.min(ox, iw * 0.3) / s;   // source pixels mirrored out to each side
       g.save(); g.translate(ox, 0); g.scale(-1, 1); g.drawImage(photo, 0, 0, strip, photo.naturalHeight, 0, 0, ox + 1, PH); g.restore();
@@ -196,127 +191,56 @@
     ctx.globalAlpha = 1;
   }
 
-  // ---------- Liwa, signed in a flowing script ----------
-  // The word is set in Mrs Saint Delafield and revealed by a pen that sweeps up and down along it from left to right,
-  // like a signature being written: fast at the start of a stroke, easing off at the end. The pen's trail is the mask,
-  // so only the ink that has been "written" shows. Then a warm glow settles in and breathes very slowly.
-  const FONT_PX = 400, FONT = `${FONT_PX}px "Mrs Saint Delafield", "Brush Script MT", cursive`, WORD = "Liwa";
-  const BOX = [40, 90, 760, 270];                         // matches the .sky-logo placeholder's viewBox
-  const INK = "#f6eee3", WRITE = 2.6;                     // seconds the pen takes to write the word
-  let lctx, mask, mctx, textC, tctx, map = { k: 1, x: 0, y: 0 }, diveX = 0, diveY = 0, LDPR = 1;
-  let textX = 0, baseY = 0, pen = null;
-  const writeEase = (u) => sine(c01(u));
-  mask = document.createElement("canvas"); textC = document.createElement("canvas");
-
-  function layoutLogo() {
-    const r = slot.getBoundingClientRect(), k = r.width / BOX[2];
-    map = { k, x: r.left - BOX[0] * k, y: r.top - BOX[1] * k };
-    LDPR = Math.min(devicePixelRatio || 1, 2);
-    for (const c of [logoCanvas, mask, textC]) { c.width = Math.round(W * LDPR); c.height = Math.round(H * LDPR); }
-    lctx = logoCanvas.getContext("2d"); mctx = mask.getContext("2d"); tctx = textC.getContext("2d");
-    // centre the word's ink in the box
-    lctx.font = FONT;
-    const m = lctx.measureText(WORD), left = m.actualBoundingBoxLeft, right = m.actualBoundingBoxRight;
-    const up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent;
-    textX = BOX[0] + (BOX[2] - (left + right)) / 2 + left;
-    baseY = BOX[1] + (BOX[3] - (up + down)) / 2 + up;
-    // the pen: a zigzag sweeping over the ink box from left to right, dense enough that its trail leaves no gaps
-    const x0 = textX - left - 30, x1 = textX + right + 30, y0 = baseY - up - 20, y1 = baseY + down + 20;
-    const step = 22, amp = (y1 - y0) / 2, mid = (y0 + y1) / 2, pts = [];
-    for (let x = x0, i = 0; x <= x1; x += 2, i++) {
-      const ph = ((x - x0) / step) * Math.PI;
-      pts.push(x, mid - amp * Math.cos(ph));
+  // ---------- the LIWA logo, written in one piece at a time ----------
+  // The sky gets a copy of the header logo. Its frame and letters are stroked paths (pathLength 1), so each one is
+  // drawn in by animating its dash; the digits pop in one by one and MOREEB DUNE is wiped in from the left.
+  // The animations are created paused and driven from the intro clock, so they stay in step with the picture.
+  let logo = null, anims = [], sliding = false;
+  function makeLogo() {
+    logo = brand.cloneNode(true);
+    logo.classList.add("sky-logo");
+    const m = logo.querySelector("mask");
+    if (m) { m.id = "lg-frame-mask-sky"; logo.querySelector("[mask]").setAttribute("mask", "url(#lg-frame-mask-sky)"); }
+    slot.append(logo);
+    const ease = "cubic-bezier(.65,0,.35,1)";
+    const steps = [];
+    steps.push([logo.querySelector(".lg-frame"), 0, 0.9]);
+    const letters = logo.querySelectorAll(".lg-letter");          // L, I, W, A, A's crossbar
+    [[0.85, 0.45], [1.25, 0.3], [1.5, 0.6], [2.0, 0.45], [2.4, 0.2]].forEach(([at, len], i) => steps.push([letters[i], at, len]));
+    for (const [node, at, len] of steps) {
+      anims.push(node.animate([{ strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0.99, opacity: 1, offset: 0.02 }, { strokeDashoffset: 0, opacity: 1 }],
+                              { duration: len * 1000, delay: at * 1000, easing: ease, fill: "both" }));
     }
-    pen = { pts, n: pts.length / 2, width: step * 1.9 };
-    diveX = map.x + (BOX[0] + BOX[2] / 2) * k; diveY = map.y + (BOX[1] + BOX[3] / 2) * k;
+    logo.querySelectorAll(".lg-digit").forEach((d, i) => {
+      anims.push(d.animate([{ opacity: 0, transform: "translateY(14px) scale(.6)" }, { opacity: 1, transform: "none" }],
+                           { duration: 380, delay: (2.65 + i * 0.16) * 1000, easing: "cubic-bezier(.34,1.56,.64,1)", fill: "both" }));
+    });
+    anims.push(logo.querySelector(".lg-sub").animate([{ clipPath: "inset(-20% 100% -20% 0)" }, { clipPath: "inset(-20% 0 -20% 0)" }],
+                                                      { duration: 600, delay: 3.35 * 1000, easing: ease, fill: "both" }));
+    for (const a of anims) { a.pause(); a.currentTime = 0; }
+    for (const d of logo.querySelectorAll(".lg-digit")) d.style.transformBox = "fill-box", d.style.transformOrigin = "50% 100%";
   }
-
   function drawLogo(t) {
-    const c = lctx, m = mctx, u = t - LOGO;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
-    if (u < 0 || !pen) return;
-    const set = (ctx) => ctx.setTransform(LDPR * CS * map.k, 0, 0, LDPR * CS * map.k,
-                                          LDPR * (CS * map.x + OX * (1 - CS)), LDPR * (CS * map.y + OY * (1 - CS)));
-    const k = writeEase(u / WRITE);
-    // 1. the pen's trail
-    m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, mask.width, mask.height);
-    set(m);
-    if (k >= 1) { m.fillStyle = "#fff"; m.fillRect(BOX[0] - 200, BOX[1] - 200, BOX[2] + 400, BOX[3] + 400); }
-    else {
-      const end = Math.max(1, Math.floor(k * (pen.n - 1)));
-      m.strokeStyle = "#fff"; m.lineCap = m.lineJoin = "round"; m.lineWidth = pen.width;
-      m.beginPath();
-      for (let i = 0; i <= end; i++) i ? m.lineTo(pen.pts[i * 2], pen.pts[i * 2 + 1]) : m.moveTo(pen.pts[0], pen.pts[1]);
-      m.stroke();
-    }
-    // 2. the word, shown only where the pen has been
-    tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, textC.width, textC.height);
-    set(tctx); tctx.font = FONT; tctx.fillStyle = INK; tctx.fillText(WORD, textX, baseY);
-    m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = "source-in"; m.drawImage(textC, 0, 0);
-    m.globalCompositeOperation = "source-over";
-    // 3. onto the screen with a soft warm glow that settles in, then breathes very slowly
-    const build = sine(c01((u - 1.2) / 2)), breathe = 0.5 + 0.5 * Math.sin(((u - 3) * 2 * Math.PI) / 4);
-    c.shadowColor = `rgba(255, 210, 160, ${(build * (0.5 + 0.2 * breathe) + 0.4 * c01((CS - 1) / 6)).toFixed(3)})`;
-    c.shadowBlur = 26 * LDPR * map.k * Math.min(CS, 4);
-    c.drawImage(mask, 0, 0);
-    c.shadowBlur = 0; c.shadowColor = "transparent";
+    const ms = Math.max(0, t - LOGO) * 1000;
+    logo.style.visibility = t < LOGO ? "hidden" : "visible";
+    for (const a of anims) a.currentTime = ms;
   }
 
-  // ---------- fireworks: big, soft blooms ----------
-  let sparks = [];
-  function bloom(b) {
-    const s = Math.min(W, H) / 900, R = 230 * s * b.size, n = Math.round(130 * b.size + 50);
-    for (let i = 0; i < n; i++) {
-      const u = rnd(-1, 1), th = rnd(0, 6.283), rr = Math.sqrt(1 - u * u);   // a point on a sphere, seen flat
-      const sp = R * rnd(0.92, 1.05) * 2.2;
-      sparks.push({ x: b.x * W, y: b.y * H, vx: Math.cos(th) * rr * sp, vy: Math.sin(th) * rr * sp, trail: [],
-                    life: rnd(1.7, 2.4), max: 2.4, c: pick(b.c), w: rnd(1.4, 2.2) * Math.max(s, 0.7), tw: rnd(0, 6.3) });
-    }
-    b.flash = true;
-  }
-  function drawFireworks(t, dt) {
-    camSet(ctx, 1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = "lighter";
-    const s = Math.min(W, H) / 900;
-    for (const b of BURSTS) {
-      if (!b.flash && t >= b.at) { if (t < b.at + 0.5) bloom(b); else b.flash = "skipped"; }
-      const f = (t - b.at) / 0.7;
-      if (b.flash === true && f < 1) blit(ctx, b.c[0], b.x * W, b.y * H, 700 * s * b.size, 700 * s * b.size, 0.35 * (1 - f) * (1 - f));
-    }
-    const drag = Math.exp(-2.3 * dt);
-    sparks = sparks.filter((p) => (p.life -= dt) > 0);
-    ctx.lineCap = ctx.lineJoin = "round";
-    for (const p of sparks) {
-      p.vx *= drag; p.vy = p.vy * drag + 42 * s * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      p.trail.push(p.x, p.y);
-      if (p.trail.length > 36) p.trail.splice(0, 2);
-      // A smooth shimmer instead of random flicker as the spark dies.
-      const age = p.life / p.max, a = c01(age * 1.6) * (age < 0.3 ? 0.75 + 0.25 * Math.sin(t * 18 + p.tw) : 1);
-      ctx.strokeStyle = `rgb(${p.c})`;
-      const L = p.trail.length;
-      for (let part = 0; part < 3; part++) {                              // the trail in three fading pieces
-        const i0 = Math.floor((L / 2) * part / 3) * 2, i1 = Math.min(Math.floor((L / 2) * (part + 1) / 3) * 2 + 2, L);
-        if (i1 - i0 < 4) continue;
-        ctx.globalAlpha = a * 0.9 * Math.pow((part + 1) / 3, 1.5);
-        ctx.lineWidth = p.w * (0.45 + 0.2 * part);
-        ctx.beginPath(); ctx.moveTo(p.trail[i0], p.trail[i0 + 1]);
-        for (let i = i0 + 2; i < i1; i += 2) ctx.lineTo(p.trail[i], p.trail[i + 1]);
-        ctx.stroke();
-      }
-      blit(ctx, p.c, p.x, p.y, p.w * 6, p.w * 6, a);
-    }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-  }
-
-  // ---------- the dive: fly smoothly into LIWA, and let the site appear behind it ----------
-  // Scale grows exponentially on an eased clock, so the push in starts gently, speeds up evenly and never jolts.
-  function dive(t) {
-    const p = c01((t - DIVE) / DIVE_LEN), e = sine(p);
-    CS = Math.exp(Math.log(DIVE_TO) * e); OX = diveX; OY = diveY;
-    if (p > 0 && music && !music.fading) { music.fading = true; music.fade(3.5); }
-    if (p > 0.55) arrive();                              // the page starts rising in while the dive fades out
-    root.style.opacity = String(1 - sine(c01((p - 0.5) / 0.5)));
+  // ---------- the slide: the night drops away and the logo settles into the page's corner ----------
+  function slide(t) {
+    if (sliding || t < SLIDE) return;
+    sliding = true;
+    if (music && !music.fading) { music.fading = true; music.fade(3); }
+    const from = logo.getBoundingClientRect(), to = brand.getBoundingClientRect();
+    const k = to.width / from.width;
+    logo.style.transformOrigin = "0 0";
+    logo.style.transition = `transform ${SLIDE_LEN}s cubic-bezier(.65,0,.35,1), filter ${SLIDE_LEN}s ease`;
+    logo.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${k})`;
+    logo.classList.add("landed");
+    root.classList.add("sliding");
+    scene.style.transition = `transform ${SLIDE_LEN}s cubic-bezier(.65,0,.35,1)`;
+    scene.style.transform = "translateY(100%)";
+    arrive();
   }
 
   function build() {
@@ -326,7 +250,7 @@
     buildPlate();
     bgGrad = ctx.createLinearGradient(0, 0, 0, H);
     bgGrad.addColorStop(0, "#010103"); bgGrad.addColorStop(1, `rgb(${sky})`);
-    bakeOverlay(); layoutLogo();
+    bakeOverlay();
   }
 
   // ---------- music: a quiet oud phrase in maqam Hijaz over a low drone ----------
@@ -417,14 +341,13 @@
   // ---------- clock ----------
   const QS = new URLSearchParams(location.search);   // testing only: ?introAt=4 starts mid-way, add &introFreeze to hold still
   const AT = Math.max(0, parseFloat(QS.get("introAt")) || 0), FREEZE = QS.has("introFreeze");
-  let start = null, last = 0;
+  let start = null;
   function finish() { root.remove(); document.documentElement.classList.remove("intro-lock"); arrive(); if (music) setTimeout(() => music.stop(), 2500); }
   function frame(now) {
     if (start === null) start = now - AT * 1000;
-    const t = FREEZE ? AT : (now - start) / 1000, dt = Math.min(Math.max(t - last, 0), 0.05);
-    last = t;
-    dive(t);
-    drawScene(t); drawFireworks(t, dt); drawOverlay(t); drawLogo(t);
+    const t = FREEZE ? AT : (now - start) / 1000;
+    slide(t);
+    drawScene(t); drawOverlay(t); drawLogo(t);
     if (t < END || FREEZE) requestAnimationFrame(frame); else finish();
   }
   let resizeTimer;
@@ -443,8 +366,8 @@
     let r = 0, gg = 0, b = 0;
     for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
     sky = [r, gg, b].map((v) => Math.round(v / 32)).join(",");
-    const ready = document.fonts ? Promise.race([document.fonts.load(`${FONT_PX}px "Mrs Saint Delafield"`), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
-    ready.then(() => { build(); if (!FREEZE) startMusic(); requestAnimationFrame(frame); });
+    const ready = document.fonts ? Promise.race([document.fonts.load('600 62px "Fredoka"'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
+    ready.then(() => { build(); makeLogo(); if (!FREEZE) startMusic(); requestAnimationFrame(frame); });
   };
   photo.onerror = finish;
   photo.src = "/img/liwa-night.jpg";

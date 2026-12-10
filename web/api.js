@@ -104,7 +104,7 @@ function fmt(v) {
 // rows: array of objects. cols: optional list of keys. actions(row) -> array of nodes.
 function table(rows, cols, actions) {
   if (!rows || rows.length === 0) return el("p", { class: "muted" }, "Nothing here.");
-  cols = cols || Object.keys(rows[0]);
+  cols = (cols || Object.keys(rows[0])).filter((c) => !/_ar$/.test(c)); // English only
   const head = el("tr", {}, cols.map((c) => el("th", {}, colLabel(c))), actions ? el("th", {}, "") : null);
   const body = rows.map((r) => el("tr", {}, cols.map((c) => el("td", {}, fmt(r[c]))),
                                   actions ? el("td", { class: "actions" }, actions(r)) : null));
@@ -115,7 +115,8 @@ function table(rows, cols, actions) {
 function colLabel(c) {
   const words = c.split("_");
   const last = words[words.length - 1];
-  const tag = ["en", "ar", "aed", "id", "url"].includes(last) && words.length > 1 ? words.pop().toUpperCase() : null;
+  if (words.length > 1 && ["en", "ar"].includes(last)) words.pop();
+  const tag = ["aed", "id", "url"].includes(last) && words.length > 1 ? words.pop().toUpperCase() : null;
   const text = words.join(" ");
   return text.charAt(0).toUpperCase() + text.slice(1) + (tag ? ` (${tag})` : "");
 }
@@ -205,6 +206,10 @@ function button(label, handler, cls) { return el("button", { type: "button", cla
 
 // Line icons for the bottom dock (static markup, 24x24, stroked).
 const NAV_ICONS = {
+  internships: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6M4 20h16"/>',
+  ambassador: '<path d="M12 2l2.4 4.8 5.3.8-3.8 3.7.9 5.2L12 14l-4.8 2.5.9-5.2-3.8-3.7 5.3-.8z"/><path d="M8 16.5L6 22l6-2.5 6 2.5-2-5.5"/>',
+  ambassadors: '<path d="M12 2l2.4 4.8 5.3.8-3.8 3.7.9 5.2L12 14l-4.8 2.5.9-5.2-3.8-3.7 5.3-.8z"/><path d="M8 16.5L6 22l6-2.5 6 2.5-2-5.5"/>',
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
   guardian: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   portfolio: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 5"/>',
@@ -235,6 +240,9 @@ const NAV_ICONS = {
   logout: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
 };
 
+// menu items that group two pages borrow an icon
+Object.assign(NAV_ICONS, { shop: NAV_ICONS.products, people: NAV_ICONS.students, money: NAV_ICONS.results, checks: NAV_ICONS.reports });
+
 function navIcon(key) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
@@ -242,21 +250,32 @@ function navIcon(key) {
   return s;
 }
 
+// Top menu bar. "profile" and "notifications" are not menu items: the profile opens from the account chip on the
+// right of the top bar, and notifications from a bell beside it (with an unread count). Returns the bar; its
+// dataset.start is the section to open first.
 function nav(sections, render) {
   const n = el("div", { class: "dock-items" });
   const title = document.getElementById("section-title");
+  const has = (k) => sections.some(([key]) => key === k);
+  const items = sections.filter(([key]) => key !== "profile" && key !== "notifications" && key !== "messages");
+  const chip = document.querySelector(".who-chip");
+  const setTitle = (label, key) => {
+    if (title) title.textContent = label;
+    document.body.dataset.section = key;
+  };
   const select = (key) => {
     for (const b of n.querySelectorAll("button[data-key]")) {
       const on = b.dataset.key === key;
       b.classList.toggle("active", on);
-      if (on) {
-        if (title) title.textContent = b.dataset.label;
-        b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-      }
+      if (on) { setTitle(b.dataset.label, key); b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }
     }
+    if (chip) chip.classList.toggle("active", key === "profile");
+    if (msg) msg.classList.toggle("active", key === "messages");
+    if (bell) bell.classList.toggle("active", key === "notifications");
   };
-  for (const [key, label] of sections) {
-    const b = button("", () => { select(key); window.scrollTo({ top: 0, behavior: "smooth" }); return render(key); }, "nav-item");
+  const open = (key, label) => { select(key); if (label) setTitle(label, key); window.scrollTo({ top: 0, behavior: "smooth" }); return render(key); };
+  for (const [key, label] of items) {
+    const b = button("", () => open(key), "nav-item");
     b.append(navIcon(key), el("span", {}, label));
     b.dataset.key = key; b.dataset.label = label; b.title = label;
     n.append(b);
@@ -264,12 +283,37 @@ function nav(sections, render) {
   const out = button("", () => Rawi.logout(), "nav-item logout");
   out.append(navIcon("logout"), el("span", {}, "Log out")); out.title = "Log out";
   n.append(el("i", { class: "dock-sep" }), out);
+
+  // the account chip opens the profile; the bell opens notifications
+  let bell = null, msg = null;
+  if (chip && has("profile")) {
+    chip.classList.add("clickable"); chip.setAttribute("role", "button"); chip.tabIndex = 0; chip.title = "Your profile";
+    const go = () => open("profile", "Your profile");
+    chip.onclick = go; chip.onkeydown = (e) => { if (e.key === "Enter") go(); };
+  }
+  if (chip && has("notifications") && !document.querySelector(".bell")) {
+    const badge = el("span", { class: "bell-badge hidden" });
+    bell = el("button", { type: "button", class: "bell", title: "Notifications", "aria-label": "Notifications" }, navIcon("notifications"), badge);
+    bell.addEventListener("click", async () => { badge.classList.add("hidden"); await open("notifications", "Notifications"); });
+    chip.before(bell);
+    Rawi.get("/api/v1/me/notifications?unread_only=true&page_size=1").then((p) => {
+      if (p.total > 0) { badge.textContent = p.total > 9 ? "9+" : String(p.total); badge.classList.remove("hidden"); }
+    }).catch(() => {});
+  }
+  // messages open from an icon beside the bell, not from the menu
+  if (chip && has("messages") && !document.querySelector(".msg-btn")) {
+    msg = el("button", { type: "button", class: "bell msg-btn", title: "Messages", "aria-label": "Messages" }, navIcon("messages"));
+    msg.addEventListener("click", () => open("messages", "Messages"));
+    (document.querySelector(".bell") || chip).before(msg);
+  }
   const who = document.getElementById("who");
   const avatar = document.getElementById("avatar");
   const me = Rawi.me();
   if (who && me) who.textContent = me.email;
   if (avatar && me) avatar.textContent = (me.email || "?").charAt(0).toUpperCase();
-  requestAnimationFrame(() => select(sections[0][0]));
+  const start = items.length ? items[0][0] : "profile";
+  n.dataset.start = start;
+  requestAnimationFrame(() => { select(start); if (start === "profile") setTitle("Your profile", "profile"); });
   return n;
 }
 

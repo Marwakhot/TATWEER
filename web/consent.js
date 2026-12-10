@@ -18,8 +18,8 @@ safe(async () => {
   show("main",
     el("h1", {}, "Guardian consent · موافقة ولي الأمر"),
     el("p", {}, `Dear ${c.guardian_name},`),
-    el("p", {}, `${c.student_first_name}${c.institution_name ? " (" + c.institution_name + ")" : ""} wants to join Rawi as a young creator. ` +
-      "Rawi connects students with local Al Dhafra businesses to tell heritage stories. Story sessions with under-18s always " +
+    el("p", {}, `${c.student_first_name}${c.institution_name ? " (" + c.institution_name + ")" : ""} wants to join the Liwa platform as a young creator. ` +
+      "The platform connects students with local Al Dhafra businesses to tell heritage stories. Story sessions with under-18s always " +
       "take place in public places with a named supervisor, contact details are hidden in messages, and you'll be told " +
       "when they accept a collaboration, schedule a story session or are approved to volunteer."),
     el("p", { class: "muted" }, `Relationship given: ${c.relationship}. This link expires ${c.expires_at ? new Date(c.expires_at).toLocaleString() : ""} and works once.`),

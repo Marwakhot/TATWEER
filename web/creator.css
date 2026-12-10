@@ -1,0 +1,467 @@
+/* Young creators portal: the starry desert night of the intro and login page.
+   Builds on style.css (.portal); everything here is scoped to .youth or y- classes. */
+.youth { --bg: #f6f1e6; --ink: #15120f; --muted: rgba(20,17,14,.62); --line: rgba(20,17,14,.14); --surface: #fffdf8; --card: #fffdf8;
+  --soft: rgba(20,17,14,.05); --gold: #e8262a; --accent: #e8262a; --accent-deep: #e8262a; --ok: #1f6b3e; --danger: #b3191d; --shadow: none;
+  --display: "Anton", "Arial Narrow", Impact, sans-serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --script: "Mrs Saint Delafield", "Brush Script MT", "Segoe Script", cursive; color-scheme: light; font-family: var(--body); }
+.youth.portal { background: var(--bg); color: var(--ink); padding-bottom: 0; display: flex; flex-direction: column; }
+.youth [hidden] { display: none !important; }
+.youth a { color: var(--gold); }
+.youth :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.youth [dir=ltr] { unicode-bidi: isolate; }
+
+/* the sky */
+.y-night { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.y-night canvas { width: 100%; height: 100%; display: block; }
+.y-night i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgba(232,38,42,.7); animation: y-twinkle 4s ease-in-out infinite alternate; }
+@keyframes y-twinkle { from { opacity: .1; } to { opacity: .9; } }
+
+/* page frame */
+.portal.youth .topbar { background: rgba(246,241,230,.88); border-bottom-color: var(--line); }
+.portal.youth .brand-mark { font-family: var(--script); color: var(--ink); font-size: 2rem; }
+.portal.youth .brand-mark span { color: var(--muted); letter-spacing: .2em; }
+.portal.youth .page { flex: 1 0 auto; width: 100%; max-width: 1140px; margin: 0 auto; padding: 2.4rem clamp(1rem, 4vw, 2rem) 0; }
+.portal.youth .page > * { max-width: none; }
+.youth .page-head { margin-bottom: 1.6rem; }
+.portal.youth .page-head h1 { font-family: var(--script); font-weight: 400; letter-spacing: 0; line-height: 1.1; font-size: clamp(2.4rem, 5vw, 3.4rem); color: var(--ink); }
+[dir=rtl] .portal.youth .page-head h1 { font-family: "Segoe UI", Tahoma, sans-serif; font-weight: 700; font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.4; }
+.y-sub { margin: .4rem 0 0; color: var(--muted); max-width: 60ch; }
+.y-sub:empty { display: none; }
+.youth main p { margin: .3rem 0; }
+.portal.youth main h3 { margin: 0 0 .2rem; font-size: 1rem; color: var(--ink); }
+.y-stack { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr); }
+.portal.youth main .panel, .portal.youth .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.portal.youth main .panel { margin: 0; }
+.portal.youth main .panel-head h2 { font-size: 1.15rem; }
+.portal.youth main .panel-head h2::before { display: none; }
+.portal.youth #banner .card { background: #fff4f2; border-color: rgba(232,38,42,.35); margin: 0 0 1.2rem; }
+.youth main .y-row h2 { margin: 0; font-size: 1.15rem; }
+.portal.youth main .panel > div > h3 { margin-top: 1rem; }
+.youth main .panel > .y-item h3, .youth main .y-row h3 { margin-top: 0 !important; }
+
+/* bottom navigation */
+.portal.youth .dock { position: fixed; top: auto; bottom: 14px; left: 0; right: 0; width: max-content; max-width: calc(100vw - 20px); margin: 0 auto; transform: none; animation: none; padding: 7px; border-radius: 20px;
+  background: #fffdf8; opacity: 1; box-shadow: 0 0 0 1px rgba(20,17,14,.18), 0 18px 50px rgba(20,17,14,.18); -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 50; }
+.youth .dock-items { display: flex; gap: 4px; }
+.portal.youth .nav-item { width: 92px; height: 58px; border: 0; background: none; border-radius: 14px; color: var(--muted); font-size: .72rem; gap: 5px; }
+.portal.youth .nav-item:hover { background: var(--soft); color: var(--ink); }
+.portal.youth .nav-item:hover svg { transform: none; }
+.portal.youth .nav-item.active { background: var(--accent-deep); color: #fff; box-shadow: none; }
+
+/* two or three related pages under one nav item */
+.y-tabs { display: flex; gap: 1.6rem; margin: 0 0 1.4rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.youth .y-tabs a { color: var(--muted); text-decoration: none; padding: .55rem 0 .7rem; font-weight: 600; font-size: .95rem; white-space: nowrap; border-bottom: 2px solid transparent; }
+.youth .y-tabs a:hover { color: var(--ink); } .youth .y-tabs a[aria-current] { color: var(--ink); border-color: var(--accent); }
+
+/* home: portfolio card on one side, things to apply for on the other */
+.y-home { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.y-pcard { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+.y-cover { height: 118px; background: #e9dfcc url(/img/hero-lanterns.jpg) 50% 74% / cover; }
+.y-pcard-in { padding: 0 1.4rem 1.4rem; }
+.y-pcard .y-avatar.big { width: 92px; height: 92px; margin-top: -48px; border: 4px solid #fffdf8; position: relative; }
+.y-pcard h2 { margin: .6rem 0 0; font-size: 1.3rem; }
+.portal.youth main .y-pcard h3, .portal.youth main .y-full h3 { margin: 1.1rem 0 .45rem; font-size: .84rem; color: var(--gold); font-weight: 600; }
+.y-clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.55; }
+.y-medals { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.y-medal { display: grid; justify-items: center; align-content: start; gap: .35rem; text-align: center; font-size: .72rem; line-height: 1.25; color: var(--muted); }
+.y-medal i { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--gold); background: rgba(232,38,42,.12); border: 1.5px solid rgba(232,38,42,.55); }
+.y-medal svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.portal.youth .y-pcard a.y-cta { display: block; justify-self: stretch; text-align: center; margin-top: 1.4rem; }
+.y-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .9rem; } .y-head h2 { margin: 0; font-size: 1.15rem; }
+.y-date { width: 54px; flex: none; text-align: center; border-radius: 12px; padding: .45rem 0; background: var(--soft); border: 1px solid var(--line); line-height: 1.15; }
+.y-date strong { display: block; font-size: 1.25rem; } .y-date span { font-size: .72rem; color: var(--gold); font-weight: 600; }
+.y-list .y-item { flex-wrap: nowrap; } .y-list .y-grow { flex-basis: 0; } .youth main .y-list p { margin: 0; font-size: .86rem; } .y-list button { flex: none; }
+.portal.youth main .y-next-up { border-color: rgba(232,38,42,.4); }
+
+/* layout bits */
+.y-row { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.y-grow { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.y-actions { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.y-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.y-grid.three { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.y-item { padding: .9rem 0; border-top: 1px solid var(--line); }
+.panel-head + .y-item, .y-item:first-child, .y-head + .y-item { border-top: 0; padding-top: 0; }
+.y-item:last-child { padding-bottom: 0; }
+.y-more { margin-top: 1rem; text-align: center; } .y-more:empty { display: none; }
+.y-empty { color: var(--muted); display: grid; gap: .8rem; justify-items: start; }
+.y-avatar { width: 42px; height: 42px; flex: none; border-radius: 12px; object-fit: cover; display: grid; place-items: center; font-weight: 700; color: var(--gold); background: #f1e8d8; }
+.y-avatar.big { width: 84px; height: 84px; border-radius: 50%; font-size: 2rem; }
+
+/* buttons, links, fields */
+.portal.youth button { box-shadow: none; background: var(--accent-deep); }
+.portal.youth button:hover { transform: none; box-shadow: none; background: var(--accent); }
+.portal.youth button.secondary { background: transparent; color: var(--ink); border-color: rgba(20,17,14,.26); }
+.portal.youth button.secondary:hover { border-color: rgba(20,17,14,.55); background: var(--soft); }
+.youth button:disabled { opacity: .55; cursor: default; }
+.youth a.y-cta { display: inline-block; justify-self: start; padding: .7rem 1.4rem; border-radius: 999px; background: var(--accent-deep); color: #fff; font-weight: 600; font-size: .88rem; text-decoration: none; }
+.youth a.y-cta:hover { background: var(--accent); }
+.y-a, .portal.youth button.y-link { color: var(--gold); font-size: .84rem; font-weight: 600; }
+.portal.youth button.y-link, .portal.youth button.y-link:hover { background: none; border: 0; padding: .3rem 0; text-decoration: underline; text-underline-offset: 3px; }
+.portal.youth button.y-link:hover { color: var(--ink); }
+.portal.youth .y-foot button.y-link, .portal.youth .y-msg button.y-link { color: var(--muted); font-weight: 500; font-size: .78rem; }
+.portal.youth input, .portal.youth select, .portal.youth textarea { background: #fffdf8; border-color: rgba(20,17,14,.18); color: var(--ink); }
+.portal.youth ::placeholder { color: rgba(20,17,14,.4); }
+.portal.youth input:hover, .portal.youth select:hover, .portal.youth textarea:hover { border-color: rgba(20,17,14,.35); }
+.portal.youth input:focus, .portal.youth select:focus, .portal.youth textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,38,42,.18); }
+.portal.youth input[type=checkbox] { accent-color: var(--accent); }
+.portal.youth .flash { background: #eaf4ec; color: var(--ok); border-color: rgba(169,226,190,.3); }
+.portal.youth .flash.error { background: #fdeceb; color: #a3171b; border-color: rgba(255,157,152,.35); }
+
+/* tags and chips */
+.y-tags, .y-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.y-tag { display: inline-block; padding: .25rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 600; background: rgba(20,17,14,.09); color: rgba(20,17,14,.7); white-space: nowrap; }
+.y-tag.good { background: rgba(120,210,155,.15); color: #1f6b3e; }
+.y-tag.wait { background: rgba(232,38,42,.15); color: var(--gold); }
+.y-tag.hot { background: var(--accent-deep); color: #fff; }
+.y-tag.dim { background: var(--soft); color: var(--muted); }
+.y-chip { position: relative; cursor: pointer; }
+.portal.youth .y-chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.y-chip span { display: block; padding: .42rem .85rem; border-radius: 999px; border: 1px solid rgba(20,17,14,.22); font-size: .82rem; color: var(--ink); }
+.y-chip:hover span { border-color: rgba(20,17,14,.5); }
+.y-chip input:checked + span { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+.y-chip input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+.y-filter { display: grid; gap: .8rem; margin-bottom: 1rem; }
+.youth .y-filter select { max-width: 260px; }
+.y-filter.line { display: flex; flex-wrap: wrap; }
+
+/* top-right: updates and profile menu */
+.y-top { display: flex; align-items: center; gap: .7rem; }
+.y-pop { position: relative; }
+.who-chip .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.portal.youth button.y-round { position: relative; width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border-radius: 50%; background: transparent; color: var(--ink); border: 1px solid rgba(20,17,14,.22); font-size: 1.2rem; line-height: 1; }
+.portal.youth button.y-round:hover { background: var(--soft); }
+.y-round svg, .y-popover svg, .y-chat-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.y-count { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center; background: var(--gold); color: #fff; font-size: .68rem; border: 2px solid var(--bg); box-sizing: content-box; line-height: 1; }
+.y-count:empty { display: none; }
+.portal.youth button.who-chip { color: var(--ink); background: transparent; border: 1px solid rgba(20,17,14,.22); padding: .25rem; padding-inline-end: .9rem; font-weight: 500; }
+.portal.youth button.who-chip:hover { background: var(--soft); }
+.y-popover { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 70; width: min(360px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; padding: 1rem; background: #fffdf8; border-radius: 16px; border: 1px solid rgba(20,17,14,.16); box-shadow: 0 24px 60px rgba(20,17,14,.18); }
+.y-popover.small { width: 240px; padding: .6rem; }
+.y-popover h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.y-menu-who { padding: .5rem .7rem .7rem; border-bottom: 1px solid var(--line); margin-bottom: .4rem; overflow-wrap: anywhere; } .y-menu-who small { display: block; color: var(--muted); }
+.portal.youth button.y-plain { display: flex; gap: .7rem; align-items: center; width: 100%; text-align: start; background: none; color: var(--ink); border-radius: 12px; padding: .65rem .7rem; font-weight: 500; font-size: .88rem; }
+.portal.youth button.y-plain:hover { background: var(--soft); }
+.portal.youth .y-todo button.y-plain { flex-direction: column; align-items: flex-start; gap: .1rem; } .portal.youth .y-todo .new button.y-plain { font-weight: 700; border-inline-start: 3px solid var(--gold); }
+
+/* chat window, bottom right */
+.portal.youth .y-chat-btn { position: fixed; right: 24px; bottom: 20px; z-index: 55; width: 60px; height: 60px; padding: 0; display: grid; place-items: center; border-radius: 50%; box-shadow: 0 12px 30px rgba(20,17,14,.2); }
+.y-chat-btn svg { width: 26px; height: 26px; }
+.y-chatbox { position: fixed; right: 24px; bottom: 94px; z-index: 56; width: 370px; height: min(540px, calc(100vh - 190px)); display: flex; flex-direction: column; overflow: hidden; background: #fffdf8; border-radius: 20px; border: 1px solid rgba(20,17,14,.18); box-shadow: 0 30px 80px rgba(20,17,14,.22); }
+.y-chat-head { display: flex; align-items: center; gap: .6rem; padding: .8rem .9rem; border-bottom: 1px solid var(--line); background: linear-gradient(rgba(7,7,8,.72), rgba(7,7,8,.72)), url(/img/hero-lanterns.jpg) 50% 72% / cover; }
+.y-chat-head .y-grow { flex-basis: 0; } .y-chat-head h2 { margin: 0; font-size: 1rem; } .y-chat-head small { color: rgba(20,17,14,.7); }
+.portal.youth .y-chat-head button.y-round { width: 34px; height: 34px; } [dir=rtl] .y-back { transform: scaleX(-1) !important; }
+.y-contacts { flex: 1; overflow-y: auto; padding: .6rem; }
+.portal.youth button.y-contact { display: flex; gap: .8rem; align-items: center; width: 100%; text-align: start; background: none; color: var(--ink); border-radius: 14px; padding: .7rem; }
+.portal.youth button.y-contact:hover { background: var(--soft); }
+.y-contact .y-grow { flex-basis: 0; } .y-contact small { display: block; color: var(--muted); font-weight: 400; }
+.y-when { display: grid; justify-items: end; gap: .3rem; color: var(--muted); font-size: .74rem; font-weight: 400; } .y-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); }
+.y-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; padding: 1rem; }
+.y-msg { max-width: 78%; align-self: flex-start; background: #efe8da; padding: .6rem .9rem; border-radius: 16px; border-end-start-radius: 4px; overflow-wrap: anywhere; }
+.y-msg > span { white-space: pre-wrap; }
+.y-msg.me { align-self: flex-end; background: var(--accent-deep); color: #fff; border-end-start-radius: 16px; border-end-end-radius: 4px; }
+.y-msg small { display: block; font-size: .7rem; opacity: .85; } .portal.youth .y-msg button.y-link { font-size: .7rem; padding: 0; color: inherit; }
+.y-send { display: flex; gap: .6rem; align-items: flex-end; padding: .8rem; border-top: 1px solid var(--line); } .y-send textarea { resize: none; }
+.y-note { font-size: .8rem; color: var(--muted); margin: 0; padding: 0 1rem .6rem; }
+
+/* safety information, at the bottom */
+.y-safety { position: relative; margin-top: 4rem; border-top: 1px solid var(--line); background: #efe8da; }
+.y-foot-in { max-width: 1140px; margin: 0 auto; padding: 2.2rem clamp(1rem, 4vw, 2rem) 7.5rem; }
+.y-foot-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.y-safety h2 { margin: 0; font-size: 1.15rem; }
+.y-rules { margin: 0; display: grid; gap: 1.1rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.y-rules dt { font-weight: 600; font-size: .92rem; } .y-rules dd { margin: .2rem 0 0; color: var(--muted); font-size: .86rem; }
+.y-credits { margin-top: 1.6rem; font-size: .8rem; color: var(--muted); } .y-credits ul { columns: 2 320px; padding-inline-start: 1.1rem; }
+
+/* portfolio and creators */
+.y-start { display: grid; justify-items: start; gap: .7rem; }
+.y-tools { margin-top: 1.3rem; }
+.y-me { align-items: flex-start; }
+.y-full { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; align-items: start; }
+.portal.youth main .y-full aside h3 { margin-top: 0; }
+.portal.youth button.y-thumb-btn { padding: 0; border: 0; background: none; border-radius: 12px; width: 100%; display: block; cursor: zoom-in; }
+.y-thumb-btn img, .y-shot .y-thumb, .y-work .y-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: grid; place-items: center; background: #efe8da; color: var(--gold); font-weight: 700; }
+.y-shot { margin: 0; } .y-shot figcaption { font-size: .84rem; margin-top: .3rem; } .y-gap { margin-top: 1rem; }
+.y-card { display: flex; flex-direction: column; gap: .5rem; padding: 1.15rem; border-radius: 16px; background: var(--card); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.youth main .y-card p { margin: 0; }
+.y-card.y-work { padding: .8rem; } .y-work .y-tag { align-self: flex-start; }
+.y-edit { margin-top: auto; } .youth .y-edit summary { font-size: .8rem; color: var(--muted); font-weight: 500; } .youth .y-edit > .y-foot { margin: 0; padding-top: .3rem; }
+.y-card.y-person { padding-top: 0; overflow: hidden; }
+.y-mosaic { display: flex; gap: 3px; height: 150px; margin: 0 -1.15rem; background: url(/img/sarab.jpg) 50% 80% / cover; } .y-mosaic img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; }
+.y-person > .y-avatar { margin-top: -50px; border: 4px solid #fffdf8; }
+.y-dialog.wide { width: min(94vw, 780px); }
+.y-lightbox { border: 1px solid var(--line); padding: 1rem; border-radius: 20px; background: #fffdf8; color: var(--ink); max-width: 94vw; } .y-lightbox::backdrop { background: rgba(20,17,14,.7); } .y-lightbox > img { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto .8rem; border-radius: 12px; } .y-lightbox p { margin: 0; }
+.y-previews { display: flex; flex-wrap: wrap; gap: .6rem; } .y-previews figure { margin: 0; text-align: center; font-size: .8rem; } .y-previews img { width: 92px; height: 92px; object-fit: cover; border-radius: 12px; display: block; }
+
+/* numbers */
+.y-stats { display: grid; grid-template-columns: repeat(2, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.y-stat { padding: 1.2rem 1.4rem; } .y-stat + .y-stat { border-inline-start: 1px solid var(--line); }
+.y-stat strong { display: block; font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.y-stat span, .y-fact span { color: var(--muted); font-size: .84rem; }
+.y-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.y-fact strong { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.y-meter { height: 10px; border-radius: 99px; background: rgba(20,17,14,.12); overflow: hidden; }
+.y-meter i { display: block; height: 100%; border-radius: 99px; background: var(--gold); }
+.y-hours { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; }
+.y-hours strong { font-size: 2.2rem; line-height: 1; margin-inline-end: .4rem; }
+.y-scroll { overflow-x: auto; }
+.y-scroll table { min-width: 420px; }
+.portal.youth td, .portal.youth th { color: var(--ink); border-color: var(--line); } .portal.youth th { color: var(--muted); text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.portal.youth tbody tr:hover { background: var(--soft); }
+.y-scroll td small { display: block; color: var(--muted); }
+.portal .y-num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* to-do and update lists */
+.y-todo { list-style: none; margin: 0; padding: 0; }
+.y-todo li + li { border-top: 1px solid var(--line); }
+.youth .y-todo a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 0; color: var(--ink); text-decoration: none; font-weight: 500; }
+.youth .y-todo li:first-child a { padding-top: 0; } .youth .y-todo li:last-child a { padding-bottom: 0; }
+.youth .y-todo a:hover { color: var(--gold); }
+.y-todo small { display: block; color: var(--muted); font-weight: 400; }
+.y-arrow { color: var(--gold); }
+[dir=rtl] .y-arrow { transform: scaleX(-1); }
+
+/* the five steps */
+.y-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.y-steps li { display: flex; gap: .9rem; }
+.y-steps i, .y-track i { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: .82rem; background: #efe8da; color: var(--ink); }
+.y-steps .done i, .y-track .done i { background: #e1f0e4; color: #1f6b3e; }
+.y-track { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); margin: 1.1rem 0; padding: 0; }
+.y-track li { position: relative; display: grid; justify-items: center; gap: .4rem; text-align: center; font-size: .78rem; color: var(--muted); }
+.y-track li + li::before { content: ""; position: absolute; top: 14px; inset-inline-end: calc(50% + 19px); width: calc(100% - 38px); height: 2px; background: rgba(20,17,14,.14); }
+.y-track li.done::before, .y-track li.now::before { background: #1f6b3e !important; }
+.y-track .now { color: var(--ink); font-weight: 700; } .y-track .now i { background: var(--accent-deep); color: #fff; }
+.y-next { margin-bottom: .4rem; } .y-next .y-actions { margin-top: .7rem; }
+
+/* card details */
+.y-pay strong { font-size: 1.25rem; }
+.y-foot { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin-top: auto; padding-top: .6rem; font-size: .82rem; }
+.y-foot .y-link:last-child { margin-inline-start: auto; }
+.y-soon { color: var(--gold); font-weight: 600; }
+.y-quote { padding: .6rem .9rem; border-radius: 12px; background: var(--soft); }
+.y-code { margin: 1rem 0; padding: 1rem 1.2rem; border-radius: 14px; background: var(--soft); border: 1.5px dashed rgba(232,38,42,.4); overflow-wrap: anywhere; }
+.y-code code { display: block; font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 700; letter-spacing: .03em; color: var(--gold); }
+.y-code small { color: var(--muted); }
+.y-stars { color: var(--gold); letter-spacing: .08em; } .y-stars i { color: rgba(20,17,14,.22); font-style: normal; }
+.y-story { font-size: 1.05rem; line-height: 1.6; max-width: 65ch; }
+.youth summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.youth details > :nth-child(2) { margin-top: .9rem; }
+
+/* badges */
+.y-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: .8rem; margin-top: .4rem; }
+.y-badges + h3 { margin-top: 1.4rem !important; }
+.y-badge { display: grid; justify-items: center; align-content: start; gap: .3rem; padding: 1rem .6rem; border-radius: 16px; text-align: center; border: 1.5px dashed rgba(20,17,14,.18); color: var(--muted); }
+.y-badge svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+.y-badge strong { font-size: .84rem; } .y-badge small { font-size: .74rem; }
+.y-badge.got { border: 1.5px solid rgba(232,38,42,.5); background: rgba(232,38,42,.1); color: var(--gold); }
+.y-badge.got svg { opacity: 1; } .y-badge.got strong { color: var(--ink); }
+
+/* forms and dialogs */
+.y-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
+.y-form .full { grid-column: 1 / -1; }
+.y-field { display: grid; gap: .35rem; align-content: start; min-width: 0; border: 0; padding: 0; margin: 0; }
+.y-field label:not(.y-chip), .y-field legend { font-size: .82rem; font-weight: 600; padding: 0; margin-bottom: .1rem; }
+.y-field legend { margin-bottom: .45rem; }
+.y-field small, .y-check small { color: var(--muted); font-size: .78rem; display: block; }
+.y-check { display: flex; gap: .6rem; align-items: flex-start; font-size: .9rem; }
+.y-err { grid-column: 1 / -1; color: var(--danger); font-weight: 600; } .y-err:empty { display: none; }
+.y-dialog { width: min(94vw, 540px); max-height: 88vh; overflow-y: auto; border: 1px solid rgba(20,17,14,.18); border-radius: 20px; padding: 1.6rem; color: var(--ink); background: #fffdf8; box-shadow: 0 30px 80px rgba(20,17,14,.22); }
+.y-dialog::backdrop { background: rgba(20,17,14,.45); }
+.y-dialog h2 { margin: 0 0 .4rem; font-size: 1.25rem; } .y-dialog .y-form { margin-top: 1rem; }
+
+@media (max-width: 900px) { .y-home, .y-full { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 800px) {
+  .portal.youth .page { padding-top: 1.4rem; }
+  .portal.youth .dock { left: 10px; right: 10px; width: auto; bottom: 10px; padding: 6px; } .portal.youth .dock #nav { width: 100%; }
+  .youth .dock-items { width: 100%; gap: 2px; } .portal.youth .nav-item { flex: 1 1 0; min-width: 0; width: auto; height: 56px; font-size: .68rem; }
+  .y-stat { padding: 1rem; } .y-stat strong { font-size: 1.25rem; }
+  .y-track li span { font-size: .68rem; }
+  .portal.youth .y-chat-btn { right: 14px; bottom: 90px; width: 54px; height: 54px; }
+  .y-chatbox { left: 10px; right: 10px; width: auto; bottom: 88px; height: min(560px, calc(100vh - 180px)); z-index: 58; }
+  .y-foot-in { padding-bottom: 170px; }
+  .portal.youth button.who-chip { padding: .25rem; }
+  .y-popover { position: fixed; top: 76px; inset-inline: 16px; width: auto; } .y-popover.small { inset-inline-start: auto; width: 240px; }
+  .y-top { gap: .45rem; } .portal.youth .brand-mark span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .y-night i { animation: none; } }
+
+/* =====================================================================
+   Light editorial look, matching the business and organiser portals:
+   paper and ink, LIWA red, Anton headings, hairline cards. Her layout and text are unchanged.
+   ===================================================================== */
+.y-night { display: none; }
+.youth ::selection { background: var(--ink); color: var(--bg); }
+.youth :focus-visible { outline-color: var(--accent); }
+
+/* top bar + titles */
+.portal.youth .topbar { background: rgba(246,241,230,.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.portal.youth .brand-mark { font-family: var(--body); font-size: .95rem; font-weight: 600; color: var(--ink); letter-spacing: -.01em; display: inline-flex; align-items: baseline; }
+.portal.youth .brand-mark span { color: var(--ink); letter-spacing: 0; text-transform: none; font-size: .95rem; }
+.portal.youth .brand-mark span::before { content: "&"; font-family: var(--script); font-size: 1.6rem; color: var(--accent); margin: 0 .08rem 0 .02rem; line-height: .5; }
+.portal.youth .page-head h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .005em; line-height: .9;
+  font-size: clamp(3.2rem, 7.5vw, 6.4rem); color: var(--ink); }
+.portal.youth .page-head h1::after { content: "."; color: var(--accent); }
+[dir=rtl] .portal.youth .page-head h1 { font-family: "Segoe UI", Tahoma, var(--body); font-weight: 800; text-transform: none; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.3; }
+.y-sub { color: var(--muted); font-size: .92rem; }
+.portal.youth main .panel-head h2, .youth main .y-row h2, .y-head h2, .y-pcard h2, .y-safety h2, .y-popover h2, .y-dialog h2 {
+  font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; font-size: 1.45rem; line-height: 1; }
+[dir=rtl] .portal.youth main .panel-head h2, [dir=rtl] .y-head h2, [dir=rtl] .y-pcard h2, [dir=rtl] .y-safety h2 { font-family: "Segoe UI", Tahoma, var(--body); font-weight: 700; text-transform: none; font-size: 1.2rem; }
+.portal.youth main h3 { font-weight: 600; }
+.portal.youth main .y-pcard h3, .portal.youth main .y-full h3 { color: var(--muted); font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
+[dir=rtl] .portal.youth main .y-pcard h3, [dir=rtl] .portal.youth main .y-full h3 { letter-spacing: 0; font-size: .8rem; color: var(--accent); }
+
+/* hairline cards with square-ish corners */
+.portal.youth main .panel, .portal.youth .card, .y-pcard, .y-card, .y-stats, .y-dialog, .y-popover, .y-chatbox, .y-lightbox { border-radius: 4px; box-shadow: none; }
+.portal.youth main .y-next-up { border-color: var(--accent); border-left: 4px solid var(--accent); }
+.y-card { transition: border-color .25s ease, transform .3s cubic-bezier(.16,1,.3,1); }
+.y-card:hover { border-color: rgba(20,17,14,.3); transform: translateY(-2px); }
+.y-date { border-radius: 2px; background: #fff; }
+.y-date strong { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+.y-avatar { border-radius: 2px; }
+.y-avatar.big { border-radius: 50%; background: var(--accent); color: #fff; }
+.y-pcard .y-avatar.big { border-color: var(--card); }
+.y-cover { height: 150px; background-image: url(/img/liwa-festival.jpg); background-position: 50% 60%; }
+.y-stat strong, .y-fact strong, .y-hours strong, .y-pay strong { font-family: var(--display); font-weight: 400; letter-spacing: .01em; }
+.y-stat strong { font-size: 2.2rem; } .y-hours strong { font-size: 3rem; }
+.y-meter { background: rgba(20,17,14,.08); } .y-meter i { background: var(--accent); }
+.y-medal i { background: rgba(232,38,42,.06); border-color: rgba(232,38,42,.45); }
+.y-badge.got { background: rgba(232,38,42,.05); }
+.y-steps .done i, .y-track .done i { background: #e1f0e4; color: #1f6b3e; }
+.y-tag { background: rgba(20,17,14,.06); color: rgba(20,17,14,.72); border-radius: 2px; letter-spacing: .02em; }
+.y-tag.good { background: #e1f0e4; color: #1f6b3e; } .y-tag.wait { background: rgba(232,38,42,.08); color: #b3191d; }
+.y-tag.hot { background: var(--accent); color: #fff; }
+.y-chip span { border-radius: 2px; } .y-chip input:checked + span { background: var(--ink); border-color: var(--ink); }
+.y-code { border-radius: 2px; background: #fff; }
+.y-code code { font-family: var(--display); font-weight: 400; letter-spacing: .06em; font-size: clamp(1.4rem, 3.4vw, 2rem); }
+.y-msg { background: #efe8da; } .y-msg.me { background: var(--accent); }
+
+/* buttons, as on the business side */
+.portal.youth button { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+.portal.youth button:hover { background: transparent; color: var(--accent); }
+.portal.youth button.secondary { background: transparent; color: var(--ink); border-color: rgba(20,17,14,.3); }
+.portal.youth button.secondary:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+.portal.youth button.y-link, .portal.youth button.y-link:hover { color: var(--accent); border: 0; background: none; }
+.portal.youth button.y-plain, .portal.youth button.y-contact, .portal.youth button.y-round, .portal.youth button.who-chip, .portal.youth button.y-thumb-btn { color: var(--ink); border-color: var(--line); background: transparent; }
+.portal.youth button.y-thumb-btn { border: 0; }
+.portal.youth button.y-plain:hover, .portal.youth button.y-contact:hover, .portal.youth button.y-round:hover, .portal.youth button.who-chip:hover { background: var(--soft); color: var(--ink); }
+.portal.youth button.y-chat-btn { background: var(--accent); color: #fff; }
+.youth a.y-cta { border-radius: 999px; background: var(--accent); }
+.youth a.y-cta:hover { background: var(--ink); }
+.youth .y-a { color: var(--accent); }
+.portal.youth input, .portal.youth select, .portal.youth textarea { background: #fffdf8; border-color: var(--line); color: var(--ink); }
+.portal.youth input:focus, .portal.youth select:focus, .portal.youth textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,38,42,.12); }
+
+/* the bottom menu stays where she put it; paper keys, and the active one is a full red rectangle */
+.portal.youth .dock { background: #fffdf8; border-radius: 4px; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px rgba(20,17,14,.35); }
+.portal.youth .nav-item { border-radius: 0; color: var(--muted); }
+.portal.youth .nav-item:hover { background: var(--soft); color: var(--ink); }
+.portal.youth .nav-item.active { background: var(--accent); color: #fff; }
+.youth .y-tabs a { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; }
+[dir=rtl] .youth .y-tabs a { letter-spacing: 0; font-size: .9rem; }
+
+/* chat header keeps its lantern photo, so its text stays light */
+.y-chat-head { color: #fff; background: linear-gradient(rgba(20,17,14,.62), rgba(20,17,14,.62)), url(/img/hero-lanterns.jpg) 50% 72% / cover; }
+.y-chat-head h2 { color: #fff; font-family: var(--body); text-transform: none; font-size: 1rem; } .y-chat-head small { color: rgba(255,255,255,.8); }
+.portal.youth .y-chat-head button.y-round { color: #fff; border-color: rgba(255,255,255,.4); }
+.y-safety { background: #efe8da; }
+
+/* ---------- pictures ---------- */
+.y-card.y-pic { padding-top: 0; overflow: hidden; }
+.y-cardpic { display: block; width: calc(100% + 2.3rem); max-width: none; margin: 0 -1.15rem .4rem; aspect-ratio: 16 / 9; object-fit: cover;
+  transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.y-card.y-pic:hover .y-cardpic { transform: scale(1.03); }
+.y-evthumb { width: 64px; height: 54px; flex: none; object-fit: cover; border-radius: 2px; }
+@media (max-width: 520px) { .y-evthumb { display: none; } }
+
+/* ---------- auto-moving reels (uses the shared .loop / .loop-track animation) ---------- */
+.y-reel { margin: 0 0 1.6rem; }
+.y-reel .loop-track { gap: 12px; padding: 0 6px; }
+.y-reel-item { position: relative; flex: 0 0 auto; margin: 0; height: 190px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 2px; background: #efe8da; }
+.y-reel.scenes .y-reel-item:nth-child(3n+2) { aspect-ratio: 3 / 4; }
+.y-reel.scenes .y-reel-item:nth-child(5n+4) { aspect-ratio: 16 / 9; }
+.y-reel-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.16,1,.3,1); }
+.y-reel-item:hover img { transform: scale(1.05); }
+.y-reel-item span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem .8rem .6rem; color: #fff; font-size: .72rem; font-weight: 600;
+  letter-spacing: .04em; text-align: start; background: linear-gradient(transparent, rgba(20,17,14,.72)); }
+.portal.youth button.y-reel-item { padding: 0; border: 0; background: #efe8da; cursor: pointer; }
+.portal.youth button.y-reel-item:hover { background: #efe8da; }
+.y-reel.work .y-reel-item { height: 220px; }
+@media (prefers-reduced-motion: reduce) { .y-reel .loop-track { animation: none; } .y-reel { overflow-x: auto; } }
+.y-reel { direction: ltr; } .y-reel-item span { unicode-bidi: plaintext; }
+.portal.youth button.y-reel-item { border-radius: 2px; text-align: start; font: inherit; }
+.portal.youth .brand-mark span { margin-inline-start: -.28em; }
+
+/* ---------- menu as a vertical rail on the side, like the business and organiser portals ---------- */
+@media (min-width: 801px) {
+  .portal.youth { --topbar-h: 70px; --rail-w: 214px; }
+  .portal.youth .dock { position: fixed; top: var(--topbar-h); bottom: 0; inset-inline-start: 0; left: auto; right: auto; width: var(--rail-w); max-width: none;
+    margin: 0; padding: 1rem 0; border-radius: 0; background: rgba(246,241,230,.92); box-shadow: none; border-inline-end: 1px solid var(--line); z-index: 40; }
+  .portal.youth .dock { left: 0; }
+  [dir=rtl] .portal.youth .dock { left: auto; right: 0; }
+  .portal.youth .dock #nav { height: 100%; overflow-y: auto; }
+  .youth .dock-items { flex-direction: column; gap: 3px; }
+  .portal.youth .nav-item { flex-direction: row; justify-content: flex-start; width: 100%; height: 42px; padding: 0 1.1rem; gap: .65rem;
+    font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; border-radius: 0; }
+  [dir=rtl] .portal.youth .nav-item { letter-spacing: 0; font-size: .85rem; }
+  .portal.youth .nav-item svg { width: 17px; height: 17px; }
+  .portal.youth .nav-item.active { box-shadow: inset 4px 0 0 #9e1418; }
+  [dir=rtl] .portal.youth .nav-item.active { box-shadow: inset -4px 0 0 #9e1418; }
+  .portal.youth .page, .y-safety { margin-inline-start: var(--rail-w); }
+  .portal.youth .page { max-width: none; width: auto; margin-inline-end: 0; padding-inline: clamp(1.4rem, 3vw, 3rem); }
+  .y-foot-in { padding-bottom: 3rem; max-width: none; }
+}
+
+/* ---------- internships and Youth Ambassadors (from Amsha), in the light editorial look ---------- */
+.y-intern + .y-intern { margin-top: 1rem; }
+.portal.youth main .panel .y-intern { border: 1px solid var(--line); padding: 1.1rem 1.2rem; background: #fff; }
+.y-intern .y-stats { margin: .9rem 0; background: var(--bg); }
+.y-intern .y-scroll { margin: .6rem 0; }
+.y-amb { display: grid; grid-template-columns: minmax(220px, 34%) 1fr; padding: 0 !important; overflow: hidden; }
+.y-amb-pic { width: 100%; height: 100%; min-height: 230px; object-fit: cover; display: block; }
+.y-amb-in { display: grid; align-content: center; gap: .6rem; padding: 1.6rem 1.8rem; }
+.y-amb-in .y-tag { justify-self: start; }
+.portal.youth main .y-amb-in h2 { margin: 0; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: .9; }
+[dir=rtl] .portal.youth main .y-amb-in h2 { font-family: "Segoe UI", Tahoma, var(--body); font-weight: 800; text-transform: none; font-size: 2.2rem; }
+.y-amb-in .y-facts { margin-top: .4rem; }
+@media (max-width: 700px) { .y-amb { grid-template-columns: 1fr; } .y-amb-pic { min-height: 160px; max-height: 200px; } }
+
+/* ---------- log out at the foot of the menu, like the business rail ---------- */
+.portal.youth .nav-item.logout { color: var(--ink-3, rgba(20,17,14,.55)); }
+@media (min-width: 801px) {
+  .youth .dock-items { min-height: 100%; }
+  .portal.youth .nav-item.logout { margin: auto .8rem 0; width: calc(100% - 1.6rem); flex: none; border: 1px dashed rgba(20,17,14,.3); background: transparent; box-shadow: none; }
+  .portal.youth .nav-item.logout:hover { color: var(--red, #e8262a); border-color: currentColor; }
+}
+@media (max-width: 800px) { .portal.youth .nav-item.logout { display: none; } }
+
+/* ---------- the menu is a horizontal bar along the bottom of the page (like business and organiser) ---------- */
+.portal.youth { --bar-h: 66px; }
+.portal.youth .dock, [dir=rtl] .portal.youth .dock { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; max-width: none; height: var(--bar-h); margin: 0; padding: 0;
+  border-radius: 0; border: 0; border-top: 1px solid var(--line); background: rgba(246,241,230,.97); backdrop-filter: blur(10px); box-shadow: none; transform: none; z-index: 45; }
+.portal.youth .dock #nav { width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.youth .dock-items { flex-direction: row; justify-content: center; align-items: stretch; width: max-content; min-width: 100%; min-height: 0; height: 100%; gap: 0; margin: 0 auto; }
+.portal.youth .nav-item { flex: none; flex-direction: column; justify-content: center; width: auto; min-width: 120px; height: 100%; padding: 0 1rem; gap: .4rem;
+  font-size: .62rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; border-radius: 0; }
+.portal.youth .nav-item.active, [dir=rtl] .portal.youth .nav-item.active { box-shadow: inset 0 3px 0 #9e1418; }
+.portal.youth .nav-item.logout { display: flex; min-width: 96px; width: auto; height: auto; margin: 10px 0 10px 1.2rem; border: 1px dashed rgba(20,17,14,.3); }
+.portal.youth .page, .y-safety { margin-inline-start: auto; }
+.portal.youth .page { max-width: 1440px; margin-inline: auto; }
+.y-safety { padding-bottom: calc(var(--bar-h) + 1rem); }
+.portal.youth .y-chat-btn { bottom: calc(var(--bar-h) + 18px); }
+.y-chatbox { bottom: calc(var(--bar-h) + 90px); }
+@media (max-width: 800px) {
+  .youth .dock-items { justify-content: flex-start; }
+  .portal.youth .nav-item { min-width: 84px; padding: 0 .6rem; height: 100%; }
+}
+
+/* ---------- the menu floats as a rounded dock above the bottom edge (macOS style) ---------- */
+.portal.youth .dock, [dir=rtl] .portal.youth .dock { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); height: 64px;
+  padding: 6px; border: 1px solid rgba(20,17,14,.1); border-radius: 22px; background: rgba(255,253,248,.88); backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 18px 44px -16px rgba(20,17,14,.35), 0 2px 8px rgba(20,17,14,.06); overflow: hidden; }
+.youth .dock-items { min-width: 0; gap: 2px; }
+.portal.youth .nav-item { min-width: 96px; padding: 0 .9rem; border-radius: 16px; gap: .3rem; font-size: .58rem; }
+.portal.youth .nav-item.active, [dir=rtl] .portal.youth .nav-item.active { box-shadow: none; }
+.portal.youth .nav-item.logout { margin: 0 0 0 .5rem; height: 100%; min-width: 84px; border: 1px dashed rgba(20,17,14,.22); }
+.y-safety { padding-bottom: 6.5rem; }
+.portal.youth .y-chat-btn { bottom: 22px; }
+.y-chatbox { bottom: 94px; }
+@media (max-width: 800px) { .portal.youth .y-chat-btn { bottom: 96px; } .y-chatbox { bottom: 166px; } }

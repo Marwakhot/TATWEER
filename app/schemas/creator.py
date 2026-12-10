@@ -3,10 +3,10 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from pydantic import AwareDatetime, EmailStr, Field, StringConstraints, field_validator, model_validator
+from pydantic import AfterValidator, AwareDatetime, EmailStr, Field, StringConstraints, field_validator, model_validator
 
 from app.models.enums import AREAS, EDUCATION_LEVELS, HERITAGE_TOPICS, PLATFORMS, SKILLS
-from app.schemas.common import In, Out, Phone, RequiredHttpsUrl, UploadUrl
+from app.schemas.common import In, Out, Phone, RequiredHttpsUrl, UploadUrl, _required_https_url, _upload_url
 
 Platform = Literal[PLATFORMS]  # type: ignore[valid-type]
 Skill = Literal[SKILLS]  # type: ignore[valid-type]
@@ -74,16 +74,24 @@ class GuardianOut(Out):
     requested_at: datetime | None = None
 
 
+def _work_url(v: str) -> str:
+    """A portfolio item is a link to a post, or a picture uploaded to Rawi."""
+    return (_upload_url(v) or "") if v.startswith("/uploads/") else _required_https_url(v)
+
+
+WorkUrl = Annotated[str, AfterValidator(_work_url)]
+
+
 class PortfolioIn(In):
     title: str = Field(min_length=1, max_length=200)
-    url: RequiredHttpsUrl
+    url: WorkUrl
     platform: Platform | None = None
     thumbnail_url: UploadUrl = None
 
 
 class PortfolioPatch(In):
     title: str | None = Field(default=None, min_length=1, max_length=200)
-    url: RequiredHttpsUrl | None = None
+    url: WorkUrl | None = None
     platform: Platform | None = None
     thumbnail_url: UploadUrl = None
 
@@ -96,6 +104,29 @@ class PortfolioOut(Out):
     thumbnail_url: str | None
     collaboration_id: uuid.UUID | None
     created_at: datetime
+
+
+class CommunityWork(Out):
+    title: str
+    url: str
+    platform: str | None
+    thumbnail_url: str | None
+
+
+class CommunityCreator(Out):
+    """What one student sees of another: first name only, adults only, no contact details or school."""
+
+    id: uuid.UUID
+    first_name: str
+    home_area: str | None
+    bio_en: str | None
+    bio_ar: str | None
+    skills: list[str]
+    avatar_url: str | None
+    rating_avg: Decimal
+    rating_count: int
+    badges: list[str]
+    portfolio: list[CommunityWork]
 
 
 class ApplyIn(In):
@@ -120,6 +151,8 @@ class SessionUpdateIn(In):
     notes_en: str | None = Field(default=None, max_length=5000)
     notes_ar: str | None = Field(default=None, max_length=5000)
     heritage_topics: list[Topic] = Field(default_factory=list, max_length=len(HERITAGE_TOPICS))
+    # Show these notes in Stories of Al Dhafra (first name only, contact details removed).
+    share_publicly: bool = False
 
     dedupe_lists = field_validator("heritage_topics")(_dedupe)
 
@@ -176,8 +209,10 @@ class VerifyEvent(Out):
 
 class VerifyOut(Out):
     valid: bool
+    kind: str = "volunteering"  # or "internship"
     verification_code: str
     full_name: str
     total_hours: Decimal
     issued_at: datetime
     events: list[VerifyEvent]
+    internship: dict | None = None

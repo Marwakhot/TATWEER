@@ -14,7 +14,7 @@ from app.db import get_db
 from app.models import Badge, Certificate
 from app.routers.common import PageParams
 from app.schemas.creator import (
-    BadgeOut, CertificateOut, GuardianIn, GuardianOut, PortfolioIn, PortfolioOut, PortfolioPatch, SignupIn,
+    BadgeOut, CertificateOut, CommunityCreator, GuardianIn, GuardianOut, PortfolioIn, PortfolioOut, PortfolioPatch, SignupIn,
     StudentProfileIn,
 )
 from app.schemas.views import EventPublic, StudentSelf, student_self
@@ -102,6 +102,14 @@ def update_portfolio_item(item_id: uuid.UUID, data: PortfolioPatch, ctx=Depends(
 def delete_portfolio_item(item_id: uuid.UUID, ctx=Depends(student_active), db: Session = Depends(get_db)):
     svc.delete_item(db, ctx[1], item_id)
     return Response(status_code=204)
+
+
+# ------------------------------------------------------------------ other creators
+
+@router.get("/community", response_model=list[CommunityCreator])
+def community(ctx=Depends(student_active), db: Session = Depends(get_db)):
+    """Other creators and their work, for inspiration. First names only; under-18s are never listed."""
+    return svc.community(db, ctx[1])
 
 
 # ------------------------------------------------------------------ volunteering

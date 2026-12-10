@@ -3,35 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rawi · Business</title>
+  <title>Liwa 2026 · Business</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/style.css?v=26">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Mrs+Saint+Delafield&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/style.css?v=58">
 </head>
-<body class="portal">
+<body class="portal biz">
   <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
-  <header class="topbar">
-    <div class="brand-mark">Rawi <span>Business</span></div>
-    <div class="who-chip"><span id="avatar" class="avatar"></span><span id="who"></span></div>
-  </header>
+  <div class="chrome">
+    <header class="topbar">
+      <div class="brand-mark">Liwa<i>&amp;</i>Business</div>
+      <div class="who-chip"><span id="avatar" class="avatar"></span><span id="who"></span></div>
+    </header>
+    <nav class="dock" aria-label="Sections"><div id="nav"></div></nav>
+  </div>
   <div class="page">
     <div class="page-head">
-      <p class="eyebrow">Business portal</p>
+      <p class="eyebrow">(business portal)</p>
       <h1 id="section-title">&nbsp;</h1>
     </div>
     <div id="banner"></div>
     <div id="flash" class="flash"></div>
     <main id="main"></main>
   </div>
-  <nav class="dock" aria-label="Sections"><div id="nav"></div></nav>
   <div id="qr-screen" class="hidden">
     <h2 id="qr-label"></h2>
-    <img id="qr-img" alt="Stall QR code">
+    <div id="qr-garden" class="garden full"></div>
     <p id="qr-timer" class="muted"></p>
     <button id="qr-close" type="button">Close</button>
   </div>
-  <script src="/api.js?v=26"></script>
-  <script src="/business.js?v=26"></script>
+  <script src="/api.js?v=54"></script>
+  <script src="/qrtree.js?v=50"></script>
+  <script src="/business.js?v=52"></script>
 </body>
 </html>

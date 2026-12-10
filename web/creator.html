@@ -3,29 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rawi · Creator</title>
+  <title>Liwa 2026 · Young creators</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/style.css?v=26">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Mrs+Saint+Delafield&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/style.css?v=58">
+  <link rel="stylesheet" href="/creator.css?v=14">
 </head>
-<body class="portal">
-  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+<body class="portal youth">
+  <div class="y-night" aria-hidden="true"><canvas id="sky"></canvas></div>
   <header class="topbar">
-    <div class="brand-mark">Rawi <span>Young creators</span></div>
-    <div class="who-chip"><span id="avatar" class="avatar"></span><span id="who"></span></div>
+    <div class="brand-mark">Liwa <span id="brand-sub">Young creators</span></div>
+    <div class="y-top">
+      <div class="y-pop">
+        <button type="button" id="bell" class="y-round" aria-controls="bell-list"><b id="bell-count" class="y-count"></b></button>
+        <div id="bell-list" class="y-popover" hidden></div>
+      </div>
+      <div class="y-pop">
+        <button type="button" id="me" class="who-chip" aria-controls="me-menu"><span id="avatar" class="avatar"></span><span id="who"></span></button>
+        <div id="me-menu" class="y-popover small" hidden></div>
+      </div>
+    </div>
   </header>
   <div class="page">
-    <div class="page-head">
-      <p class="eyebrow">Young creators portal</p>
+    <div id="page-head" class="page-head">
       <h1 id="section-title">&nbsp;</h1>
+      <p id="section-sub" class="y-sub"></p>
     </div>
+    <nav id="tabs" class="y-tabs" aria-label="In this section" hidden></nav>
     <div id="banner"></div>
-    <div id="flash" class="flash"></div>
+    <div id="flash" class="flash" role="status"></div>
     <main id="main"></main>
   </div>
+  <footer id="safety" class="y-safety"></footer>
   <nav class="dock" aria-label="Sections"><div id="nav"></div></nav>
-  <script src="/api.js?v=26"></script>
-  <script src="/creator.js?v=26"></script>
+  <section id="chat" class="y-chatbox" role="dialog" hidden></section>
+  <button type="button" id="chat-btn" class="y-chat-btn" aria-expanded="false" aria-controls="chat" hidden><b id="chat-count" class="y-count"></b></button>
+  <script src="/api.js?v=54"></script>
+  <script src="/creator-ui.js?v=7"></script>
+  <script src="/creator-chrome.js?v=4"></script>
+  <script src="/creator.js?v=36"></script>
 </body>
 </html>

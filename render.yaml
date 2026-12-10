@@ -1,0 +1,37 @@
+# Render Blueprint: one Docker web service that serves both the API and the pages in /web.
+# The database lives on Supabase (see README, "Set it up"). In Render: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: rawi
+    runtime: docker
+    plan: free            # free sleeps after ~15 min idle; an UptimeRobot ping on /health keeps it awake
+    region: frankfurt     # pick the region closest to your Supabase project
+    healthCheckPath: /health
+    autoDeploy: true      # every push to main redeploys
+    # On each start: apply migrations, load the demo data if the database is empty
+    # (the seed refuses once users exist, so this is safe), then serve.
+    # --proxy-headers: Render's proxy passes the visitor's real IP, so the per-IP login limit
+    # applies per visitor instead of to everyone at once.
+    dockerCommand: >-
+      sh -c 'export APP_BASE_URL="${APP_BASE_URL:-$RENDER_EXTERNAL_URL}";
+      alembic upgrade head &&
+      (python -m scripts.seed || echo "seed skipped: database already has data") &&
+      exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --proxy-headers --forwarded-allow-ips="*"'
+    envVars:
+      - key: DATABASE_URL
+        sync: false       # Render asks for it: the Supabase session-pooler URL, as in the README
+      - key: JWT_SECRET
+        generateValue: true
+      - key: QR_STEP_SECONDS
+        value: "20"
+      - key: DEFAULT_LANG
+        value: en
+      # APP_BASE_URL defaults to the service's own https address (RENDER_EXTERNAL_URL).
+      # Set it here only if you connect a custom domain.
+    # Uploaded images are stored on the server's disk. The free plan has no persistent disk, so
+    # uploads are lost on each redeploy/restart (seeded demo images are unaffected). To keep them,
+    # switch to a paid plan and uncomment:
+    # disk:
+    #   name: uploads
+    #   mountPath: /data/uploads
+    #   sizeGB: 1

@@ -10,11 +10,12 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.errors import not_found
 from app.models import (
-    BusinessProfile, CodeVisit, Collaboration, CreatorCode, Earning, Event, Gig, GigApplication, Order,
+    Badge, BusinessProfile, CodeVisit, Collaboration, CreatorCode, Earning, Event, Gig, GigApplication, Order,
     PortfolioItem, StudentProfile, User, VolunteerSignup,
 )
 from app.services import badges
-from app.services.common import now_utc
+from app.services.common import is_minor, now_utc
+from app.services.notifications import first_name
 from app.services.uploads import assert_owned_image, assert_owned_private_doc
 
 Q2 = Decimal("0.01")
@@ -46,8 +47,35 @@ def own_item(db: Session, student: StudentProfile, item_id: uuid.UUID) -> Portfo
     return item
 
 
+def _assert_owned_work(db: Session, user: User, url: str | None) -> None:
+    if url and url.startswith("/uploads/"):
+        assert_owned_image(db, user, url)
+
+
+def community(db: Session, student: StudentProfile) -> list[dict[str, Any]]:
+    """Other creators' public work. Safeguarding: under-18s are never listed."""
+    rows = db.scalars(select(StudentProfile).join(User, User.id == StudentProfile.user_id)
+                      .where(User.status == "active", StudentProfile.id != student.id)
+                      .order_by(StudentProfile.rating_avg.desc(), StudentProfile.full_name).limit(200)).all()
+    people = [s for s in rows if not is_minor(s.date_of_birth)]
+    ids = [s.id for s in people]
+    work: dict[uuid.UUID, list[PortfolioItem]] = {}
+    for i in db.scalars(select(PortfolioItem).where(PortfolioItem.student_id.in_(ids))
+                        .order_by(PortfolioItem.created_at.desc())):
+        work.setdefault(i.student_id, []).append(i)
+    kinds: dict[uuid.UUID, list[str]] = {}
+    for b in db.scalars(select(Badge).where(Badge.student_id.in_(ids)).order_by(Badge.awarded_at)):
+        kinds.setdefault(b.student_id, []).append(b.kind)
+    out = [{"id": s.id, "first_name": first_name(s.full_name), "home_area": s.home_area, "bio_en": s.bio_en,
+            "bio_ar": s.bio_ar, "skills": s.skills, "avatar_url": s.avatar_url, "rating_avg": s.rating_avg,
+            "rating_count": s.rating_count, "badges": kinds.get(s.id, []), "portfolio": work.get(s.id, [])}
+           for s in people]
+    return sorted(out, key=lambda c: not c["portfolio"])  # people with work to show come first
+
+
 def create_item(db: Session, user: User, student: StudentProfile, data: dict[str, Any]) -> PortfolioItem:
     assert_owned_image(db, user, data.get("thumbnail_url"))
+    _assert_owned_work(db, user, data.get("url"))
     item = PortfolioItem(student_id=student.id, **data)
     db.add(item)
     db.commit()
@@ -59,6 +87,7 @@ def update_item(db: Session, user: User, student: StudentProfile, item_id: uuid.
     item = own_item(db, student, item_id)
     if "thumbnail_url" in changes:
         assert_owned_image(db, user, changes["thumbnail_url"])
+    _assert_owned_work(db, user, changes.get("url"))
     for k, v in changes.items():
         setattr(item, k, v)
     db.commit()
