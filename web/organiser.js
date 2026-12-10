@@ -4,12 +4,12 @@ const O = "/api/v1/organiser";
 const ask = (msg, def) => { const v = prompt(msg, def ?? ""); if (v === null) throw new Error("Cancelled"); return v; };
 
 const SECTIONS = [
-  ["home", "Home"], ["dashboard", "Dashboard"], ["approvals", "Approvals"], ["users", "Users"],
+  ["home", "Home"], ["dash", "Dashboard"], ["approvals", "Approvals"], ["users", "Users"],
   ["internships", "Internships"], ["ambassadors", "Ambassadors"],
-  ["checks", "Reports & audit"], ["payments", "Payments"],
+  ["checks", "Reports & audit"],
 ];
 // Menu items that hold two pages, shown as tabs at the top of the page.
-const GROUPS = { checks: [["reports", "Reports"], ["audit", "Audit log"]] };
+const GROUPS = { dash: [["dashboard", "Overview"], ["payments", "Payments"]], checks: [["reports", "Reports"], ["audit", "Audit log"]] };
 const PARENT = Object.fromEntries(Object.entries(GROUPS).flatMap(([p, subs]) => subs.map(([k]) => [k, p])));
 
 const AREAS = ["liwa", "madinat_zayed", "ghayathi", "ruwais", "mirfa", "sila", "delma", "other"];
@@ -22,7 +22,19 @@ const pct = (v) => `${Math.round(num(v) * 100)}%`;
 const aed = (v) => Math.round(num(v)).toLocaleString("en-GB");
 const SVGNS = "http://www.w3.org/2000/svg";
 const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); return e; };
-const goTo = (key) => document.querySelector(`[data-key="${key}"]`)?.click();
+// Open a page from inside another one; pages inside a grouped menu item keep that item highlighted.
+const goTo = (key) => {
+  const p = PARENT[key];
+  if (!p) return document.querySelector(`[data-key="${key}"]`)?.click();
+  for (const b of document.querySelectorAll(".dock [data-key]")) {
+    const on = b.dataset.key === p; b.classList.toggle("active", on);
+    if (on) { document.getElementById("section-title").textContent = b.dataset.label; document.body.dataset.section = p; }
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  go(key);
+};
+// One colour per chart, so each part of the dashboard reads on its own (checked for colour-blind separation and contrast).
+const C = { red: "#e8262a", cyan: "#0090b8", ochre: "#c47a12", indigo: "#4657b0", green: "#3d8b4a", plum: "#9a4a8f" };
 const fmtDay = (d) => (d ? new Date(String(d).slice(0, 10) + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) : "—");
 const fmtWhen = (d) => (d ? new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
 const TRACK_PIC = { documenting: "/img/ch-stories.jpg", marketing: "/img/ch-crafts.jpg", guiding: "/img/ch-desert.jpg",
@@ -71,8 +83,10 @@ function barChart(title, kicker, rows, opts = {}) {
     const x0 = L + i * slot + (slot - bw) / 2, h = y(0) - y(r.value);
     if (r.value > 0) {
       const rr = Math.min(4, bw / 2, h);
-      svg.append(svgEl("path", { class: "cbar" + (r === best ? " best" : ""),
-        d: `M${x0} ${y(0)} V${y(r.value) + rr} Q${x0} ${y(r.value)} ${x0 + rr} ${y(r.value)} H${x0 + bw - rr} Q${x0 + bw} ${y(r.value)} ${x0 + bw} ${y(r.value) + rr} V${y(0)} Z` }));
+      const bar = svgEl("path", { class: "cbar" + (r === best ? " best" : ""),
+        d: `M${x0} ${y(0)} V${y(r.value) + rr} Q${x0} ${y(r.value)} ${x0 + rr} ${y(r.value)} H${x0 + bw - rr} Q${x0 + bw} ${y(r.value)} ${x0 + bw} ${y(r.value) + rr} V${y(0)} Z` });
+      if (opts.color) bar.style.fill = opts.color;
+      svg.append(bar);
     }
     const t = svgEl("text", { x: x0 + bw / 2, y: H - 8, class: "axis", "text-anchor": "middle" }); t.textContent = r.label; svg.append(t);
     const hit = svgEl("rect", { x: L + i * slot, y: T, width: slot, height: H - T - Bm, class: "hit" });
@@ -92,14 +106,44 @@ function barChart(title, kicker, rows, opts = {}) {
 }
 
 // Ranked list with thin red bars (top stalls, topics, funnel steps)
-function rankList(rows, valueLabel) {
+function rankList(rows, valueLabel, color) {
   if (!rows.length) return el("p", { class: "muted" }, "No data yet.");
   const max = Math.max(1, ...rows.map((r) => r.value));
   return el("ol", { class: "rank-list" }, rows.map((r, i) => {
-    const bar = el("i", {}); bar.style.width = `${(r.value / max) * 100}%`;
+    const bar = el("i", {}); bar.style.width = `${(r.value / max) * 100}%`; if (color) bar.style.background = color;
     return el("li", {}, el("b", {}, pad(i + 1)), el("span", { class: "rk-name" }, r.label, r.sub ? el("small", {}, r.sub) : null),
       el("span", { class: "rk-bar" }, bar), el("span", { class: "rk-val" }, `${r.display ?? r.value}${valueLabel ? " " + valueLabel : ""}`));
   }));
+}
+
+// Horizontal bars, one colour per row (rows = [{label, value, color}]).
+function hbars(rows, unit = "") {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return el("ul", { class: "hbars" }, rows.map((r) => {
+    const fill = el("i", {}); fill.style.width = `${(r.value / max) * 100}%`; fill.style.background = r.color;
+    return el("li", {}, el("span", { class: "hb-label" }, r.label), el("span", { class: "hb-track" }, fill), el("b", {}, `${r.value}${unit}`));
+  }));
+}
+// Donut with a legend (rows = [{label, value, color}]).
+function donut(rows, centre) {
+  const total = rows.reduce((t, r) => t + r.value, 0) || 1, R = 54, CIRC = 2 * Math.PI * R;
+  const svg = svgEl("svg", { viewBox: "0 0 140 140", class: "donut", role: "img", "aria-label": rows.map((r) => `${r.label} ${r.value}`).join(", ") });
+  svg.append(svgEl("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: "rgba(20,17,14,.06)", "stroke-width": 18 }));
+  let off = 0;
+  for (const r of rows) {
+    if (!r.value) continue;
+    const len = (r.value / total) * CIRC, gap = rows.filter((x) => x.value).length > 1 ? 2 : 0;
+    svg.append(svgEl("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: r.color, "stroke-width": 18,
+      "stroke-dasharray": `${Math.max(0, len - gap)} ${CIRC}`, "stroke-dashoffset": -off, transform: "rotate(-90 70 70)" }));
+    off += len;
+  }
+  const t1 = svgEl("text", { x: 70, y: 70, "text-anchor": "middle", class: "donut-n" }); t1.textContent = centre[0];
+  const t2 = svgEl("text", { x: 70, y: 88, "text-anchor": "middle", class: "donut-l" }); t2.textContent = centre[1];
+  svg.append(t1, t2);
+  return el("div", { class: "donut-wrap" }, svg, el("ul", { class: "legend" }, rows.map((r) => {
+    const sw = el("i", {}); sw.style.background = r.color;
+    return el("li", {}, sw, el("span", {}, r.label), el("b", {}, String(r.value)));
+  })));
 }
 
 const box = (kicker, title, ...kids) => el("section", { class: "chart" }, el("div", { class: "chart-head" },
@@ -142,10 +186,12 @@ const views = {
         if (type === "student" && !r.can_approve) { approve.disabled = true; approve.title = "Waiting for the guardian's consent"; }
         return [approve, button("Reject", no, "danger"), ...(extra ? extra(r) : [])];
       }) : el("p", { class: "empty-note" }, "Nothing waiting here.")];
-    return el("div", { class: "approvals" },
-      el("div", { class: "stat-row" },
-        statTile(biz.length, "businesses", null, biz.length > 0), statTile(stu.length, "students", null, stu.length > 0),
-        statTile(evs.length, "events", null, evs.length > 0), statTile(biz.length + stu.length + evs.length, "in total")),
+    const total = biz.length + stu.length + evs.length;
+    const side = el("aside", { class: "appr-side" }, box("(waiting for you)", `${total} to review`,
+      hbars([{ label: "Businesses", value: biz.length, color: C.cyan }, { label: "Students", value: stu.length, color: C.green },
+             { label: "Events", value: evs.length, color: C.ochre }]),
+      el("p", { class: "muted appr-note" }, stu.some((r) => !r.can_approve) ? "Some under-18s are still waiting for a guardian's consent." : "Everyone here can be decided now.")));
+    const main = el("div", { class: "appr-main" },
       ...section("Pending businesses", "Check the business is real and in Al Dhafra before approving it.", biz,
         (r, i) => ({ _i: i, business: r.name_en || r.name_ar, category: words(r.category), area: words(r.area), email: r.email,
                      whatsapp: r.whatsapp_number || "—", signed_up: fmtDay(r.created_at) }),
@@ -159,6 +205,8 @@ const views = {
         (r, i) => ({ _i: i, event: r.title_en || r.title_ar, type: words(r.type), area: words(r.area), starts: fmtWhen(r.starts_at),
                      capacity: r.capacity, price_aed: num(r.base_price_aed) ? aed(r.base_price_aed) : "Free" }),
         ["event", "type", "area", "starts", "capacity", "price_aed"], "event", (r) => r.id));
+    polish(main);
+    return el("div", { class: "approvals appr-split" }, main, side);
   },
 
   async internships() {
@@ -185,7 +233,7 @@ const views = {
     const pendTable = table(pending, [...cols, "funding_requested"], (i) => [button("Approve", approve(i)), button("Reject", reject(i), "danger")]);
     const allTable = table(all, [...cols, "funding_source", "seats_left", "status"]);
     const live = all.filter((i) => i.status === "open");
-    return el("div", {},
+    return el("div", { class: "card-page" },
       el("div", { class: "stat-row" },
         statTile(pending.length, "waiting for approval", null, pending.length > 0), statTile(live.length, "open now"),
         statTile(live.reduce((t, i) => t + num(i.seats_left), 0), "places left"),
@@ -229,7 +277,7 @@ const views = {
         el("div", { class: "ic-actions" }, button("Appoint", appoint(c)))));
     const filter = form([["area", "Area", "select", ["", ...AREAS]]], "Filter", async (d) => render(await views.ambassadors(d.area || "")));
     if (area) filter.elements.area.value = area;
-    return el("div", {},
+    return el("div", { class: "card-page" },
       el("h2", {}, `Youth Ambassadors · ${current.length}`),
       el("p", { class: "muted" }, "Ambassadors lead the young people of their area: they endorse students to businesses and mentor interns. "
         + "They appear by first name on the public Youth page."),
@@ -273,7 +321,16 @@ const views = {
     const filter = form([["role", "Role", "select", ["", "business", "student", "organiser"]],
                          ["status", "Status", "select", ["", "pending", "active", "suspended", "rejected"]], ["q", "Search"]],
       "Filter", async (d) => render(await views.users("&" + new URLSearchParams(d).toString())));
-    return el("div", {}, el("h2", {}, `Users (${page.total})`), filter,
+    const count = (k, v) => page.items.filter((u) => u[k] === v).length;
+    const charts = el("div", { class: "users-charts" },
+      box("(who is on the platform)", "By role", donut([
+        { label: "Students", value: count("role", "student"), color: C.green },
+        { label: "Businesses", value: count("role", "business"), color: C.cyan },
+        { label: "Organisers", value: count("role", "organiser"), color: C.indigo }], [String(page.items.length), "users"])),
+      box("(account status)", "By status", hbars([
+        { label: "Active", value: count("status", "active"), color: C.green }, { label: "Pending", value: count("status", "pending"), color: C.ochre },
+        { label: "Suspended", value: count("status", "suspended"), color: C.red }, { label: "Rejected", value: count("status", "rejected"), color: C.plum }])));
+    return el("div", {}, charts, el("h2", {}, `Users (${page.total})`), filter,
       table(page.items, ["display_name", "email", "role", "status", "open_reports", "flagged", "status_note"], (r) => [
         r.status === "suspended"
           ? button("Reactivate", async () => { await Liwa.patch(`${O}/users/${r.id}`, { status: "active", reason: ask("Reason") }); go("users"); })
@@ -384,41 +441,41 @@ const views = {
 
       barChart("Stamps per day", "(passport stamps collected)",
         days.map((r) => ({ label: fmtDay(r.day), value: num(r.stamps), tip: `${num(r.stamps)} stamps` })),
-        { valueName: "stamps", empty: "No stamps collected yet." }),
+        { valueName: "stamps", empty: "No stamps collected yet.", color: C.red }),
       mini([[peak ? fmtDay(peak.day) : "—", "busiest day", true], [peak ? num(peak.stamps) : 0, "stamps that day"], [avg, "stamps a day on average"],
             [ov.passport_holders ? (num(ov.stamps) / num(ov.passport_holders)).toFixed(1) : "0", "stamps per holder"]]),
 
       el("div", { class: "org-split" },
         box("(busiest stalls)", "Top stalls",
-          rankList((fest.top_stalls || []).slice(0, 8).map((r) => ({ label: r.name_en || r.name_ar, sub: `Stall ${r.stall_label}`, value: num(r.stamps) })), "stamps")),
+          rankList((fest.top_stalls || []).slice(0, 8).map((r) => ({ label: r.name_en || r.name_ar, sub: `Stall ${r.stall_label}`, value: num(r.stamps) })), "stamps", C.cyan)),
         box("(the passport loop)", "Stamp to customer",
-          rankList((loop.funnel || []).map((r) => ({ label: words(r.step), value: num(r.holders) })), "holders"),
+          rankList((loop.funnel || []).map((r) => ({ label: words(r.step), value: num(r.holders) })), "holders", C.indigo),
           mini([[pct(loop.stamped_to_following_rate), "stamped → following", true], [pct(loop.following_to_converted_rate), "following → ordered"]]))),
 
       el("div", { class: "org-split even" },
         barChart("Young creators by area", "(active students)", Object.entries(byArea).sort((a, b) => b[1] - a[1])
-          .map(([k, v]) => ({ label: words(k), value: v, tip: `${v} students` })), { compact: true, labelName: "area", valueName: "students", barMax: 70 }),
+          .map(([k, v]) => ({ label: words(k), value: v, tip: `${v} students` })), { compact: true, labelName: "area", valueName: "students", barMax: 70, color: C.green }),
         box("(where they study)", "School or university",
-          rankList(Object.entries(byLevel).map(([k, v]) => ({ label: words(k), value: v })), "students"),
+          rankList(Object.entries(byLevel).map(([k, v]) => ({ label: words(k), value: v })), "students", C.green),
           mini([[num(ov.active_students), "active students", true], [ambs.length, "ambassadors"]]))),
 
       el("div", { class: "org-split even" },
         barChart("Heritage topics", "(story sessions by topic)", (her.topics_covered || []).map((r) => ({ label: words(r.topic), value: num(r.sessions), tip: `${num(r.sessions)} sessions` })),
-          { compact: true, labelName: "topic", valueName: "sessions", barMax: 60 }),
+          { compact: true, labelName: "topic", valueName: "sessions", barMax: 60, color: C.ochre }),
         box("(stories and certificates)", "Heritage",
           mini([[num(her.story_sessions_completed), "story sessions", true], [num(her.certificates_issued), "certificates"]]),
-          rankList((her.topics_covered || []).slice(0, 5).map((r) => ({ label: words(r.topic), value: num(r.sessions) })), "sessions"))),
+          rankList((her.topics_covered || []).slice(0, 5).map((r) => ({ label: words(r.topic), value: num(r.sessions) })), "sessions", C.ochre))),
 
       el("div", { class: "org-split even" },
         barChart("Internships by track", `(${ints.length} internships)`, Object.entries(track).map(([k, v]) => ({ label: words(k), value: v, tip: `${v} internships` })),
-          { compact: true, labelName: "track", valueName: "internships", barMax: 70 }),
+          { compact: true, labelName: "track", valueName: "internships", barMax: 70, color: C.plum }),
         box("(where each internship is)", "Internship status",
-          rankList(Object.entries(intStatus).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: words(k), value: v })), ""),
+          rankList(Object.entries(intStatus).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: words(k), value: v })), "", C.plum),
           mini([[ints.reduce((t, i) => t + num(i.seats_left), 0), "places left", true], [Object.keys(ambArea).length, "areas with an ambassador"]]))),
 
       el("div", { class: "org-split even" },
         box("(student payments)", "Money to young people",
-          rankList(Object.entries(money).map(([k, v]) => ({ label: words(k), sub: `${aed(v.owed)} AED still owed`, value: Math.round(v.paid + v.owed), display: aed(v.paid + v.owed) })), "AED"),
+          rankList(Object.entries(money).map(([k, v]) => ({ label: words(k), sub: `${aed(v.owed)} AED still owed`, value: Math.round(v.paid + v.owed), display: aed(v.paid + v.owed) })), "AED", C.indigo),
           mini([[aed(earn.totals_aed?.paid), "AED paid", true], [aed(earn.totals_aed?.owed), "AED owed"]])),
         box("(after the festival)", "Coming back",
           mini([[num(ret.holders_stamped_in_edition), "stamped holders"], [num(ret.unique_returning_holders), "came back"], [pct(ret.return_rate), "return rate", true]]),

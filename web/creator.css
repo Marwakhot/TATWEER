@@ -465,3 +465,37 @@
 .portal.youth .y-chat-btn { bottom: 22px; }
 .y-chatbox { bottom: 94px; }
 @media (max-width: 800px) { .portal.youth .y-chat-btn { bottom: 96px; } .y-chatbox { bottom: 166px; } }
+
+/* ---------- home laid out like the business home: picture hero, a row of numbers, then the lists ---------- */
+body.youth[data-section="home"] #page-head { display: none; }
+.y-home-wrap { display: grid; gap: 0; }
+.portal.youth .biz-hero { background: #fffdf8; }
+.portal.youth .biz-hero .display { font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .9; margin: 0; color: var(--ink);
+  font-size: clamp(2.6rem, 5.4vw, 4.8rem); }
+.portal.youth .biz-hero .tag { color: var(--accent); font-size: .78rem; margin: 0; }
+.portal.youth .biz-hero .hero-line { color: var(--ink-2, rgba(20,17,14,.65)); }
+.portal.youth .biz-hero .pill-link { display: inline-flex; align-items: center; gap: 1.2rem; padding: .6rem 1.1rem; border: 1px dashed rgba(20,17,14,.35);
+  color: var(--ink); text-decoration: none; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.portal.youth .biz-hero .pill-link:hover { color: var(--accent); border-color: var(--accent); }
+.portal.youth .stat-row { background: #fffdf8; }
+.portal.youth a.stat-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; padding: 1.3rem 1.4rem;
+  border-right: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: background .25s ease; }
+.portal.youth a.stat-tile:last-child { border-right: 0; }
+.portal.youth a.stat-tile:hover { background: var(--bg); }
+.portal.youth a.stat-tile span { color: rgba(20,17,14,.6); }
+.portal.youth a.stat-tile i { color: rgba(20,17,14,.35); }
+.portal.youth a.stat-tile.accent b { color: var(--accent); }
+@media (max-width: 800px) { .portal.youth a.stat-tile:nth-child(2) { border-right: 0; } }
+.portal.youth .y-hero { margin-bottom: 1.6rem; border: 1px solid var(--line); }
+.portal.youth .y-hero .strip { border-right: 1px solid var(--line); }
+.portal.youth .stat-row { border: 1px solid var(--line); }
+.portal.youth .y-safety { margin-inline: 0; }
+
+/* v60: pages always use the full width; boxless card sections; horizontal card rails */
+.portal.youth .page { width: 100%; box-sizing: border-box; }
+.portal.youth main .panel.y-bare { background: transparent; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+.y-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, 340px); gap: 1.1rem; overflow-x: auto; overscroll-behavior-x: contain;
+  padding: .3rem .2rem 1rem; scrollbar-width: thin; scrollbar-color: #d8cdb8 transparent; }
+.y-rail > .y-card { margin: 0; }
+@media (max-width: 600px) { .y-rail { grid-auto-columns: 82%; } }
+.y-grid.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }

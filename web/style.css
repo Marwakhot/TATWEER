@@ -1491,3 +1491,57 @@ body.org[data-section="home"] .org-hero .hero-line { font-size: .82rem; }
 .bc-send { display: flex; gap: .5rem; padding: .7rem; border-top: 1px solid var(--hair); }
 .bc-send textarea { flex: 1; resize: none; border: 1px solid var(--hair); border-radius: 12px; padding: .55rem .7rem; font: inherit; background: #fff; min-height: 0; }
 @media (max-width: 800px) { .bc-btn { bottom: 96px; right: 14px; } .bc-box { left: 10px; right: 10px; width: auto; bottom: 166px; } }
+
+/* ---------- v59: tables fill their section; organiser sections sit in their own boxes ---------- */
+.portal.biz .panel > table { display: table; width: 100%; }
+.portal.biz main .panel { overflow-x: auto; }
+.org main .panel { background: #fffdf8; border: 1px solid var(--hair); padding: 1.5rem 1.7rem 1.7rem; margin: 0 0 1.6rem; }
+.org main .panel-head h2 { margin-bottom: 1rem; }
+.org main .panel .panel { border: 0; padding: 0; background: transparent; }
+.org main .panel-create { background: #fffdf8; }
+.org .sub-page > .panel:first-of-type, .org .approvals > .panel { margin-top: 0; }
+
+/* ---------- notifications: a small window under the bell ---------- */
+.bell-pop { position: fixed; z-index: 60; width: 360px; max-height: min(480px, calc(100vh - 120px)); display: flex; flex-direction: column; overflow: hidden;
+  background: #fffdf8; border: 1px solid rgba(20,17,14,.15); border-radius: 18px; box-shadow: 0 30px 80px rgba(20,17,14,.22); }
+.bell-pop[hidden] { display: none; }
+.bp-head { display: flex; align-items: center; justify-content: space-between; padding: .85rem 1rem; background: #15120f; color: #f6f1e6; }
+.bp-head h2 { margin: 0; font-family: "Anton", "Arial Narrow", Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 1.25rem; letter-spacing: .02em; color: #f6f1e6; }
+.portal button.bp-x { width: 30px; height: 30px; padding: 0; border-radius: 50%; background: transparent !important; color: #f6f1e6 !important; border: 1px solid rgba(255,255,255,.3) !important; font-size: 1.05rem; line-height: 1; }
+.bp-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+.bp-list li { display: flex; flex-direction: column; gap: .2rem; padding: .8rem 1rem; border-bottom: 1px solid rgba(20,17,14,.1); font-size: .86rem; color: #15120f; }
+.bp-list li.new { background: rgba(232,38,42,.05); box-shadow: inset 3px 0 0 #e8262a; }
+.bp-list small { font-size: .7rem; color: rgba(20,17,14,.5); }
+.bp-empty { margin: 1.4rem 1rem; color: rgba(20,17,14,.6); font-size: .85rem; text-align: center; }
+
+/* ---------- v60: bold table headings everywhere ---------- */
+th, .portal th, .biz th, .portal.youth th { font-weight: 700 !important; color: #15120f !important; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
+
+/* organiser: internship and ambassador cards stand on their own (no outer box) */
+.org .card-page > .panel { background: transparent; border: 0; padding: 0 0 1.4rem; overflow: visible; }
+
+/* approvals: decisions on the left, a bar chart of what's waiting on the right */
+.appr-split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.6rem; align-items: start; }
+.appr-side { position: sticky; top: calc(var(--topbar-h) + 1rem); }
+.appr-side .chart { margin: 0; }
+.appr-note { margin: 1rem 0 0; font-size: .78rem; }
+@media (max-width: 1100px) { .appr-split { grid-template-columns: 1fr; } .appr-side { position: static; order: -1; } }
+
+/* small charts: horizontal bars and a donut with a legend */
+.hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: .85rem; }
+.hbars li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.2rem; align-items: center; gap: .8rem; }
+.hb-label { font-size: .82rem; font-weight: 500; }
+.hb-track { height: 14px; background: rgba(20,17,14,.06); border-radius: 0 4px 4px 0; overflow: hidden; }
+.hb-track i { display: block; height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.hbars b { font-family: var(--display); font-weight: 400; font-size: 1.3rem; text-align: right; }
+.users-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin-bottom: 1.6rem; }
+.users-charts .chart { margin: 0; }
+@media (max-width: 900px) { .users-charts { grid-template-columns: 1fr; } }
+.donut-wrap { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; }
+.donut { width: 170px; height: 170px; flex: none; }
+.donut-n { font-family: "Anton", "Arial Narrow", Impact, sans-serif; font-size: 26px; fill: #15120f; }
+.donut-l { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; fill: rgba(20,17,14,.55); }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; min-width: 160px; }
+.legend li { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: .6rem; font-size: .85rem; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; }
+.legend b { font-family: var(--display); font-weight: 400; font-size: 1.2rem; }

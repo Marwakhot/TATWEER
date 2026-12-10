@@ -241,7 +241,7 @@ const NAV_ICONS = {
 };
 
 // menu items that group two pages borrow an icon
-Object.assign(NAV_ICONS, { shop: NAV_ICONS.products, people: NAV_ICONS.students, money: NAV_ICONS.results, checks: NAV_ICONS.reports });
+Object.assign(NAV_ICONS, { shop: NAV_ICONS.products, people: NAV_ICONS.students, money: NAV_ICONS.results, checks: NAV_ICONS.reports, dash: NAV_ICONS.dashboard });
 
 function navIcon(key) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -294,7 +294,39 @@ function nav(sections, render) {
   if (chip && has("notifications") && !document.querySelector(".bell")) {
     const badge = el("span", { class: "bell-badge hidden" });
     bell = el("button", { type: "button", class: "bell", title: "Notifications", "aria-label": "Notifications" }, navIcon("notifications"), badge);
-    bell.addEventListener("click", async () => { badge.classList.add("hidden"); await open("notifications", "Notifications"); });
+    // The bell opens a small window under it (like the chat), not a whole page.
+    const pop = el("div", { class: "bell-pop", role: "dialog", "aria-label": "Notifications" }); pop.hidden = true;
+    const when = (d) => new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    const text = (n) => {
+      const k = (n.template_key || "").replace(/[._]/g, " ");
+      const p = n.payload || {};
+      const about = p.gig_title_en || p.title_en || p.event_title_en || p.business_name_en || p.student_name || "";
+      return (k.charAt(0).toUpperCase() + k.slice(1)) + (about ? ` · ${about}` : "");
+    };
+    const close = () => { pop.hidden = true; bell.setAttribute("aria-expanded", "false"); };
+    const load = async () => {
+      pop.replaceChildren(el("div", { class: "bp-head" }, el("h2", {}, "Notifications"),
+        el("button", { type: "button", class: "bp-x", "aria-label": "Close", onclick: close }, "×")), el("p", { class: "bp-empty" }, "Loading…"));
+      try {
+        const page = await Liwa.get("/api/v1/me/notifications?page_size=30");
+        Liwa.post("/api/v1/me/notifications/read").catch(() => {});
+        pop.lastChild.replaceWith(page.items.length ? el("ul", { class: "bp-list" }, page.items.map((n) =>
+          el("li", { class: n.read_at ? "" : "new" }, el("span", {}, text(n)), el("small", {}, when(n.created_at)))))
+          : el("p", { class: "bp-empty" }, "Nothing new. Approvals, orders and messages will show up here."));
+      } catch (e) { pop.lastChild.textContent = e.message; }
+    };
+    bell.setAttribute("aria-expanded", "false");
+    bell.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!pop.hidden) return close();
+      badge.classList.add("hidden");
+      const r = bell.getBoundingClientRect();
+      pop.style.top = `${r.bottom + 10}px`; pop.style.right = `${Math.max(12, document.documentElement.clientWidth - r.right)}px`;
+      pop.hidden = false; bell.setAttribute("aria-expanded", "true"); load();
+    });
+    document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target)) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) close(); });
+    document.body.append(pop);
     chip.before(bell);
     Liwa.get("/api/v1/me/notifications?unread_only=true&page_size=1").then((p) => {
       if (p.total > 0) { badge.textContent = p.total > 9 ? "9+" : String(p.total); badge.classList.remove("hidden"); }

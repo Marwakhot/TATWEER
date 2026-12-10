@@ -5,8 +5,8 @@ const ask = (msg, def) => { const v = prompt(msg, def || ""); if (v === null) th
 let ME = null;
 
 const SECTIONS = [
-  ["home", "Home"], ["profile", "Profile"], ["shop", "Products & orders"], ["gigs", "Gigs"],
-  ["people", "Students & collabs"], ["internships", "Internships"], ["events", "Events"], ["money", "Results & payments"],
+  ["home", "Home"], ["profile", "Profile"], ["shop", "Inventory"], ["gigs", "Gigs"],
+  ["people", "Collaborations"], ["internships", "Internships"], ["events", "Events"], ["money", "Overview"],
   ["notifications", "Notifications"],
 ];
 // Menu items that hold two pages, shown as tabs at the top of the page.

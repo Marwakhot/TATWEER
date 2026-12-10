@@ -96,7 +96,26 @@ const views = {
     const list = (title, key, all, rows, none) => el("section", { class: "panel y-list" },
       div("y-head", el("h2", {}, title), el("a", { class: "y-a", href: "#" + key }, all)), ...(rows.length ? rows : [p("muted", none)]));
 
-    return el("div", {}, div("y-home", portfolioCard(items, badges), stack(
+    // Same layout as the business home: a picture hero with your name, a row of numbers, then your lists.
+    const strip = (cls, src) => el("div", { class: "strip " + cls }, el("img", { src, alt: "" }));
+    const hero = el("section", { class: "biz-hero y-hero" },
+      strip("s1", "/img/liwa-festival.jpg"), strip("s2", PROFILE.avatar_url || "/img/ch-creators.jpg"),
+      el("div", { class: "hero-mid" },
+        el("p", { class: "tag" }, `(${[label(PROFILE.home_area), label(PROFILE.education_level)].filter(Boolean).join(" · ") || "Al Dhafra"})`),
+        el("h2", { class: "display" }, PROFILE.full_name),
+        el("p", { class: "hero-line" }, (PROFILE.bio_en || "Telling the stories of Al Dhafra.").slice(0, 140)),
+        el("a", { class: "pill-link", href: "#portfolio" }, t("View my portfolio", "معرض أعمالي"), el("span", {}, "→"))),
+      strip("s3", "/img/ch-stories.jpg"), strip("s4", "/img/liwa-dates.jpg"));
+    const activeCollabs = collabs.filter((c) => !["completed", "cancelled"].includes(c.status)).length;
+    const tile = (n, text, key, accent) => el("a", { class: "stat-tile" + (accent ? " accent" : ""), href: "#" + key },
+      el("b", {}, String(n).padStart(2, "0")), el("span", {}, text), el("i", {}, "→"));
+    const tiles = el("div", { class: "stat-row" },
+      tile(gigs.total ?? gigs.items.length, t("open gigs", "مهام متاحة"), "gigs", true),
+      tile(activeCollabs, t("active collaborations", "تعاونات جارية"), "collabs"),
+      tile(soon.length, t("upcoming events", "فعاليات قادمة"), "volunteering"),
+      tile(badges.length, t("badges earned", "أوسمة"), "heritage"));
+
+    return el("div", { class: "y-home-wrap" }, hero, tiles, div("y-home", portfolioCard(items, badges), stack(
       todo.length ? el("section", { class: "panel y-next-up", "aria-label": t("Your next steps", "خطواتك التالية") }, el("ul", { class: "y-todo" }, todo.slice(0, 3).map(([text, key]) => el("li", {}, el("a", { href: "#" + key }, user(text), el("span", { class: "y-arrow", "aria-hidden": "true" }, "→")))))) : null,
       list(t("Upcoming events", "الفعاليات القادمة"), "volunteering", t("See all", "عرض الكل"), soon.map((e) => div("y-item y-row", el("img", { class: "y-evthumb", src: evPic(e), alt: "", loading: "lazy" }), dateBox(e.starts_at),
         div("y-grow", el("h3", {}, user(pick(e, "title"))), p("muted", label(e.area), " · ", label(e.type), " · ", t(`${num(e.duration_minutes / 60)} hours`, `${num(e.duration_minutes / 60)} ساعات`))),
@@ -115,7 +134,7 @@ const views = {
     const others = apps.filter((a) => !invites.includes(a));
     const doAction = async (a, action, msg) => { await Liwa.patch(`${C}/applications/${a.id}`, { action }); flash(msg); go(action === "accept" ? "collabs" : "gigs"); };
 
-    const list = div("y-grid"), more = div("y-more"), count = p("muted");
+    const list = rail(), more = div("y-more"), count = p("muted");
     const filter = { skills: [], platforms: [], area: "" };
     let page = 1, run = 0;
     const load = async (reset) => {
@@ -150,7 +169,7 @@ const views = {
         div("y-actions",
           button(t("Accept", "قبول"), () => doAction(a, "accept", t("You're in! Arrange your story session next.", "تم القبول! رتّب جلسة القصة الآن."))),
           button(t("Decline", "رفض"), () => doAction(a, "decline", t("Declined", "تم الرفض")), "secondary"))))) : null,
-      panel(t("Open gigs", "المهام المتاحة"),
+      bare(t("Open gigs", "المهام المتاحة"),
         el("details", {}, el("summary", {}, t("Filter", "تصفية")), div("y-filter", div("y-chips", toggles("skills", SKILLS)), div("y-chips", toggles("platforms", PLATFORMS)), area)),
         count, list, more),
       panel(t("Your applications", "طلباتك"), others.length ? div("", others.map((a) => div("y-item y-row",
@@ -267,7 +286,7 @@ const views = {
       panel("", div("y-hours", div("", el("strong", {}, num(hours)), el("span", {}, t("verified hours", "ساعة معتمدة"))),
         div("y-grow", meter(hours, goal), p("muted", hours >= 25 ? t("You've earned every volunteering badge.", "حصلت على كل أوسمة التطوع.") : t(`${num(goal - hours)} hours to your ${goal}-hour badge`, `باقي ${num(goal - hours)} ساعة لوسام ${goal} ساعة`))),
         hours > 0 ? button(t("Get my certificate", "احصل على شهادتي"), async () => { await Liwa.post(`${C}/certificates`); flash(t("Your certificate is ready below.", "شهادتك جاهزة في الأسفل.")); go("volunteering"); }) : null)),
-      panel(t("Upcoming events", "الفعاليات القادمة"), events.items.length ? div("y-grid", events.items.map((e) => el("article", { class: "y-card y-pic" }, cardPic(evPic(e)),
+      bare(t("Upcoming events", "الفعاليات القادمة"), events.items.length ? rail(events.items.map((e) => el("article", { class: "y-card y-pic" }, cardPic(evPic(e)),
         div("y-tags", tag(label(e.type)), tag(label(e.area))), el("h3", {}, user(pick(e, "title"))),
         p("muted", user(pick(e, "host_name"))), p("", user(pick(e, "description"))),
         p("muted", dayTime(e.starts_at), " · ", t(`${num(e.duration_minutes / 60)} h`, `${num(e.duration_minutes / 60)} ساعة`), " · ", user(e.location_text)),
@@ -359,8 +378,8 @@ const views = {
     track.addEventListener("change", refilter); area.addEventListener("change", refilter);
     return stack(
       mine.length ? panel(t("Your internships", "تدريبك"), ...mine.map(placement)) : null,
-      panel(t("Open internships", "فرص التدريب المتاحة"), div("y-filter line", track, area),
-        open.length ? div("y-grid", open.map((i) => el("article", { class: "y-card y-pic" }, cardPic(TRACK_PIC[i.track] || "/img/ch-farms.jpg"),
+      bare(t("Open internships", "فرص التدريب المتاحة"), div("y-filter line", track, area),
+        open.length ? rail(open.map((i) => el("article", { class: "y-card y-pic" }, cardPic(TRACK_PIC[i.track] || "/img/ch-farms.jpg"),
           div("y-tags", tag(label(i.track)), tag(label(i.area)), i.funding_source === "committee" ? tag(t("Committee funded", "بتمويل اللجنة"), "good") : null),
           el("h3", {}, user(pick(i, "title"))), p("muted", user(pick(i, "business_name"))),
           pick(i, "description") ? p("", user(pick(i, "description"))) : null,
@@ -837,6 +856,7 @@ function markNav() {
   const group = navItems().map((n) => n[2]).find((g) => g.includes(CURRENT)) || [], tabs = document.getElementById("tabs");
   tabs.hidden = group.length < 2;
   tabs.replaceChildren(...group.map((k) => el("a", { href: "#" + k, "aria-current": k === CURRENT ? "page" : undefined }, SECTIONS[k]()[0])));
+  document.body.dataset.section = CURRENT;
   const [, title, sub] = SECTIONS[CURRENT]();
   document.getElementById("section-title").textContent = title;
   document.getElementById("section-sub").textContent = sub;

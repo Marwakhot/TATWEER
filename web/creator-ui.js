@@ -60,6 +60,24 @@ const status = (k) => tag(label(k), STATUS_KIND[k]);
 function panel(title, ...body) {
   return el("section", { class: "panel" }, title ? div("panel-head", el("h2", {}, title)) : null, ...body);
 }
+// A section with no box around it: the cards stand on their own.
+function bare(title, ...body) {
+  const s = panel(title, ...body); s.classList.add("y-bare"); return s;
+}
+// A horizontal row of cards. Scrolling the mouse wheel down moves it sideways
+// until the end, then the page carries on scrolling down.
+function rail(...c) {
+  const r = div("y-rail", ...c);
+  r.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const max = r.scrollWidth - r.clientWidth;
+    if (max <= 1) return;
+    if ((e.deltaY > 0 && r.scrollLeft >= max - 1) || (e.deltaY < 0 && r.scrollLeft <= 0)) return;
+    e.preventDefault();
+    r.scrollLeft = Math.max(0, Math.min(max, r.scrollLeft + e.deltaY));
+  }, { passive: false });
+  return r;
+}
 function empty(text, ...extra) { return div("y-empty", p("", text), ...extra); }
 function initials(name) { return div("y-avatar", (name || "?").trim().charAt(0).toUpperCase()); }
 function logo(url, name) { return url ? el("img", { class: "y-avatar", src: url, alt: "" }) : initials(name); }
