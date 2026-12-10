@@ -12,12 +12,7 @@ services:
     # (the seed refuses once users exist, so this is safe), then serve.
     # --proxy-headers: Render's proxy passes the visitor's real IP, so the per-IP login limit
     # applies per visitor instead of to everyone at once.
-    dockerCommand: >-
-      sh -c 'export APP_BASE_URL="${APP_BASE_URL:-$RENDER_EXTERNAL_URL}";
-      alembic upgrade head &&
-      (python -m scripts.seed || echo "seed skipped: database already has data") &&
-      (python -m scripts.demo_media --shared || echo "demo pictures skipped") &&
-      exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --proxy-headers --forwarded-allow-ips="*"'
+    dockerCommand: sh docker/render-start.sh
     envVars:
       - key: DATABASE_URL
         sync: false       # Render asks for it: the Supabase session-pooler URL, as in the README
