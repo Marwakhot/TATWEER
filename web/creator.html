@@ -4,22 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rawi · Creator</title>
-  <link rel="stylesheet" href="/style.css?v=12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/style.css?v=26">
 </head>
 <body class="portal">
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand-mark">Rawi <span>Young creators</span></div>
-      <div id="nav"></div>
-    </aside>
-    <div class="content">
-      <header class="topbar"><h1>Young creators portal</h1><span id="who" class="muted"></span></header>
-      <div id="banner"></div>
-      <div id="flash" class="flash"></div>
-      <main id="main"></main>
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="topbar">
+    <div class="brand-mark">Rawi <span>Young creators</span></div>
+    <div class="who-chip"><span id="avatar" class="avatar"></span><span id="who"></span></div>
+  </header>
+  <div class="page">
+    <div class="page-head">
+      <p class="eyebrow">Young creators portal</p>
+      <h1 id="section-title">&nbsp;</h1>
     </div>
+    <div id="banner"></div>
+    <div id="flash" class="flash"></div>
+    <main id="main"></main>
   </div>
-  <script src="/api.js?v=12"></script>
-  <script src="/creator.js?v=12"></script>
+  <nav class="dock" aria-label="Sections"><div id="nav"></div></nav>
+  <script src="/api.js?v=26"></script>
+  <script src="/creator.js?v=26"></script>
 </body>
 </html>
