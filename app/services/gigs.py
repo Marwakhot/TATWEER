@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import ApiError, check_transition, not_found
 from app.models import (
-    BusinessProfile, Collaboration, Gig, GigApplication, StudentProfile, User,
+    BusinessProfile, Collaboration, Gig, GigApplication, StorySession, StudentProfile, User,
 )
 from app.services import consent as consent_svc
 from app.services.attribution import get_or_create_code
@@ -100,6 +100,13 @@ def cancel_gig(db: Session, actor: User, business: BusinessProfile, gig_id: uuid
     if collab and collab.status not in ("approved", "cancelled"):
         collab.status = "cancelled"
         affected.add(collab.student_id)
+        sessions = db.execute(
+            update(StorySession).where(StorySession.collaboration_id == collab.id, StorySession.status == "scheduled")
+            .values(status="cancelled").returning(StorySession.id)
+        ).scalars().all()
+        if sessions:
+            audit(db, actor.id, "story_sessions.cancelled_gig_cancelled", "gig", gig.id,
+                  {"session_ids": list(sessions)})
     for sid in affected:
         uid = db.scalar(select(StudentProfile.user_id).where(StudentProfile.id == sid))
         if uid:

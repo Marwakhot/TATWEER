@@ -56,8 +56,8 @@ def main() -> None:
                 continue
             user, student = row
 
-            def picture(name: str) -> str:
-                return uploads.public_url(uploads.save_upload(db, user, "image", (MEDIA / f"{name}.jpg").read_bytes()))
+            def picture(name: str, owner: User = user) -> str:  # bind this iteration's user
+                return uploads.public_url(uploads.save_upload(db, owner, "image", (MEDIA / f"{name}.jpg").read_bytes()))
 
             def gone(url: str | None) -> bool:
                 # No picture yet, or its file is missing (e.g. a host whose disk is wiped on every restart).

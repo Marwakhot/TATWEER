@@ -396,6 +396,8 @@ const views = {
     const [data, ints, ambs, earn] = await Promise.all([Promise.all(SECTS.map(get)),
       Liwa.get(`${O}/internships`), Liwa.get(`${O}/ambassadors`), Liwa.get(`${O}/earnings?page_size=100`)]);
     const [ov, fest, ret, ord, youth, her, loop] = data;
+    // Tiles say what they cover: some are this edition, some today's accounts, the rest the chosen dates.
+    const span = /[?&](from|to)=/.test(query) ? "chosen dates" : "all time";
 
     // youth by area and by level
     const byArea = {}, byLevel = {};
@@ -419,7 +421,7 @@ const views = {
     data.forEach((d, i) => {
       const section = SECTS[i];
       tables.append(el("h2", {}, section, " ", button("CSV", () => Liwa.download(`${O}/dashboard/${section}${query}${sep}format=csv`, `${section}.csv`), "ghost")));
-      tables.append(table(Object.entries(d).filter(([, v]) => !Array.isArray(v)).map(([k, v]) => ({ metric: words(k), value: v }))));
+      tables.append(table(Object.entries(d).filter(([, v]) => v === null || typeof v !== "object").map(([k, v]) => ({ metric: words(k), value: v }))));
       for (const [k, v] of Object.entries(d)) if (Array.isArray(v) && v.length) tables.append(el("h3", {}, words(k)), table(v));
     });
     polish(tables);
@@ -432,12 +434,12 @@ const views = {
 
     charts.append(
       el("div", { class: "stat-row" },
-        statTile(num(ov.passport_holders), "passport holders"), statTile(num(ov.stamps), "stamps", null, true),
-        statTile(num(ov.active_businesses), "active businesses"), statTile(num(ov.active_students), "active students")),
+        statTile(num(ov.passport_holders), `passport holders (${span})`), statTile(num(ov.stamps), "stamps (this edition)", null, true),
+        statTile(num(ov.active_businesses), "active businesses (today)"), statTile(num(ov.active_students), "active students (today)")),
       el("div", { class: "stat-row" },
-        statTile(Math.round(num(ov.volunteering_hours)), "volunteer hours"), statTile(aed(ov.youth_earnings_paid_aed), "AED paid to youth"),
-        statTile(aed(ov.youth_earnings_owed_aed), "AED still owed", "payments", num(ov.youth_earnings_owed_aed) > 0),
-        statTile(num(her.story_sessions_completed), "story sessions")),
+        statTile(Math.round(num(ov.volunteering_hours)), `volunteer hours (${span})`), statTile(aed(ov.youth_earnings_paid_aed), `AED paid to youth (${span})`),
+        statTile(aed(ov.youth_earnings_owed_aed), `AED still owed (${span})`, "payments", num(ov.youth_earnings_owed_aed) > 0),
+        statTile(num(her.story_sessions_completed), `story sessions (${span})`)),
 
       barChart("Stamps per day", "(passport stamps collected)",
         days.map((r) => ({ label: fmtDay(r.day), value: num(r.stamps), tip: `${num(r.stamps)} stamps` })),

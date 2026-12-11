@@ -161,7 +161,7 @@ def create_order(db: Session, business_id: uuid.UUID, customer_name: str, custom
 
     order = Order(business_id=business.id, customer_name=customer_name, customer_phone=customer_phone,
                   items=order_items, total_aed=money(total), creator_code_id=code_obj.id if code_obj else None,
-                  channel=channel, status="pending", reference=_new_reference(db))
+                  commission_percent=code_obj.commission_percent if code_obj else None, channel=channel, status="pending", reference=_new_reference(db))
     db.add(order)
     db.flush()
     notify_user(db, business.user_id, "order.new", order_id=str(order.id), reference=order.reference)
@@ -198,7 +198,8 @@ def change_order_status(db: Session, actor: User, business: BusinessProfile, ord
         if order.creator_code_id:
             cc = db.get(CreatorCode, order.creator_code_id)
             if cc is not None:
-                amount = money(order.total_aed * cc.commission_percent / Decimal(100))
+                rate = order.commission_percent if order.commission_percent is not None else cc.commission_percent
+                amount = money(order.total_aed * rate / Decimal(100))
                 if amount > 0:
                     db.add(Earning(student_id=cc.student_id, collaboration_id=cc.collaboration_id,
                                    order_id=order.id, type="commission", amount_aed=amount, status="owed"))

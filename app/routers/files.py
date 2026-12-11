@@ -32,7 +32,12 @@ async def upload_file(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Upload an image (public) or a private document (proof of enrolment). Max 5 MB."""
+    """Upload an image (public) or a private document (proof of enrolment). Max 5 MB.
+
+    Pending accounts may upload (students send proof of enrolment and businesses set up their profile
+    before approval); rejected accounts may not."""
+    if user.status == "rejected":
+        raise ApiError(403, "ACCOUNT_NOT_ACTIVE")
     ratelimit.enforce(f"upload:{user.id}", 30, 3600)
     limit = get_settings().max_upload_bytes
     data = await file.read(limit + 1)

@@ -3,17 +3,24 @@
 import uuid
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError, not_found
-from app.models import Booking, BusinessProfile, Event, PassportHolder, Stamp, StampTier, User
+from app.models import (
+    Booking, BusinessProfile, Event, PassportHolder, Stamp, StampTier, StudentProfile, User, VolunteerSignup,
+)
 from app.services.approvals import set_event_status
 from app.services.audit import audit
 from app.services.common import now_utc
+from app.services.notifications import notify_user
 
 EDITABLE = ("draft", "pending", "published")
+# Wording-only fields: fixing a typo in these keeps a published event live (the edit is audited).
+# Any other change (time, place, price, capacity, audience) sends it back to the organisers.
+TEXT_FIELDS = frozenset({"title_en", "title_ar", "description_en", "description_ar",
+                         "accessibility_notes_en", "accessibility_notes_ar"})
 
 
 def own_event(db: Session, business: BusinessProfile, event_id: uuid.UUID, lock: bool = False) -> Event:
@@ -53,13 +60,21 @@ def update_event(db: Session, actor: User, business: BusinessProfile, event_id: 
     e = own_event(db, business, event_id, lock=True)
     if e.status not in EDITABLE:
         raise ApiError(409, "NOT_ALLOWED_IN_STATE", status=e.status)
+    if "capacity" in data and data["capacity"] is not None:
+        booked = db.scalar(select(func.coalesce(func.sum(Booking.party_size), 0)).where(
+            Booking.event_id == e.id, Booking.status.in_(("booked", "checked_in")))) or 0
+        if data["capacity"] < booked:
+            raise ApiError(409, "CAPACITY_BELOW_BOOKED", booked=booked)
     for k, v in data.items():
         setattr(e, k, v)
     _validate(db, e)
     if e.status == "published":
-        set_event_status(db, e, "pending")
-        e.approved_by = None
-        audit(db, actor.id, "event.edited_needs_reapproval", "event", e.id, {"fields": sorted(data)})
+        if set(data) <= TEXT_FIELDS:
+            audit(db, actor.id, "event.edited_live", "event", e.id, {"fields": sorted(data)})
+        else:
+            set_event_status(db, e, "pending")
+            e.approved_by = None
+            audit(db, actor.id, "event.edited_needs_reapproval", "event", e.id, {"fields": sorted(data)})
     db.commit()
     return e
 
@@ -67,6 +82,8 @@ def update_event(db: Session, actor: User, business: BusinessProfile, event_id: 
 def submit_event(db: Session, actor: User, business: BusinessProfile, event_id: uuid.UUID) -> Event:
     e = own_event(db, business, event_id, lock=True)
     _validate(db, e)
+    if e.starts_at <= now_utc():
+        raise ApiError(409, "EVENT_IN_PAST")
     set_event_status(db, e, "pending")
     audit(db, actor.id, "event.submitted", "event", e.id)
     db.commit()
@@ -83,8 +100,31 @@ def change_status(db: Session, actor: User, business: BusinessProfile, event_id:
         raise ApiError(409, "EVENT_NOT_STARTED")
     previous = set_event_status(db, e, target)
     audit(db, actor.id, f"event.{target}", "event", e.id, {"from": previous})
+    if target == "cancelled":
+        cancel_dependents(db, actor, e)
     db.commit()
     return e
+
+
+def cancel_dependents(db: Session, actor: User, e: Event) -> None:
+    """A cancelled event takes its open tickets and volunteer places with it (each audited);
+    volunteers are told. Tickets show as cancelled in the visitor's passport."""
+    tickets = db.execute(
+        update(Booking).where(Booking.event_id == e.id, Booking.status == "booked")
+        .values(status="cancelled").returning(Booking.id)
+    ).scalars().all()
+    if tickets:
+        audit(db, actor.id, "bookings.cancelled_event_cancelled", "event", e.id, {"booking_ids": list(tickets)})
+    signups = db.execute(
+        update(VolunteerSignup).where(VolunteerSignup.event_id == e.id,
+                                      VolunteerSignup.status.in_(("applied", "approved")))
+        .values(status="rejected").returning(VolunteerSignup.student_id)
+    ).scalars().all()
+    if signups:
+        audit(db, actor.id, "volunteering.cancelled_event_cancelled", "event", e.id,
+              {"student_ids": list(signups)})
+        for uid in db.scalars(select(StudentProfile.user_id).where(StudentProfile.id.in_(signups))):
+            notify_user(db, uid, "event.cancelled", event_id=str(e.id), event_title=e.title_en or e.title_ar)
 
 
 def delete_event(db: Session, business: BusinessProfile, event_id: uuid.UUID) -> None:

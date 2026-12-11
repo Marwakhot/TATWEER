@@ -12,7 +12,10 @@ from sqlalchemy.orm import Session
 from app.auth.tokens import new_opaque_token
 from app.config import get_settings
 from app.errors import ApiError, check_transition, not_found
-from app.models import GigApplication, GuardianConsent, StudentProfile, User
+from app.models import (
+    Collaboration, Event, GigApplication, GuardianConsent, InternshipPlacement, StorySession, StudentProfile, User,
+    VolunteerSignup,
+)
 from app.services.audit import audit
 from app.services.common import is_minor, now_utc, sha256_hex
 from app.services.notifications import enqueue, first_name, notify_user
@@ -144,9 +147,49 @@ def revoke(db: Session, actor: User, student: StudentProfile, reason: str) -> Gu
     if withdrawn:
         audit(db, actor.id, "applications.withdrawn_consent_revoked", "student", student.id,
               {"application_ids": list(withdrawn)})
+    _withdraw_activities(db, actor, student)
     notify_user(db, user.id, "consent.revoked")
     db.commit()
     return c
+
+
+def _withdraw_activities(db: Session, actor: User, student: StudentProfile) -> None:
+    """Without consent a minor can't take part: withdraw internship places, upcoming volunteer
+    shifts and upcoming story sessions, each with an audit entry."""
+    now = now_utc()
+    placements = db.execute(
+        update(InternshipPlacement)
+        .where(InternshipPlacement.student_id == student.id, InternshipPlacement.status.in_(("applied", "active")))
+        .values(status="withdrawn")
+        .returning(InternshipPlacement.id)
+    ).scalars().all()
+    if placements:
+        audit(db, actor.id, "placements.withdrawn_consent_revoked", "student", student.id,
+              {"placement_ids": list(placements)})
+
+    upcoming = select(Event.id).where(Event.starts_at > now)
+    signups = db.execute(
+        update(VolunteerSignup)
+        .where(VolunteerSignup.student_id == student.id, VolunteerSignup.status.in_(("applied", "approved")),
+               VolunteerSignup.event_id.in_(upcoming))
+        .values(status="rejected")
+        .returning(VolunteerSignup.id)
+    ).scalars().all()
+    if signups:
+        audit(db, actor.id, "volunteering.withdrawn_consent_revoked", "student", student.id,
+              {"signup_ids": list(signups)})
+
+    mine = select(Collaboration.id).where(Collaboration.student_id == student.id)
+    sessions = db.execute(
+        update(StorySession)
+        .where(StorySession.collaboration_id.in_(mine), StorySession.status == "scheduled",
+               StorySession.scheduled_at > now)
+        .values(status="cancelled")
+        .returning(StorySession.id)
+    ).scalars().all()
+    if sessions:
+        audit(db, actor.id, "story_sessions.cancelled_consent_revoked", "student", student.id,
+              {"session_ids": list(sessions)})
 
 
 def get_student_or_404(db: Session, student_id: uuid.UUID) -> StudentProfile:

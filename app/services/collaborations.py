@@ -101,6 +101,12 @@ def _session_for(db: Session, session_id: uuid.UUID, *, business: BusinessProfil
     return s, c
 
 
+def _require_live(c: Collaboration) -> None:
+    """A session of a cancelled collaboration (e.g. its gig was cancelled) can't be completed or earn badges."""
+    if c.status == "cancelled":
+        raise ApiError(409, "NOT_ALLOWED_IN_STATE", status=c.status)
+
+
 def _maybe_complete(db: Session, s: StorySession, c: Collaboration) -> None:
     if s.business_confirmed_at and s.student_submitted_at and s.status == "scheduled":
         check_transition(SESSION_TRANSITIONS, s.status, "completed")
@@ -117,6 +123,7 @@ def business_session_action(db: Session, actor: User, business: BusinessProfile,
     if action == "confirm":
         if s.status != "scheduled":
             raise ApiError(409, "INVALID_TRANSITION", current=s.status, target="completed")
+        _require_live(c)
         s.business_confirmed_at = s.business_confirmed_at or now_utc()
         _maybe_complete(db, s, c)
     elif action == "cancel":
@@ -147,6 +154,7 @@ def student_session_update(db: Session, actor: User, student: StudentProfile, se
         return s
     if s.status != "scheduled":
         raise ApiError(409, "INVALID_TRANSITION", current=s.status, target="completed")
+    _require_live(c)
     if not (notes_en or notes_ar):
         raise ApiError(422, "VALIDATION_ERROR")
     s.notes_en, s.notes_ar = notes_en, notes_ar

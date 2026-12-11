@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     # Turns on /demo/passport, which puts the seeded demo visitor's passport in the browser. Never in production.
     demo_mode: bool = False
+    # Interactive API docs (/docs, /redoc, /openapi.json). On for local development; render.yaml turns
+    # them off in production. Set API_DOCS_ENABLED=true there if you want visitors to browse the API.
+    api_docs_enabled: bool = True
     outbox_worker_enabled: bool = True
     outbox_poll_seconds: float = 5.0
 

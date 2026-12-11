@@ -16,7 +16,7 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from app.models import BusinessProfile, Collaboration, StorySession, StudentProfile, User
-from app.services.common import escape_like
+from app.services.common import dubai_date, escape_like
 from app.services.notifications import first_name
 from app.services.safeguarding import redact
 
@@ -48,7 +48,7 @@ def story_out(s: StorySession, b: BusinessProfile, student_name: str) -> dict[st
         "notes_en": _clean(s.notes_en),
         "notes_ar": _clean(s.notes_ar),
         "heritage_topics": s.heritage_topics or [],
-        "told_on": s.scheduled_at.date(),
+        "told_on": dubai_date(s.scheduled_at),
         "creator_first_name": first_name(student_name),
         "business": {"id": b.id, "name_en": b.name_en, "name_ar": b.name_ar, "category": b.category,
                      "area": b.area, "logo_url": b.logo_url, "cover_url": b.cover_url},

@@ -103,6 +103,13 @@ def overview(db: Session, s: Scope) -> dict[str, Any]:
         f"SELECT status, COALESCE(SUM(amount_aed),0) FROM earnings WHERE {_rng('created_at')} GROUP BY status"), p).all())
     return {
         **_meta(s),
+        # What each figure covers: "edition" = this festival edition only; "range" = the ?from/to dates
+        # (all time when none are given); "now" = a count of accounts as they stand today;
+        # "after_edition" = since the edition ended (within the dates, if given).
+        "scopes": {"passport_holders": "range", "stamps": "edition", "active_businesses": "now",
+                   "active_students": "now", "return_visits": "after_edition", "post_festival_orders": "after_edition",
+                   "youth_earnings_owed_aed": "range", "youth_earnings_paid_aed": "range",
+                   "volunteering_hours": "range"},
         "passport_holders": _one(db, f"SELECT COUNT(*) FROM passport_holders WHERE {_rng('created_at')}", p),
         "stamps": _one(db, f"SELECT COUNT(*) FROM stamps WHERE festival_edition_id = :ed AND {_rng('stamped_at')}", p),
         "active_businesses": _one(db, "SELECT COUNT(*) FROM users WHERE role='business' AND status='active'", p),

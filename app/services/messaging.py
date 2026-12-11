@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError, not_found
@@ -37,40 +37,31 @@ def thread_for_participant(db: Session, user: User, thread_id: uuid.UUID) -> Mes
 
 
 def list_threads(db: Session, user: User) -> list[dict]:
-    threads = db.scalars(
-        select(MessageThread)
+    """One query for all of the user's threads (gig title, both names and the last message time)."""
+    last_at = (select(func.max(Message.created_at)).where(Message.thread_id == MessageThread.id)
+               .correlate(MessageThread).scalar_subquery())
+    rows = db.execute(
+        select(MessageThread, Gig.title_en, Gig.title_ar, BusinessProfile.name_en, BusinessProfile.name_ar,
+               StudentProfile.full_name, last_at.label("last_at"))
+        .outerjoin(Collaboration, Collaboration.id == MessageThread.collaboration_id)
+        .outerjoin(Gig, Gig.id == Collaboration.gig_id)
+        .outerjoin(BusinessProfile, BusinessProfile.user_id == MessageThread.business_user_id)
+        .outerjoin(StudentProfile, StudentProfile.user_id == MessageThread.student_user_id)
         .where(or_(MessageThread.business_user_id == user.id, MessageThread.student_user_id == user.id))
         .order_by(MessageThread.updated_at.desc())
     ).all()
-    out = []
-    for t in threads:
-        title_en = title_ar = None
-        if t.collaboration_id:
-            row = db.execute(
-                select(Gig.title_en, Gig.title_ar)
-                .join(Collaboration, Collaboration.gig_id == Gig.id)
-                .where(Collaboration.id == t.collaboration_id)
-            ).first()
-            if row:
-                title_en, title_ar = row
-        business = db.scalars(select(BusinessProfile).where(BusinessProfile.user_id == t.business_user_id)).first()
-        student = db.scalars(select(StudentProfile).where(StudentProfile.user_id == t.student_user_id)).first()
-        last = db.scalars(
-            select(Message).where(Message.thread_id == t.id).order_by(Message.created_at.desc()).limit(1)
-        ).first()
-        out.append({
-            "id": t.id,
-            "collaboration_id": t.collaboration_id,
-            "application_id": t.application_id,
-            "gig_title_en": title_en,
-            "gig_title_ar": title_ar,
-            "business_name_en": business.name_en if business else None,
-            "business_name_ar": business.name_ar if business else None,
-            "student_name": student.full_name if student else None,
-            "last_message_at": last.created_at if last else None,
-            "updated_at": t.updated_at,
-        })
-    return out
+    return [{
+        "id": t.id,
+        "collaboration_id": t.collaboration_id,
+        "application_id": t.application_id,
+        "gig_title_en": title_en,
+        "gig_title_ar": title_ar,
+        "business_name_en": bname_en,
+        "business_name_ar": bname_ar,
+        "student_name": sname,
+        "last_message_at": last,
+        "updated_at": t.updated_at,
+    } for t, title_en, title_ar, bname_en, bname_ar, sname, last in rows]
 
 
 def post_message(db: Session, user: User, thread: MessageThread, body: str) -> Message:

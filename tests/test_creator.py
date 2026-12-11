@@ -183,8 +183,8 @@ async def test_gig_board_filters_and_apply_rules(client, db):
     _, b1 = f.business(db, area="liwa")
     _, b2 = f.business(db, area="mirfa")
     g1 = f.gig(db, b1, title_en="Reels", skills_needed=["video"])
-    g2 = f.gig(db, b2, title_en="Photos", skills_needed=["photography"],
-               deliverables=[{"type": "photo_set", "count": 1, "platform": "snapchat"}])
+    f.gig(db, b2, title_en="Photos", skills_needed=["photography"],
+          deliverables=[{"type": "photo_set", "count": 1, "platform": "snapchat"}])
     f.gig(db, b1, status="draft", title_en="Draft")
     late = f.gig(db, b1, title_en="Late", deadline=datetime.now(UTC) - timedelta(hours=1))
     sus_u, sus_b = f.business(db, status="suspended")

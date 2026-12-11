@@ -30,6 +30,11 @@ def dubai_today() -> date:
     return datetime.now(DUBAI).date()
 
 
+def dubai_date(dt: datetime) -> date:
+    """The calendar day in the UAE of a stored (UTC) timestamp."""
+    return dt.astimezone(DUBAI).date()
+
+
 def dubai_day_start(d: date) -> datetime:
     """The UTC instant at which Dubai date `d` begins."""
     return datetime.combine(d, time.min, tzinfo=DUBAI).astimezone(UTC)
@@ -64,7 +69,7 @@ def normalize_phone(raw: str) -> str:
 
     Numbers without a country code are treated as UAE (+971)."""
     s = normalize_digits(raw.strip())
-    s = re.sub(r"[\s\-\.\(\)‏‎]", "", s)
+    s = re.sub(r"[\s\-\.\(\)\u200f\u200e]", "", s)
     if s.startswith("00"):
         s = "+" + s[2:]
     elif s.startswith("0"):

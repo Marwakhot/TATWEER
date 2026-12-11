@@ -20,7 +20,8 @@ def list_users_stmt(role: str | None, status: str | None, q: str | None) -> Sele
     counts = open_counts_subquery()
     stmt = (
         select(User, BusinessProfile.name_en, BusinessProfile.name_ar, StudentProfile.full_name,
-               func.coalesce(counts.c.open_reports, 0).label("open_reports"))
+               func.coalesce(counts.c.open_reports, 0).label("open_reports"),
+               func.coalesce(counts.c.reporters, 0).label("reporters"))
         .outerjoin(BusinessProfile, BusinessProfile.user_id == User.id)
         .outerjoin(StudentProfile, StudentProfile.user_id == User.id)
         .outerjoin(counts, counts.c.uid == User.id)
@@ -41,12 +42,12 @@ def list_users_stmt(role: str | None, status: str | None, q: str | None) -> Sele
 
 
 def user_row(row) -> dict:
-    u, bname_en, bname_ar, sname, open_reports = row
+    u, bname_en, bname_ar, sname, open_reports, reporters = row
     return {
         "id": u.id, "email": u.email, "phone": u.phone, "role": u.role, "status": u.status,
         "status_note": u.status_note, "created_at": u.created_at, "last_login_at": u.last_login_at,
         "display_name": bname_en or bname_ar or sname or u.email,
-        "open_reports": open_reports, "flagged": open_reports >= FLAG_THRESHOLD,
+        "open_reports": open_reports, "flagged": reporters >= FLAG_THRESHOLD,
     }
 
 

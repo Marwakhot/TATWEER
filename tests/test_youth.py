@@ -174,7 +174,7 @@ async def test_other_business_cannot_touch_placements(client, db, world):
 async def test_closing_rejects_pending_applications(client, world):
     w = world
     i = await open_internship(client, w)
-    r = await client.post(f"{C}/internships/{i['id']}/apply", headers=f.headers(w["su"]), json={})
+    await client.post(f"{C}/internships/{i['id']}/apply", headers=f.headers(w["su"]), json={})
     await client.post(f"{B}/internships/{i['id']}/close", headers=f.headers(w["bu"]))
     mine = (await client.get(f"{C}/internship-placements", headers=f.headers(w["su"]))).json()
     assert mine[0]["status"] == "rejected"

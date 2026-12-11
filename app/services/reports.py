@@ -1,4 +1,5 @@
-"""Reports (safeguarding rule 8): anyone can report; 3+ open reports flag a user. Never auto-suspend."""
+"""Reports (safeguarding rule 8): anyone active can report; unresolved reports from 3+ different people
+flag a user (one person filing many reports can't flag anyone alone). Never auto-suspend."""
 
 import uuid
 
@@ -67,7 +68,8 @@ def file_report(db: Session, reporter: User, target_type: str, target_id: uuid.U
 
 def open_counts_subquery():
     return (
-        select(Report.subject_user_id.label("uid"), func.count().label("open_reports"))
+        select(Report.subject_user_id.label("uid"), func.count().label("open_reports"),
+               func.count(func.distinct(Report.reporter_user_id)).label("reporters"))
         .where(Report.status.in_(UNRESOLVED), Report.subject_user_id.is_not(None))
         .group_by(Report.subject_user_id)
         .subquery()

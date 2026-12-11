@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import ratelimit
-from app.auth.deps import active_user, get_current_user
+from app.auth.deps import active_user
 from app.db import get_db
 from app.models import Message, User
 from app.models.enums import REPORT_TARGETS
@@ -83,6 +83,7 @@ def post_message(thread_id: uuid.UUID, data: MessageIn, user: User = Depends(act
 
 
 @router.post("/reports", response_model=ReportFiledOut, status_code=201)
-def file_report(data: ReportIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def file_report(data: ReportIn, user: User = Depends(active_user), db: Session = Depends(get_db)):
+    """Approved accounts only, so a burst of unvetted sign-ups can't be used to report someone."""
     ratelimit.enforce(f"report:{user.id}", 10, 3600)
     return reports.file_report(db, user, data.target_type, data.target_id, data.reason, data.details)

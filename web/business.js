@@ -279,7 +279,7 @@ const views = {
       }));
       preview.append(el("span", {}, "Click to upload"));
       preview.addEventListener("click", () => file.click());
-      input.addEventListener("input", paint); input.placeholder = "/uploads/… or paste a link";
+      input.addEventListener("input", paint); input.placeholder = "Click the box to upload an image";
       l.prepend(preview); l.append(file); l.classList.add("img-field"); paint();
     }
 
@@ -862,7 +862,10 @@ function render(node) {
   }
   show("main", node);
 }
+// Until an organiser approves the account, only these pages work (the others need an active account).
+const PENDING_PAGES = new Set(["profile", "notifications"]);
 const go = safe(async (key) => {
+  if (ME && ME.status !== "active" && !PENDING_PAGES.has(key)) key = "profile";
   if (GROUPS[key]) key = GROUPS[key][0][0];
   const page = await views[key]();
   SUB = PARENT[key] ? [PARENT[key], key] : null;

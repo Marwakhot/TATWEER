@@ -6,7 +6,14 @@ const code = new URLSearchParams(location.search).get("code") || location.pathna
 safe(async () => {
   let v;
   try { v = await Liwa.get(`/api/v1/public/verify/${encodeURIComponent(code)}`); } catch (e) {
-    show("main", el("h1", {}, "Certificate verification"), el("p", {}, "No certificate matches this code.")); return;
+    // Only a 404 means the code doesn't exist. A network error, rate limit or server error says nothing
+    // about the certificate, so don't call a genuine one invalid.
+    const missing = e.code === "NOT_FOUND";
+    show("main", el("h1", {}, "Certificate verification"),
+      el("p", {}, missing ? "No certificate matches this code."
+        : "We couldn't check this code right now. Please try again in a moment."),
+      missing ? null : el("p", { class: "muted" }, e.message));
+    return;
   }
   if (v.kind === "internship") {
     const i = v.internship;

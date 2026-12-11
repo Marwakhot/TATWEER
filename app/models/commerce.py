@@ -63,6 +63,9 @@ class Order(IdTimestampMixin, Base):
     creator_code_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("creator_codes.id", ondelete="SET NULL"), index=True
     )
+    # The creator's commission rate when the order was placed, so a later gig at another rate
+    # doesn't change what this order pays. NULL on orders from before this was recorded.
+    commission_percent: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     channel: Mapped[str] = mapped_column(str_enum(ORDER_CHANNELS, "channel"), nullable=False)
     status: Mapped[str] = mapped_column(str_enum(ORDER_STATUSES, "status"), nullable=False, default="pending")
     reference: Mapped[str] = mapped_column(String(16), unique=True, nullable=False)

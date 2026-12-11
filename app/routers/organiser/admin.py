@@ -82,21 +82,23 @@ def _snapshot(db: Session, r: Report) -> dict[str, Any] | None:
 @router.get("/reports", response_model=Page[ReportRow])
 def list_reports(status: Literal[REPORT_STATUSES] | None = None, pg: PageParams = Depends(),  # type: ignore[valid-type]
                  db: Session = Depends(get_db)):
-    """Reports about flagged users (3+ unresolved reports) come first. Nobody is auto-suspended."""
+    """Reports about flagged users (unresolved reports from 3+ different people) come first.
+    Nobody is auto-suspended."""
     counts = reports_svc.open_counts_subquery()
     open_reports = func.coalesce(counts.c.open_reports, 0)
-    stmt = (select(Report, open_reports.label("open_reports"))
+    reporters = func.coalesce(counts.c.reporters, 0)
+    stmt = (select(Report, open_reports.label("open_reports"), reporters.label("reporters"))
             .outerjoin(counts, counts.c.uid == Report.subject_user_id)
-            .order_by(case((open_reports >= reports_svc.FLAG_THRESHOLD, 0), else_=1),
+            .order_by(case((reporters >= reports_svc.FLAG_THRESHOLD, 0), else_=1),
                       case((Report.status.in_(reports_svc.UNRESOLVED), 0), else_=1), Report.created_at.desc()))
     if status:
         stmt = stmt.where(Report.status == status)
 
     def row(r):
-        report, n = r
+        report, n, people = r
         return {**{c.key: getattr(report, c.key) for c in Report.__table__.columns},
                 "subject_display": _display(db, report.subject_user_id), "subject_open_reports": n,
-                "flagged": n >= reports_svc.FLAG_THRESHOLD, "target_snapshot": _snapshot(db, report)}
+                "flagged": people >= reports_svc.FLAG_THRESHOLD, "target_snapshot": _snapshot(db, report)}
 
     return paginate(db, stmt, pg.page, pg.page_size, transform=row, scalars=False)
 

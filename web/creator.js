@@ -824,6 +824,7 @@ function notice(n) {
     "message.new": [t("New message", "رسالة جديدة"), "messages"],
     "volunteer.approved": [t("You're confirmed as a volunteer", "تم تأكيدك كمتطوع"), "volunteering"],
     "volunteer.rejected": [t("The host couldn't take you as a volunteer this time", "لم يتمكن المضيف من قبولك هذه المرة"), "volunteering"],
+    "event.cancelled": [t("An event you were volunteering at was cancelled", "تم إلغاء فعالية كنت ستتطوع فيها") + (d.event_title ? `: ${d.event_title}` : ""), "volunteering"],
     "volunteer.attended": [t("Your volunteer hours were verified", "تم اعتماد ساعات تطوعك"), "volunteering"],
     "volunteer.no_show": [t("You were marked as missing an event", "سُجل غيابك عن فعالية"), "volunteering"],
     "consent.approved": [t("Your guardian gave permission", "وافق ولي أمرك"), "profile"],

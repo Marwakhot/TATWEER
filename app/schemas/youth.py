@@ -12,6 +12,11 @@ Track = Literal[INTERNSHIP_TRACKS]  # type: ignore[valid-type]
 AreaT = Literal[AREAS]  # type: ignore[valid-type]
 Funding = Literal[FUNDING_SOURCES]  # type: ignore[valid-type]
 
+# Internship columns that can't be empty. A PATCH may leave them out (kept as they are), but sending
+# null for one is a validation error (422), not a database error.
+INTERNSHIP_REQUIRED = ("track", "area", "starts_on", "ends_on", "hours_per_week", "seats", "stipend_aed",
+                       "supervisor_name", "funding_requested")
+
 
 class InternshipIn(In):
     title_en: str | None = Field(default=None, max_length=200)
@@ -51,6 +56,13 @@ class InternshipPatch(In):
     min_age: int | None = Field(default=None, ge=13, le=30)
     supervisor_name: str | None = Field(default=None, min_length=2, max_length=200)
     funding_requested: Funding | None = None
+
+    @model_validator(mode="after")
+    def _no_null_required(self):
+        empty = [f for f in INTERNSHIP_REQUIRED if f in self.model_fields_set and getattr(self, f) is None]
+        if empty:
+            raise ValueError(f"{', '.join(empty)} can't be empty")
+        return self
 
 
 class ApplicationDecisionIn(In):

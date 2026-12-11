@@ -104,5 +104,20 @@ loginView();
   nodes.forEach((n) => io.observe(n));
 })();
 
+// A stall QR scan that has expired (the code changes every few seconds) or is no longer valid lands here
+// as /?scan=expired: say so, instead of showing the home page with no explanation. The message stays.
+if (new URLSearchParams(location.search).get("scan") === "expired") {
+  const f = document.getElementById("flash");
+  if (f) {
+    f.className = "flash error";
+    f.replaceChildren(
+      el("div", {}, "That stall QR code has expired or is no longer valid. Scan the code on the stall's screen again."),
+      el("div", { lang: "ar", dir: "rtl" }, "انتهت صلاحية رمز QR الخاص بالكشك أو لم يعد صالحاً. امسح الرمز الظاهر على شاشة الكشك مرة أخرى."));
+    document.getElementById("login")?.scrollIntoView({ block: "center" });
+  }
+  history.replaceState(null, "", location.pathname + location.hash);
+}
+
 // Already logged in? Go straight to the portal.
-Liwa.refresh().then((ok) => { if (ok) go(Liwa.me()); });
+// Only resume a session this browser actually started (an anonymous visit makes no refresh call).
+if (Liwa.hasSession()) Liwa.refresh().then((ok) => { if (ok) go(Liwa.me()); });

@@ -1590,3 +1590,16 @@ th, .portal th, .biz th, .portal.youth th { font-weight: 700 !important; color: 
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; translate: none; transition: none; } .feature-art img { transition: none; } }
 .feature.flip .feature-art img { object-position: 22% 70%; }
 .quote-band p { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .005em; line-height: 1; font-size: clamp(2.2rem, 4.8vw, 4.4rem); }
+
+/* ---------- phones: nothing wider than the screen ---------- */
+/* Wide tables scroll sideways inside their panel instead of stretching the page, and long
+   page titles (e.g. COLLABORATIONS) wrap or shrink to fit. */
+@media (max-width: 700px) {
+  table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #main, #main > *, .panel, .card, .appr-split > *, .org-split > * { min-width: 0; max-width: 100%; }
+  #section-title { font-size: clamp(1.9rem, 10vw, 3.2rem); overflow-wrap: anywhere; }
+}
+
+/* ---------- 404 page ---------- */
+.notfound { max-width: 560px; margin: 12vh auto; padding: 0 1rem; }
+.notfound h1 + p { margin-top: .4rem; }

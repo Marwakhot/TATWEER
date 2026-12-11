@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 HIDDEN = "[hidden]"
 
 _D = r"[0-9٠-٩۰-۹]"  # Western, Arabic-Indic, Extended Arabic-Indic
-_SEP = r"[\s\-\.\(\) ‎‏]"
+_SEP = r"[\s\-\.\(\) \u200e\u200f]"
 
 LINK_RE = re.compile(
     r"(?:https?://)?(?:www\.)?"

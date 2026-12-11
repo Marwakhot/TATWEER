@@ -28,6 +28,7 @@ from app.services.notifications import first_name, notify_guardian, notify_user
 
 EDITABLE = ("draft", "rejected")
 CODE_PREFIX = "LIWA-"
+MAX_HOURS_PER_DAY = Decimal("12")  # across all entries for one day (a single entry is already capped at 12)
 
 
 def age_on(dob: date, day: date) -> int:
@@ -141,7 +142,8 @@ def endorsements_for(db: Session, student_ids: list[uuid.UUID]) -> dict[uuid.UUI
         select(Endorsement, Ambassador.area, StudentProfile.full_name)
         .join(Ambassador, Ambassador.id == Endorsement.ambassador_id)
         .join(StudentProfile, StudentProfile.id == Ambassador.student_id)
-        .where(Endorsement.student_id.in_(student_ids), Ambassador.ended_at.is_(None))
+        .join(User, User.id == StudentProfile.user_id)
+        .where(Endorsement.student_id.in_(student_ids), Ambassador.ended_at.is_(None), User.status == "active")
         .order_by(Endorsement.created_at)
     ).all()
     for e, area, name in rows:
@@ -240,8 +242,13 @@ def review_log(db: Session, actor: User, business: BusinessProfile, log_id: uuid
     lg, p, _ = row
     if p.status != "active":
         raise ApiError(409, "NOT_ALLOWED_IN_STATE", status=p.status)
-    lg.status = "verified" if decision == "verify" else "rejected"
+    target = "verified" if decision == "verify" else "rejected"
+    if lg.status != "submitted":  # a reviewed entry is part of the record and isn't re-decided
+        raise ApiError(409, "INVALID_TRANSITION", current=lg.status, target=target)
+    lg.status = target
     lg.reviewed_by, lg.reviewed_at = actor.id, now_utc()
+    audit(db, actor.id, f"internship_log.{target}", "internship_log", lg.id,
+          {"placement_id": p.id, "work_date": lg.work_date.isoformat(), "hours": lg.hours})
     db.commit()
     return lg
 
@@ -397,6 +404,12 @@ def log_hours(db: Session, student: StudentProfile, placement_id: uuid.UUID, wor
     assert i is not None
     if work_date > dubai_today() or work_date < i.starts_on or work_date > i.ends_on:
         raise ApiError(422, "LOG_DATE_OUTSIDE_INTERNSHIP")
+    db.execute(select(InternshipPlacement.id).where(InternshipPlacement.id == p.id).with_for_update())
+    logged = db.scalar(select(func.coalesce(func.sum(InternshipLog.hours), 0)).where(
+        InternshipLog.placement_id == p.id, InternshipLog.work_date == work_date,
+        InternshipLog.status != "rejected")) or Decimal("0")
+    if Decimal(logged) + hours > MAX_HOURS_PER_DAY:
+        raise ApiError(422, "DAILY_HOURS_EXCEEDED", max=MAX_HOURS_PER_DAY, logged=Decimal(logged))
     lg = InternshipLog(placement_id=p.id, work_date=work_date, hours=hours, summary=summary.strip())
     db.add(lg)
     db.commit()

@@ -57,7 +57,10 @@ async def lifespan(app: FastAPI):
             await task
 
 
-app = FastAPI(title="Liwa API", version="1.0.0", lifespan=lifespan)
+_docs = get_settings().api_docs_enabled
+app = FastAPI(title="Liwa API", version="1.0.0", lifespan=lifespan,
+              docs_url="/docs" if _docs else None, redoc_url="/redoc" if _docs else None,
+              openapi_url="/openapi.json" if _docs else None)
 
 
 # ------------------------------------------------------------------ errors
@@ -96,8 +99,16 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
 _HTTP_CODES = {401: "NOT_AUTHENTICATED", 403: "FORBIDDEN", 404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}
 
 
+# Paths that always answer in JSON, even to a browser.
+_JSON_PREFIXES = ("/api/", "/uploads/", "/health", "/openapi.json")
+
+
 @app.exception_handler(StarletteHTTPException)
 async def http_error_handler(request: Request, exc: StarletteHTTPException):
+    # A person who opens an unknown page gets a page, not the API's JSON error.
+    if (exc.status_code == 404 and request.method == "GET" and not request.url.path.startswith(_JSON_PREFIXES)
+            and "text/html" in request.headers.get("accept", "") and (WEB_DIR / "not-found.html").exists()):
+        return FileResponse(WEB_DIR / "not-found.html", status_code=404, media_type="text/html")
     return _envelope(request, exc.status_code, _HTTP_CODES.get(exc.status_code, "HTTP_ERROR"),
                      params={"what": "resource"})
 
@@ -123,9 +134,12 @@ async def unhandled_error_handler(request: Request, exc: Exception):
 
 # ------------------------------------------------------------------ security headers
 
+# The pages use Google Fonts (Anton, Inter, Mrs Saint Delafield, Fredoka): their stylesheet comes from
+# fonts.googleapis.com and the font files from fonts.gstatic.com. Nothing else is allowed off-site.
 CSP = (
-    "default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; "
-    "connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; "
+    "default-src 'self'; img-src 'self' data: blob:; script-src 'self'; "
+    "style-src 'self' https://fonts.googleapis.com; "
+    "connect-src 'self'; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; "
     "form-action 'self'; frame-ancestors 'none'"
 )
 # Swagger UI (/docs) and ReDoc (/redoc) load their assets from a CDN and boot with an inline script.
@@ -160,7 +174,8 @@ async def security_headers(request: Request, call_next):
 
 # ------------------------------------------------------------------ routes
 
-@app.get("/health", tags=["meta"])
+# HEAD too: uptime monitors (e.g. UptimeRobot) check with HEAD by default.
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["meta"])
 def health():
     db = SessionLocal()
     try:

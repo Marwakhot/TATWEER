@@ -21,7 +21,7 @@ from app.models import (
     StorySession, StudentProfile, User, VolunteerSignup,
 )
 from app.services.audit import audit
-from app.services.common import dubai_today, is_minor, now_utc
+from app.services.common import dubai_date, dubai_today, is_minor, now_utc
 from app.services.notifications import first_name, notify_guardian, notify_user
 
 
@@ -147,16 +147,23 @@ def unendorse(db: Session, student: StudentProfile, target_id: uuid.UUID) -> Non
 
 # ------------------------------------------------------------------ organiser
 
-def list_all(db: Session, include_ended: bool = False) -> list[dict[str, Any]]:
-    stmt = select(Ambassador, StudentProfile).join(StudentProfile, StudentProfile.id == Ambassador.student_id)
+def list_all(db: Session, include_ended: bool = False, active_users_only: bool = False) -> list[dict[str, Any]]:
+    """All ambassadors for the organisers (with each one's account status). Public callers pass
+    active_users_only=True so a suspended or pending student never appears publicly."""
+    stmt = (select(Ambassador, StudentProfile, User.status)
+            .join(StudentProfile, StudentProfile.id == Ambassador.student_id)
+            .join(User, User.id == StudentProfile.user_id))
     if not include_ended:
         stmt = stmt.where(Ambassador.ended_at.is_(None))
+    if active_users_only:
+        stmt = stmt.where(User.status == "active")
     rows = db.execute(stmt.order_by(Ambassador.area, Ambassador.appointed_at)).all()
-    stats = _stats(db, [s.id for _, s in rows])
+    stats = _stats(db, [s.id for _, s, _ in rows])
     given = dict(db.execute(select(Endorsement.ambassador_id, func.count()).group_by(Endorsement.ambassador_id)).all())
     return [{"id": a.id, "student_id": s.id, "full_name": s.full_name, "area": a.area, "citation_en": a.citation_en,
              "citation_ar": a.citation_ar, "appointed_at": a.appointed_at, "ended_at": a.ended_at,
-             "endorsements_given": given.get(a.id, 0), **stats[s.id]} for a, s in rows]
+             "user_status": status, "endorsements_given": given.get(a.id, 0), **stats[s.id]}
+            for a, s, status in rows]
 
 
 def candidates(db: Session, area: str | None) -> list[dict[str, Any]]:
@@ -223,10 +230,10 @@ def public_youth(db: Session) -> dict[str, Any]:
     from app.services.internships import internship_out
 
     ambassadors = [{"first_name": first_name(r["full_name"]), "area": r["area"], "citation_en": r["citation_en"],
-                    "citation_ar": r["citation_ar"], "since": r["appointed_at"].date(),
+                    "citation_ar": r["citation_ar"], "since": dubai_date(r["appointed_at"]),
                     "stories_recorded": r["stories_recorded"], "volunteer_hours": r["volunteer_hours"],
                     "gigs_completed": r["gigs_completed"], "endorsements_given": r["endorsements_given"]}
-                   for r in list_all(db)]
+                   for r in list_all(db, active_users_only=True)]
     rows = db.execute(
         select(Internship, BusinessProfile).join(BusinessProfile, BusinessProfile.id == Internship.business_id)
         .join(User, User.id == BusinessProfile.user_id)

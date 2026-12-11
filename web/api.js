@@ -6,6 +6,12 @@ const Liwa = (() => {
   let accessToken = null;
   let me = null;
 
+  // A hint (not a credential) that this browser has signed in, so pages don't ask the server to
+  // refresh a session that was never started. The refresh token itself stays in the httpOnly cookie.
+  const HINT = "liwa_signed_in";
+  const hint = (on) => { try { on ? localStorage.setItem(HINT, "1") : localStorage.removeItem(HINT); } catch (e) { /* storage off */ } };
+  const hasSession = () => { try { return localStorage.getItem(HINT) === "1"; } catch (e) { return true; } };
+
   async function raw(method, path, body, isForm) {
     const headers = {};
     if (accessToken) headers["Authorization"] = "Bearer " + accessToken;
@@ -17,9 +23,9 @@ const Liwa = (() => {
 
   async function refresh() {
     const r = await fetch("/api/v1/auth/refresh", { method: "POST", credentials: "same-origin" });
-    if (!r.ok) { accessToken = null; me = null; return false; }
+    if (!r.ok) { accessToken = null; me = null; hint(false); return false; }
     const data = await r.json();
-    accessToken = data.access_token; me = data.user;
+    accessToken = data.access_token; me = data.user; hint(true);
     return true;
   }
 
@@ -41,17 +47,17 @@ const Liwa = (() => {
 
   async function login(email, password) {
     const data = await call("POST", "/api/v1/auth/login", { email, password });
-    accessToken = data.access_token; me = data.user; return me;
+    accessToken = data.access_token; me = data.user; hint(true); return me;
   }
 
   async function register(payload) {
     const data = await call("POST", "/api/v1/auth/register", payload);
-    accessToken = data.access_token; me = data.user; return me;
+    accessToken = data.access_token; me = data.user; hint(true); return me;
   }
 
   async function logout() {
     try { await call("POST", "/api/v1/auth/logout"); } catch (e) { /* ignore */ }
-    accessToken = null; me = null; location.href = "/#login";
+    accessToken = null; me = null; hint(false); location.href = "/#login";
   }
 
   // Require a logged-in user of `role`; otherwise go to the login page.
@@ -72,7 +78,7 @@ const Liwa = (() => {
            patch: (p, b) => call("PATCH", p, b), del: (p) => call("DELETE", p),
            upload: (kind, file) => { const fd = new FormData(); fd.append("kind", kind); fd.append("file", file);
                                      return call("POST", "/api/v1/uploads", fd, true); },
-           login, register, logout, boot, refresh, download, me: () => me };
+           login, register, logout, boot, refresh, hasSession, download, me: () => me };
 })();
 
 // ---- tiny DOM helpers (textContent only: user data is never parsed as HTML) ----

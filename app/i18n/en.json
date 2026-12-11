@@ -67,5 +67,8 @@
   "EVENT_FULL": "Not enough places left (places left: {left}).",
   "EVENT_NOT_BOOKABLE": "This event has already started, so it can't be booked.",
   "TIER_REQUIRED": "This event is for {tier} level and above ({stamps} stamps).",
-  "ALREADY_BOOKED": "You already have a ticket for this event."
+  "ALREADY_BOOKED": "You already have a ticket for this event.",
+  "CAPACITY_BELOW_BOOKED": "Capacity can't be lower than the {booked} places already booked.",
+  "DAILY_HOURS_EXCEEDED": "You can log at most {max} hours for one day (already logged that day: {logged}).",
+  "EVENT_IN_PAST": "This event has already started, so it can't be published. Change its date first."
 }

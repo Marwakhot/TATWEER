@@ -11,6 +11,8 @@ pytestmark = pytest.mark.anyio
 async def test_health(client):
     r = await client.get("/health")
     assert r.status_code == 200 and r.json() == {"status": "ok"}
+    # Uptime monitors check with HEAD.
+    assert (await client.head("/health")).status_code == 200
 
 
 async def test_unknown_api_route_uses_error_envelope(client):

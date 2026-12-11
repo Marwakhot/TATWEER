@@ -10,7 +10,7 @@ from app.errors import ApiError, check_transition, not_found
 from app.models import BusinessProfile, Event, StudentProfile, User, VolunteerSignup
 from app.services import badges
 from app.services.audit import audit
-from app.services.common import is_minor, now_utc
+from app.services.common import DUBAI, age_on, is_minor, now_utc
 from app.services.notifications import notify_guardian, notify_user
 
 SIGNUP_TRANSITIONS: dict[str, set[str]] = {
@@ -44,6 +44,8 @@ def sign_up(db: Session, actor: User, student: StudentProfile, event_id: uuid.UU
     # Rule 6: minors only at published events (and nobody volunteers at unpublished ones here).
     if e.status != "published" or e.starts_at <= now_utc() or e.volunteer_slots <= 0:
         raise ApiError(409, "EVENT_NOT_OPEN_FOR_VOLUNTEERS")
+    if e.min_age is not None and age_on(student.date_of_birth, e.starts_at.astimezone(DUBAI).date()) < e.min_age:
+        raise ApiError(409, "TOO_YOUNG", min_age=e.min_age)
     if taken_slots(db, e.id) >= e.volunteer_slots:
         raise ApiError(409, "VOLUNTEER_SLOTS_FULL")
     if db.scalar(select(VolunteerSignup.id).where(VolunteerSignup.event_id == e.id,

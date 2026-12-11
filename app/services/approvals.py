@@ -106,6 +106,8 @@ def decide_event(db: Session, organiser: User, event_id: uuid.UUID, decision: st
         raise not_found("event")
     host_user = db.scalar(select(BusinessProfile.user_id).where(BusinessProfile.id == event.host_business_id))
     if decision == "approve":
+        if event.starts_at <= now_utc():
+            raise ApiError(409, "EVENT_IN_PAST")
         previous = set_event_status(db, event, "published")
         event.approved_by = organiser.id
         event.rejection_note = None

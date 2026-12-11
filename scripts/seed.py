@@ -624,10 +624,10 @@ def seed(db) -> None:
     upcoming = [e for e in future_events if e.status == "published"]
     for e, (semail, status) in zip(upcoming, [("minor@liwa.test", "approved"), ("stu03@liwa.test", "applied"),
                                               ("stu09@liwa.test", "applied"), ("stu10@liwa.test", "rejected"),
-                                              ("stu04@liwa.test", "approved")]):
+                                              ("stu04@liwa.test", "approved")], strict=False):
         db.add(VolunteerSignup(event_id=e.id, student_id=S[semail].id, role_text="Registration desk", status=status))
     # The main demo student gets enough verified hours for a certificate and the 10h badge.
-    for e, h in zip(past_events[:3], (4, 4, 3)):
+    for e, h in zip(past_events[:3], (4, 4, 3), strict=False):
         db.add(VolunteerSignup(event_id=e.id, student_id=S["student@liwa.test"].id, role_text="Photographer",
                                status="attended", hours=Decimal(h), verified_by=verifier,
                                verified_at=e.ends_at + timedelta(hours=1)))
