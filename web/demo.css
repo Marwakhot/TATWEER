@@ -1,0 +1,224 @@
+/* The demo page: the bright red first screen after the intro, with one illustrated card per account.
+   Loaded after style.css on the landing page; everything is scoped to .demo-page.
+   Colours come from the illustration (the red a shade deeper): red #c90e14, organiser yellow, farm green, student blue. */
+
+.demo-page { --demo-red: #c90e14; --demo-red-deep: #940a0e; --demo-ink: #1a0d0d;
+  --demo-font: "Bricolage Grotesque", "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* ---------- the bar, on red ---------- */
+.demo-page .bar { background: var(--demo-red); font-family: var(--demo-font); }
+.demo-page .brand .liwa-logo { filter: drop-shadow(0 3px 0 rgb(120 0 0 / .25)); }
+.demo-page .brand .liwa-logo > path, .demo-page .brand .liwa-logo text { fill: #fff; }
+.demo-page .brand .liwa-logo g[stroke] { stroke: #fff; }
+.demo-page .bar nav a { color: rgb(255 255 255 / .78); font-weight: 600; letter-spacing: .16em; }
+.demo-page .bar nav a:hover, .demo-page .bar nav a.active { color: #fff; }
+.demo-page .bar nav a::after { background: #fff; height: 2px; border-radius: 2px; }
+.demo-page .icon-btn { border-color: rgb(255 255 255 / .4); border-radius: 12px; }
+.demo-page .icon-btn span { background: #fff; }
+.demo-page .pill-cta { font-family: var(--demo-font); letter-spacing: .08em; border-radius: 999px; background: #fff; color: var(--demo-red) !important;
+  box-shadow: 0 4px 0 rgb(110 0 0 / .3); transition: transform .25s ease, box-shadow .25s ease; }
+.demo-page .pill-cta:hover { background: #fff; color: var(--demo-red) !important; transform: translateY(-2px); box-shadow: 0 6px 0 rgb(110 0 0 / .3); }
+
+/* ---------- the red sheet ---------- */
+.demo-page .hero.demo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  min-height: calc(100svh - 100px); padding: .4rem clamp(1rem, 4vw, 3.4rem) 4.6rem; background: var(--demo-red);
+  font-family: var(--demo-font); color: #fff; overflow: clip; }
+/* a soft light from above and a faint dot grain, so the red is not flat */
+.demo-page .hero.demo::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(70% 55% at 50% 0%, rgb(255 255 255 / .14), transparent 70%),
+              radial-gradient(rgb(120 0 0 / .16) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+
+.demo-page .auth-card { position: relative; z-index: 1; width: min(100%, 1120px); max-width: none; padding: 0; background: none; border: 0;
+  box-shadow: none; color: #fff; text-align: center; font-family: var(--demo-font); }
+.demo-page .auth-card::before { content: none; }
+
+.demo-page .demo-head { display: flex; flex-direction: column; align-items: center; gap: .55rem; }
+.demo-page .demo-eyebrow { margin: 0; display: inline-flex; align-items: center; gap: .5rem; padding: .38rem .85rem; border-radius: 999px;
+  background: rgb(255 255 255 / .16); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.demo-page .demo-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: none; animation: demo-blink 2s ease-in-out infinite; }
+@keyframes demo-blink { 50% { opacity: .25; } }
+.demo-page .auth-card h2.demo-title { margin: .1rem 0 0; font-family: var(--demo-font); font-weight: 800; font-size: clamp(2.4rem, 5vw, 4.4rem);
+  line-height: .98; letter-spacing: -.022em; text-transform: none; color: #fff; text-shadow: 0 4px 0 rgb(120 0 0 / .28); font-variation-settings: "opsz" 96; }
+.demo-page .auth-card h2.demo-title::after { content: none; }
+.demo-page .auth-card .demo-lede { margin: .3rem auto 0; max-width: 44ch; font-size: clamp(.95rem, 1.2vw, 1.08rem); font-weight: 500; line-height: 1.5;
+  letter-spacing: 0; text-transform: none; color: rgb(255 255 255 / .88); }
+
+/* ---------- the three cards ---------- */
+.demo-page .demo-logins { margin: 0; padding: 0; border: 0; text-align: start; }
+/* the cards are as wide as their tiles in the artwork (351 : 362 : 391); on short screens they get narrower so all three fit */
+.who-row { display: grid; grid-template-columns: 351fr 362fr 391fr; gap: clamp(1.2rem, 3.2vw, 2.8rem); align-items: start;
+  width: min(100%, 1080px, calc((100svh - 430px) * 3.2)); min-width: min(100%, 720px); margin: clamp(2.8rem, 6.5vh, 4rem) auto 0; }
+
+.who { --c: #fff; --lift: 0px; position: relative; display: flex; flex-direction: column; gap: 0; padding: 0; margin: 0; border: 0; background: none;
+  color: #fff; font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transform: translateY(var(--lift)); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), opacity .4s ease, filter .4s ease; }
+.who:hover { filter: none; }
+.who-organiser { --c: #ffa805; --c-ink: #1c1305; }
+.who-farm { --c: #0f8d7f; --c-ink: #fff; }
+.who-student { --c: #3286dc; --c-ink: #fff; }
+
+.who-art { position: relative; display: block; width: 100%; }
+.who-organiser .who-art { aspect-ratio: 703 / 667; }
+.who-farm .who-art { aspect-ratio: 729 / 665; }
+.who-student .who-art { aspect-ratio: 785 / 665; }
+
+.who-tile { position: absolute; inset: 0; border-radius: clamp(16px, 2vw, 26px); background-color: var(--c);
+  background-image: radial-gradient(110% 80% at 25% 0%, rgb(255 255 255 / .22), transparent 60%),
+                    linear-gradient(to top, rgb(0 0 0 / .1), transparent 35%);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), inset 0 -5px 0 rgb(0 0 0 / .1),
+              0 .45rem 0 rgb(110 0 0 / .32), 0 1.6rem 2.6rem -1.1rem rgb(60 0 0 / .7);
+  transition: box-shadow .45s ease, transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+
+.who-body, .who-hand { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 6px 7px rgb(40 0 0 / .22)); }
+.who-body { left: 0; width: 100%; transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); transform-origin: 50% 100%; }
+.who-organiser .who-body { top: -6.74%; height: 114.69%; }
+.who-farm .who-body { top: -8.27%; height: 115.04%; }
+.who-student .who-body { top: -13.98%; height: 119.1%; }
+/* the moving hands sit exactly where they were cut out of the body */
+.who-organiser .who-hand { left: 81.65%; top: 41.53%; width: 16.79%; height: 41.98%; transform-origin: 46% 94%; }
+.who-farm .who-hand { left: 79.42%; top: 23.46%; width: 19.2%; height: 29.77%; transform-origin: 38% 96%; }
+
+.who-fx { position: absolute; inset: 0; pointer-events: none; }
+.who-fx i { position: absolute; display: block; opacity: 0; }
+
+.who-label { display: grid; gap: .35rem; margin-top: 1.7rem; padding: 0 .2rem; }
+.who-label strong { font-size: clamp(1.4rem, 2vw, 1.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.who-label > span { font-size: .84rem; line-height: 1.4; color: rgb(255 255 255 / .82); }
+.who-label b { font-weight: 700; color: #fff; }
+
+/* hover / keyboard focus: the card lifts, its shadow deepens, and the character does its own small thing */
+.who:is(:hover, :focus-visible) { --lift: -8px; }
+.who:is(:hover, :focus-visible) .who-tile { box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), inset 0 -5px 0 rgb(0 0 0 / .1),
+  0 .7rem 0 rgb(110 0 0 / .3), 0 2.6rem 3.2rem -1.2rem rgb(60 0 0 / .8); }
+.who:is(:hover, :focus-visible) .who:is(:hover, :focus-visible) .who:focus { outline: none; }
+.who:focus-visible .who-tile { outline: 3px solid #fff; outline-offset: 5px; }
+
+/* organiser: raises the radio and calls it in (signal waves off the antenna) */
+.who-organiser:is(:hover, :focus-visible) .who-body { animation: org-nod 2.2s ease-in-out infinite; }
+.who-organiser:is(:hover, :focus-visible) .who-hand { animation: org-radio 2.2s ease-in-out infinite; }
+@keyframes org-nod { 0%, 100% { transform: none; } 30% { transform: translateY(-1.2%) rotate(-.6deg); } 60% { transform: translateY(-.4%) rotate(.3deg); } }
+@keyframes org-radio { 0%, 100% { transform: none; } 18% { transform: translateY(-9%) rotate(-9deg); } 30%, 62% { transform: translateY(-11%) rotate(-12deg); }
+  36%, 48% { transform: translateY(-11%) rotate(-9deg); } 42%, 54% { transform: translateY(-11%) rotate(-13deg); } 78% { transform: translateY(-3%) rotate(-3deg); } }
+.who-organiser .who-fx i { left: 96%; top: 24%; width: 9%; aspect-ratio: 1; border: 3px solid #fff; border-color: #fff #fff transparent transparent;
+  border-radius: 50%; transform: rotate(45deg) scale(.4); transform-origin: 0 100%; }
+.who-organiser:is(:hover, :focus-visible) .who-fx i { animation: org-wave 2.2s ease-out infinite; }
+.who-organiser .who-fx i:nth-child(2) { animation-delay: .18s !important; width: 15%; top: 21%; left: 94%; }
+.who-organiser .who-fx i:nth-child(3) { animation-delay: .36s !important; width: 21%; top: 18%; left: 92%; }
+@keyframes org-wave { 0%, 22% { opacity: 0; transform: rotate(45deg) scale(.4); } 34% { opacity: 1; } 60%, 100% { opacity: 0; transform: rotate(45deg) scale(1); } }
+
+/* farm: waves hello */
+.who-farm:is(:hover, :focus-visible) .who-hand { animation: farm-wave 1.5s ease-in-out infinite; }
+.who-farm:is(:hover, :focus-visible) .who-body { animation: farm-sway 3s ease-in-out infinite; }
+@keyframes farm-wave { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 32% { transform: rotate(-9deg); } 50% { transform: rotate(13deg); }
+  68% { transform: rotate(-7deg); } 84% { transform: rotate(4deg); } }
+@keyframes farm-sway { 0%, 100% { transform: none; } 50% { transform: translateY(-1%) rotate(.5deg); } }
+.who-farm .who-fx { display: none; }
+
+/* student: presses the shutter, the flash goes off at the lens */
+.who-student:is(:hover, :focus-visible) .who-body { animation: stu-snap 1.9s ease-in-out infinite; }
+@keyframes stu-snap { 0%, 30%, 100% { transform: none; } 40% { transform: translateY(1.1%) scale(1, .992); } 48% { transform: translateY(-.6%); } 58% { transform: none; } }
+.who-student .who-fx i:nth-child(1) { left: 24.4%; top: 58.7%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 18%, rgb(255 255 255 / .85) 30%, rgb(255 255 255 / 0) 68%); }
+.who-student .who-fx i:nth-child(2) { left: 24.4%; top: 58.7%; width: 40%; aspect-ratio: 1; translate: -50% -50%; background: #fff;
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); }
+.who-student .who-fx i:nth-child(3) { inset: 0; border-radius: clamp(16px, 2vw, 26px); background: #fff; }
+.who-student:is(:hover, :focus-visible) .who-fx i:nth-child(1) { animation: stu-flash 1.9s ease-out infinite; }
+.who-student:is(:hover, :focus-visible) .who-fx i:nth-child(2) { animation: stu-star 1.9s ease-out infinite; }
+.who-student:is(:hover, :focus-visible) .who-fx i:nth-child(3) { animation: stu-wash 1.9s ease-out infinite; }
+@keyframes stu-flash { 0%, 40% { opacity: 0; transform: scale(.2); } 43% { opacity: 1; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes stu-star { 0%, 40% { opacity: 0; transform: scale(.3) rotate(0); } 44% { opacity: 1; transform: scale(1) rotate(20deg); } 62%, 100% { opacity: 0; transform: scale(.6) rotate(45deg); } }
+@keyframes stu-wash { 0%, 41% { opacity: 0; } 44% { opacity: .32; } 60%, 100% { opacity: 0; } }
+
+/* picking a card: the others step back while the chosen colour grows over the screen */
+.leaving .who:not(.chosen), .leaving .more-chip:not(.chosen) { opacity: .35; filter: saturate(.6); }
+.leaving .who, .leaving .more-chip { pointer-events: none; }
+.who-cover { position: fixed; inset: 0; z-index: 9999; pointer-events: all; clip-path: inset(50%); }
+
+/* ---------- other seeded scenarios, as small chips ---------- */
+.demo-page .more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .9rem; margin-top: clamp(1.8rem, 4.5vh, 2.8rem); }
+.demo-page .more-label { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .7); }
+.demo-page .more-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
+.demo-page .more-chip { padding: .42rem .9rem; border: 1.5px solid rgb(255 255 255 / .45); border-radius: 999px; background: rgb(255 255 255 / .08);
+  color: #fff; font: 600 .8rem/1.2 var(--demo-font); cursor: pointer; transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease, opacity .3s ease; }
+.demo-page .more-chip:hover, .demo-page .more-chip:focus-visible { filter: none; background: #fff; border-color: #fff; color: var(--demo-red); transform: translateY(-2px); outline: none; }
+
+.demo-page .auth-card .switch { margin: 1.1rem 0 0; padding: 0; border: 0; text-align: center; font-size: .86rem; color: rgb(255 255 255 / .8); }
+.demo-page .auth-card .switch a, .demo-page .auth-card .back a { color: #fff; font-weight: 700; border-bottom: 2px solid rgb(255 255 255 / .55); }
+.demo-page .auth-card .switch a:hover, .demo-page .auth-card .back a:hover { color: #fff; border-color: #fff; }
+
+/* errors from a demo login */
+.demo-page .auth-card .flash { max-width: 560px; margin: 0 auto 1rem; border-radius: 14px; }
+.demo-page .auth-card .flash.error { background: #fff; color: var(--demo-red-deep); border: 0; font-weight: 600; }
+
+/* ---------- sign-up views: a white card on the red ---------- */
+.demo-page .auth-card:not(.is-demo) { width: min(100%, 520px); padding: 2.2rem 2rem 1.8rem; border-radius: 26px; background: #fff; color: var(--demo-ink);
+  text-align: start; box-shadow: 0 .5rem 0 rgb(110 0 0 / .3), 0 2rem 3rem -1.4rem rgb(60 0 0 / .6); }
+.demo-page .auth-card:not(.is-demo) h2 { font-family: var(--demo-font); font-weight: 800; font-size: 2.2rem; letter-spacing: -.03em; text-transform: none; color: var(--demo-ink); }
+.demo-page .auth-card:not(.is-demo) h2::after { content: none; }
+.demo-page .auth-card:not(.is-demo) .muted { color: rgb(26 13 13 / .62); }
+.demo-page .auth-card:not(.is-demo) .form { max-width: none; margin: 1.4rem 0 0; }
+.demo-page .auth-card:not(.is-demo) .form label { color: rgb(26 13 13 / .55); }
+.demo-page .auth-card:not(.is-demo) input, .demo-page .auth-card:not(.is-demo) select { background: #fff6f5; border: 1.5px solid #f3d0d0; color: var(--demo-ink); border-radius: 12px; }
+.demo-page .auth-card:not(.is-demo) input:focus, .demo-page .auth-card:not(.is-demo) select:focus { background: #fff; border-color: var(--demo-red); }
+.demo-page .auth-card:not(.is-demo) input::-webkit-calendar-picker-indicator { filter: none; }
+.demo-page .auth-card:not(.is-demo) .form button[type=submit] { background: var(--demo-red); color: #fff; border-radius: 999px; font: 700 .9rem var(--demo-font); letter-spacing: .02em; text-transform: none; }
+.demo-page .auth-card:not(.is-demo) .form button[type=submit]:hover { background: var(--demo-ink); }
+.demo-page .auth-card:not(.is-demo) .role-option { background: #fff6f5; border: 1.5px solid #f3d0d0; border-radius: 16px !important; color: var(--demo-ink); }
+.demo-page .auth-card:not(.is-demo) .role-option:hover { border-color: var(--demo-red); background: #fff; }
+.demo-page .auth-card:not(.is-demo) .role-option strong { font-family: var(--demo-font); font-weight: 800; text-transform: none; letter-spacing: -.01em; color: var(--demo-ink); }
+.demo-page .auth-card:not(.is-demo) .role-option span { color: rgb(26 13 13 / .62); }
+.demo-page .auth-card:not(.is-demo) .switch { color: rgb(26 13 13 / .62); text-align: start; border-top: 1px solid #f3d0d0; padding-top: 1rem; }
+.demo-page .auth-card:not(.is-demo) :is(.switch, .back) a { color: var(--demo-ink); border-color: var(--demo-red); }
+
+/* ---------- the footnote ---------- */
+.demo-foot { position: absolute; z-index: 1; left: 50%; bottom: 1.4rem; translate: -50% 0; width: min(92%, 640px); margin: 0; text-align: center;
+  font-size: .8rem; line-height: 1.5; color: rgb(255 255 255 / .72); }
+.demo-foot a { margin-left: .35rem; color: #fff; font-weight: 700; white-space: nowrap; }
+.demo-foot a span { display: inline-block; transition: transform .3s ease; } .demo-foot a:hover span { transform: translateY(3px); }
+
+/* ---------- arriving: the head, then the cards one by one ---------- */
+.demo-page .who, .demo-page .more, .demo-page .auth-card .switch, .demo-foot { opacity: 0; translate: 0 26px; }
+.demo-page .demo-foot { translate: -50% 16px; }
+.arrived.demo-page .who, .arrived.demo-page .more, .arrived.demo-page .auth-card .switch, .arrived.demo-page .demo-foot {
+  opacity: 1; translate: 0 0; transition: opacity .7s ease, translate .9s cubic-bezier(.16, 1, .3, 1), transform .5s cubic-bezier(.34, 1.56, .64, 1), filter .4s ease; }
+.arrived.demo-page .demo-foot { translate: -50% 0; }
+.arrived.demo-page .who:nth-child(1) { transition-delay: .45s, .45s, 0s, 0s; }
+.arrived.demo-page .who:nth-child(2) { transition-delay: .55s, .55s, 0s, 0s; }
+.arrived.demo-page .who:nth-child(3) { transition-delay: .65s, .65s, 0s, 0s; }
+.arrived.demo-page .more { transition-delay: .8s; } .arrived.demo-page .auth-card .switch { transition-delay: .9s; } .arrived.demo-page .demo-foot { transition-delay: 1s; }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 860px) {
+  .demo-page .hero.demo { padding: 1.4rem 1.1rem 7rem; justify-content: flex-start; }
+  .who-row { grid-template-columns: minmax(0, 1fr); width: min(100%, 360px); min-width: 0; gap: 3.6rem; margin-top: 3.2rem; }
+  .demo-foot { bottom: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-page .who, .demo-page .more, .demo-page .auth-card .switch, .demo-foot { opacity: 1; translate: none; transition: none !important; }
+  .demo-page .demo-foot { translate: -50% 0; }
+  .who *, .who { animation: none !important; transition: none !important; }
+  .demo-page .demo-eyebrow::before { animation: none; }
+}
+
+.demo-page .pill-cta { white-space: nowrap; }
+
+/* ---------- intro (intro.js): the man and the camel drawn in white dashes on a black screen ---------- */
+.intro { --hole: 0px; position: fixed; inset: 0; z-index: 1000; }
+/* a plain black sheet. As the pixels swirl out, a hole opens in it from the middle (--hole, set by intro.js),
+   so the red page shows through behind them. */
+.intro::before { content: ""; position: absolute; inset: 0; background: #000;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--hole) - 140px), #000 var(--hole));
+          mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--hole) - 140px), #000 var(--hole)); }
+.intro.opening { pointer-events: none; }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  filter: drop-shadow(0 0 3px rgb(255 245 230 / .55)); }
+/* the header logo stays hidden until the pixels swirl away and the page comes up */
+.intro-lock .demo-page .bar .brand, .intro-lock .bar .brand { visibility: hidden; }
+
+/* ---------- the whole landing page is red now, not only the first screen ---------- */
+.auth-page.demo-page { --accent: #fff; --accent-glow: rgb(110 0 0 / .45); --text-2: rgb(255 255 255 / .82); --text-3: rgb(255 255 255 / .6);
+  --hair: rgb(255 255 255 / .28); background: var(--demo-red); }
+.demo-page .chapters, .demo-page .feature, .demo-page .closing, .demo-page .foot { color: #fff; }
+.demo-page .quote-band::after { background: linear-gradient(180deg, var(--demo-red) 0%, transparent 25%, transparent 75%, var(--demo-red) 100%); }

@@ -1,0 +1,46 @@
+/* One colour per portal, matching its card on the demo page:
+   organiser = yellow, farm / business = green, student / young creators = blue.
+   Loaded after style.css (and creator.css), it only swaps colours: layout stays in those files. */
+
+.portal.org {
+  --t-rgb: 255 168 5; --t-main: #ffa805; --t-deep: #8a5200; --t-wash: #fff6dc; --t-on: #1c1305; --t-text: #a35f00;
+  --t-paper: #fff0c4; --t-bar: #ffa805; --t-bar-ink: #1c1305;
+  --red-50: #fffaeb; --red-100: #fff1c7; --red-200: #ffe08a; --red-300: #ffcd4d; --red-400: #ffb925; --red-500: #ffa805;
+  --red-600: #d98706; --red-700: #b45309; --red-800: #92400e; --red-900: #78350f; --red-950: #451a03;
+}
+.portal.biz:not(.org) {
+  --t-rgb: 15 141 127; --t-main: #0f8d7f; --t-deep: #08574e; --t-wash: #e3f3ef; --t-on: #fff; --t-text: #0b7569;
+  --t-paper: #dcefe9; --t-bar: #0f8d7f; --t-bar-ink: #fff;
+  --red-50: #effaf8; --red-100: #d5f2ec; --red-200: #aee4da; --red-300: #7ccfc1; --red-400: #45b3a3; --red-500: #0f8d7f;
+  --red-600: #0c766b; --red-700: #0d5f57; --red-800: #0e4c46; --red-900: #0f3f3b; --red-950: #032522;
+}
+.portal.youth {
+  --t-rgb: 50 134 220; --t-main: #3286dc; --t-deep: #1a4f8c; --t-wash: #e8f1fc; --t-on: #fff; --t-text: #2167b5;
+  --t-paper: #e1ecfa; --t-bar: #3286dc; --t-bar-ink: #fff;
+  --red-50: #eff6ff; --red-100: #dbeafe; --red-200: #bfdbfe; --red-300: #93c5fd; --red-400: #60a5fa; --red-500: #3286dc;
+  --red-600: #236bbf; --red-700: #1d559a; --red-800: #1c477d; --red-900: #1b3c66; --red-950: #132644;
+}
+
+/* the page itself takes the colour */
+.portal.biz { --paper: var(--t-paper); --red: var(--t-text); --red-soft: rgb(var(--t-rgb) / .18); background: var(--paper); }
+.portal.youth { --bg: var(--t-paper); --gold: var(--t-text); --accent: var(--t-main); --accent-deep: var(--t-deep); background: var(--bg); }
+
+/* a solid bar across the top in the portal's colour */
+.portal.biz .topbar, .portal.youth .topbar { background: var(--t-bar); border-bottom-color: rgb(0 0 0 / .08); color: var(--t-bar-ink);
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+.portal .topbar .brand-mark, .portal .topbar .brand-mark i, .portal .topbar .brand-mark span,
+.portal.youth .topbar .brand-mark, .portal.youth .topbar .brand-mark span { color: var(--t-bar-ink); }
+.portal .topbar .who-chip, .portal .topbar .icon-btn, .portal .topbar button:not(.nav-item) { background: rgb(255 255 255 / .92); border-color: transparent; color: #15120f; }
+.portal .topbar .who-chip .avatar { background: var(--t-main); color: var(--t-on); }
+
+/* the active section, the main buttons and the chat button */
+.portal.biz .nav-item.active, .portal.youth .nav-item.active { background: var(--t-main); border-color: var(--t-main); color: var(--t-on); }
+.portal.biz .nav-item.active svg, .portal.biz .nav-item.active:hover svg, .portal.youth .nav-item.active svg { color: var(--t-on); }
+.portal .nav-item.active { background: var(--t-main); }
+
+/* ---------- arriving from the demo page: the card's colour fills the screen, then lifts away ---------- */
+html.entering body::after { content: ""; position: fixed; inset: 0; z-index: 10000; pointer-events: none; background: var(--enter, var(--t-main));
+  animation: t-enter .85s .2s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes t-enter { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+@media (prefers-reduced-motion: reduce) { html.entering body::after { animation: t-fade .3s ease both; } @keyframes t-fade { to { opacity: 0; } } }
+.portal.youth .topbar .brand-mark span::before { color: var(--t-bar-ink); }

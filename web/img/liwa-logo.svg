@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 270 640 220" aria-hidden="true">
+          <defs><mask id="lg-frame-mask" maskUnits="userSpaceOnUse" x="0" y="200" width="760" height="360">
+            <path class="lg lg-frame" pathLength="1" d="M75.5 295.5 L665.5 316.8 L665.5 437 L75.5 476 Z" fill="none" stroke="#fff" stroke-width="44" stroke-linejoin="round"/>
+          </mask></defs>
+          <path d="M63.0 312.0 Q63 282 93.0 283.3 L641.0 306.7 Q671 308 671.0 338.0 L671.0 414.0 Q671 444 641.1 446.3 L92.9 487.7 Q63 490 63.0 460.0 Z M88.0 323.0 Q88 309 102.0 309.4 L646.0 325.2 Q660 325.6 660.0 339.6 L660.0 416.0 Q660 430 646.0 430.8 L102.0 461.2 Q88 462 88.0 448.0 Z" fill="#f12229" fill-rule="evenodd" mask="url(#lg-frame-mask)"/>
+          <g fill="none" stroke="#f12229" stroke-linecap="round" stroke-linejoin="round">
+            <path class="lg lg-letter" pathLength="1" stroke-width="30" d="M123 335 V430 H178"/>
+            <path class="lg lg-letter" pathLength="1" stroke-width="27" d="M217 332 V430"/>
+            <path class="lg lg-letter" pathLength="1" stroke-width="23" d="M257 334 L276 424 L310 342 L342 424 L360 334"/>
+            <path class="lg lg-letter" pathLength="1" stroke-width="21" d="M381 427 L405.4 340 Q412 326 419.5 340 L459 468"/>
+            <path class="lg lg-letter" pathLength="1" stroke-width="27" stroke-linecap="butt" d="M389 397 H437"/>
+          </g>
+          <g fill="#f12229" font-family="Fredoka, 'Arial Rounded MT Bold', system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="64">
+            <g transform="translate(479 396) scale(1.2 1.2)"><text class="lg-digit">2</text></g>
+            <g transform="translate(530 396) scale(1.2 1.2)"><text class="lg-digit">0</text></g>
+            <g transform="translate(576 396) scale(1.2 1.2)"><text class="lg-digit">2</text></g>
+            <g transform="translate(624 396) scale(1.2 1.2)"><text class="lg-digit">6</text></g>
+            <text class="lg-sub" x="558" y="428" font-size="30" font-weight="600" fill="#c8242b" textLength="170" lengthAdjust="spacingAndGlyphs">MOREEB DUNE</text>
+          </g>
+        </svg>

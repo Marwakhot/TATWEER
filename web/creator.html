@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liwa 2026 · Young creators</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@500;600&family=Mrs+Saint+Delafield&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/style.css?v=93">
+  <link rel="stylesheet" href="/creator.css?v=92">
+  <link rel="stylesheet" href="/themes.css?v=1">
+  <link rel="stylesheet" href="/board.css?v=15">
+  <script src="/enter.js?v=2"></script>
+</head>
+<body class="portal youth">
+  <a class="back-arrow" href="/" aria-label="Back to the demo cards" title="Back to the demo cards">←</a>
+  <button type="button" id="board-logout" class="board-logout"><span>Log out</span></button>
+  <div class="y-night" aria-hidden="true"><canvas id="sky"></canvas></div>
+  <header class="topbar">
+    <a class="brand-mark" href="/" aria-label="LIWA 2026"><img class="portal-logo" src="/img/liwa-logo.svg" alt="LIWA 2026"><span id="brand-sub" hidden>Young creators</span></a>
+    <div class="y-top">
+      <div class="y-pop">
+        <button type="button" id="bell" class="y-round" aria-controls="bell-list"><b id="bell-count" class="y-count"></b></button>
+        <div id="bell-list" class="y-popover" hidden></div>
+      </div>
+      <div class="y-pop">
+        <button type="button" id="me" class="who-chip" aria-controls="me-menu"><span id="avatar" class="avatar"></span><span id="who"></span></button>
+        <div id="me-menu" class="y-popover small" hidden></div>
+      </div>
+    </div>
+  </header>
+  <div class="page">
+    <div id="page-head" class="page-head">
+      <h1 id="section-title">&nbsp;</h1>
+      <p id="section-sub" class="y-sub"></p>
+    </div>
+    <nav id="tabs" class="y-tabs" aria-label="In this section" hidden></nav>
+    <div id="banner"></div>
+    <div id="flash" class="flash" role="status"></div>
+    <main id="main"></main>
+  </div>
+  <nav class="dock" aria-label="Sections"><div id="nav"></div></nav>
+  <section id="sheet" class="sheet" aria-label="Section" hidden>
+    <div class="sheet-scrim" aria-hidden="true"></div>
+    <article class="book">
+      <header class="sheet-bar">
+        <button type="button" id="sheet-back" class="sheet-back"></button>
+        <nav id="sheet-tabs" class="y-tabs" aria-label="In this section" hidden></nav>
+      </header>
+      <main id="sheet-main" class="sheet-main"></main>
+    </article>
+  </section>
+  <script src="/api.js?v=91"></script>
+  <script src="/creator-ui.js?v=70"></script>
+  <script src="/creator-chrome.js?v=92"></script>
+  <script src="/board.js?v=2"></script>
+  <script src="/puzzle.js?v=82"></script>
+  <script src="/creator.js?v=100"></script>
+</body>
+</html>

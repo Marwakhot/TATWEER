@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+uploads/
+*.pdf
+
+# local dev
+.pgdata/
+.venv/
+.uploads/
+.uvicorn.log
