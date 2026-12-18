@@ -5,8 +5,8 @@ const ask = (msg, def) => { const v = prompt(msg, def || ""); if (v === null) th
 let ME = null;
 
 const SECTIONS = [
-  ["home", "Home"], ["money", "Overview"], ["profile", "Profile"], ["shop", "Inventory"], ["gigs", "Gigs"],
-  ["people", "Collaborations"], ["internships", "Internships"], ["events", "Events"],
+  ["home", "Home"], ["money", "Overview"], ["profile", "Profile"], ["shop", "Inventory"], ["gigs", "Gigs & internships"],
+  ["people", "Collaborations"], ["events", "Events"],
   ["notifications", "Notifications"],
 ];
 // Menu items that hold two pages, shown as tabs at the top of the page.
@@ -14,6 +14,7 @@ const GROUPS = {
   shop: [["products", "Products"], ["orders", "Orders"]],
   people: [["students", "Students"], ["collabs", "Collaborations"]],
   money: [["results", "Results"], ["earnings", "Payments"]],
+  gigs: [["gigs", "Gigs"], ["internships", "Internships"]],
 };
 const PARENT = Object.fromEntries(Object.entries(GROUPS).flatMap(([p, subs]) => subs.map(([k]) => [k, p])));
 // Open a page from inside another one, keeping the menu in step.
@@ -30,7 +31,21 @@ function openPage(key) {
 // ---- visuals for the minimalist business theme (front end only) ----
 const PICS = ["/img/ch-farms.jpg", "/img/ch-crafts.jpg", "/img/ch-festival.jpg", "/img/ch-stories.jpg",
               "/img/ch-desert.jpg", "/img/ch-creators.jpg", "/img/hero-lanterns.jpg"];
+// realistic photos (img/products) matched to a gig or internship by keywords in its title
+const REAL = [[/storyteller/i, "/img/ch-creators.jpg"], [/guide|visit/i, "seasonal-vegetable-box"], [/herb|garden/i, "kitchen-garden"],
+  [/breakfast|egg/i, "breakfast-table"], [/pollinat|palm|date/i, "lulu-dates-1kg"], [/rutab|tasting/i, "fresh-rutab-500g"], [/harvest/i, "khalas-dates-1kg"],
+  [/sadu|weav/i, "sadu-weaving-class"], [/pottery/i, "pottery-class"], [/honey/i, "honey-comb"], [/camel/i, "camel-milk-1l"],
+  [/luqaimat|kitchen|hosting|food/i, "luqaimat-box"], [/guide|visit|tour/i, "private-family-tour"], [/dune|desert|trail/i, "sunrise-dune-walk"],
+  [/story|photo|film|reel|video/i, "/img/ch-creators.jpg"], [/market/i, "woven-wall-hanging"]];
+const realPic = (title, i = 0) => {
+  const hit = REAL.find(([re]) => re.test(title || ""));
+  const k = hit ? hit[1] : ["palm-frond-basket", "/img/ch-creators.jpg", "kitchen-garden"][i % 3];
+  return k.startsWith("/") ? k : `/img/products/${k}.jpg`;
+};
 const pic = (i) => PICS[((i % PICS.length) + PICS.length) % PICS.length];
+const EVENT_REAL = { tour: "/img/products/sunrise-dune-walk.jpg", heritage_site: "/img/products/pearl-diving-story-session.jpg",
+  farm_visit: "/img/products/kitchen-garden.jpg", harvest: "/img/products/khalas-dates-1kg.jpg", workshop: "/img/products/pottery-class.jpg",
+  seasonal_event: "/img/products/salt-flats-tour.jpg", other: "/img/products/private-family-tour.jpg" };
 const EVENT_PIC = { tour: "/img/ch-desert.jpg", heritage_site: "/img/ch-stories.jpg", farm_visit: "/img/ch-farms.jpg", harvest: "/img/ch-farms.jpg",
                     workshop: "/img/ch-crafts.jpg", seasonal_event: "/img/ch-festival.jpg", other: "/img/hero-lanterns.jpg" };
 const pad = (n) => String(n).padStart(2, "0");
@@ -253,8 +268,18 @@ function productForm(existing) {
   const preview = el("article", { class: "pcard np-card" },
     el("div", { class: "pcard-img" }, pvImg, el("span", { class: "pcard-no" }, pad(existing + 1)), pvState),
     el("div", { class: "pcard-body" }, pvName, pvDesc, pvPrice));
+  // the visitor app's shop card (photo tile, name, price / unit, Add)
+  const FOOD = "/img/products/luqaimat-box.jpg";
+  const scImg = el("img", { src: FOOD, alt: "" }), scName = el("strong", {}), scPrice = el("b", {});
+  const shopCard = el("div", { class: "pg-wrap" }, el("div", { class: "pg" }, el("span", { class: "pg-pic" }, scImg), scName, scPrice,
+    el("span", { class: "prod-add" }, "Add")));
   const paint = () => {
     const v = (k) => (f.elements[k].value || "").trim();
+    scName.textContent = v("name_en") || v("name_ar") || "Your product's name";
+    const pr = Number(v("price_aed"));
+    scPrice.replaceChildren(`AED ${pr ? pr.toFixed(2) : "0.00"}`, v("unit") ? el("em", {}, " / " + v("unit")) : "");
+    scImg.src = image.value || FOOD;
+    shopCard.classList.toggle("off", !stock.checked);
     pvName.textContent = v("name_en") || v("name_ar") || "Your product's name";
     pvDesc.textContent = v("description_en") || "A line or two about it appears here.";
     const price = Number(v("price_aed"));
@@ -296,11 +321,7 @@ function productForm(existing) {
         el("div", { class: "np-submit" },
           el("button", { type: "submit" }, "Add product"),
           el("small", { class: "muted" }, "You can change the price, pause it or reorder it at any time.")))),
-    el("aside", { class: "np-preview" }, el("p", { class: "tag" }, "(how visitors will see it)"), preview,
-      el("ul", { class: "np-tips" },
-        el("li", {}, "Short names read best on phones."),
-        el("li", {}, "Say what's in a box or jar (weight or count)."),
-        el("li", {}, "Seasonal? Say when it's available in the description."))));
+    el("aside", { class: "np-preview" }, el("p", { class: "tag" }, "(how visitors will see it in your shop)"), shopCard));
 
   f.addEventListener("input", paint);
   f.addEventListener("change", paint);
@@ -398,15 +419,38 @@ function ordersChart(opts = {}) {
   const tableBtn = el("button", { type: "button", class: "ghost", onclick: () => {
     showTable = !showTable; tableBox.classList.toggle("hidden", !showTable); plot.classList.toggle("hidden", showTable);
     tableBtn.textContent = showTable ? "Chart" : "Table"; } }, "Table");
+  const pieBox = el("div", { class: "chart-pie hidden" });
+  let showPie = !!opts.pie;
+  const pieBtn = el("button", { type: "button", class: "ghost", onclick: () => {
+    showPie = !showPie; pieBox.classList.toggle("hidden", !showPie); plot.classList.toggle("hidden", showPie || showTable);
+    pieBtn.textContent = showPie ? "View as bars" : "View as pie chart"; } }, showPie ? "View as bars" : "View as pie chart");
+  if (showPie) { pieBox.classList.remove("hidden"); plot.classList.add("hidden"); }
   head.append(el("div", {}, el("p", { class: "tag" }, "(orders coming in)"), el("h3", { class: "chart-title" }, "Orders per day")),
-              el("div", { class: "chart-ctl" }, ranges, tableBtn));
-  wrap.append(head, ...(opts.compact || opts.split ? [] : [tiles]), plot, tableBox);
+              el("div", { class: "chart-ctl" }, opts.orders ? null : ranges, opts.pie ? pieBtn : null, tableBtn));
+  wrap.append(head, ...(opts.compact || opts.split ? [] : [tiles]), plot, pieBox, tableBox);
   wrap.tiles = tiles;                      // split layout: the caller places the summary tiles elsewhere
 
+  let src = opts.orders || null, span = {};
+  wrap.setOrders = (list, from, to) => { src = list; span = { from, to }; load(); };
   const load = safe(async () => {
-    const to = new Date(), from = new Date(); from.setDate(to.getDate() - (days - 1));
-    const st = await Liwa.get(`${B}/stats?from=${isoDay(from)}&to=${isoDay(to)}`);
-    const byDay = Object.fromEntries((st.orders_per_day || []).map((r) => [r.day, r]));
+    let to = new Date(), from = new Date(); from.setDate(to.getDate() - (days - 1));
+    let byDay;
+    if (src) {
+      const ds = src.map((o) => new Date(o.created_at)).filter((d) => !isNaN(d));
+      to = span.to ? new Date(span.to + "T00:00:00") : ds.length ? new Date(Math.max(...ds)) : new Date();
+      from = span.from ? new Date(span.from + "T00:00:00") : ds.length ? new Date(Math.min(...ds)) : new Date(to);
+      to.setHours(0, 0, 0, 0); from.setHours(0, 0, 0, 0);
+      if ((to - from) / 864e5 < 6) from = new Date(to.getTime() - 6 * 864e5);
+      byDay = {};
+      for (const o of src) {
+        const k = isoDay(new Date(o.created_at)), r = byDay[k] ||= { orders: 0, confirmed: 0, revenue_aed: 0 };
+        r.orders++; if (o.status === "confirmed" || o.status === "fulfilled") { r.confirmed++; r.revenue_aed += Number(o.total_aed || 0); }
+      }
+      days = Math.round((to - from) / 864e5) + 1;
+    } else {
+      const st = await Liwa.get(`${B}/stats?from=${isoDay(from)}&to=${isoDay(to)}`);
+      byDay = Object.fromEntries((st.orders_per_day || []).map((r) => [r.day, r]));
+    }
     const data = [];
     for (let d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
       const r = byDay[isoDay(d)] || {};
@@ -458,6 +502,9 @@ function ordersChart(opts = {}) {
     });
     plot.replaceChildren(svg, tip);
     tableBox.replaceChildren(table(data.filter((x) => x.orders).map((x) => ({ day: fmtD(x.date), orders: x.orders, confirmed: x.confirmed, revenue_aed: x.revenue.toFixed(2) }))));
+    pieBox.replaceChildren(pieChart([{ label: "Confirmed", value: conf, color: CHART_COLORS[2] }, { label: "Not confirmed", value: Math.max(0, total - conf), color: CHART_COLORS[0] }]),
+      el("p", { class: "rs-note" }, el("span", {}, "Orders: "), el("b", {}, String(total)), " · ", el("span", {}, "Revenue (AED): "), el("b", {}, rev.toLocaleString([], { maximumFractionDigits: 0 })),
+        " · ", el("span", {}, "Busiest day: "), el("b", {}, best && best.orders ? fmtD(best.date) : "—")));
     if (!total) plot.append(el("p", { class: "chart-empty" }, `No orders in the last ${days} days yet.`));
   });
   load();
@@ -465,7 +512,7 @@ function ordersChart(opts = {}) {
 }
 
 // ---- student profile: a box that grows out of the clicked card into the middle of the screen ----
-async function openStudent(id, fromEl) {
+async function openStudent(id, fromEl, target) {
   const s = await Liwa.get(`${B}/students/${id}`);
   document.querySelector(".drawer")?.remove();
   const zoom = (panel, back) => {
@@ -515,6 +562,12 @@ async function openStudent(id, fromEl) {
         gigs.length ? el("div", { class: "row-actions" }, pickGig, button("Send invite", async () => {
           await Liwa.post(`${B}/gigs/${pickGig.value}/invite`, { student_id: s.id }); flash(`Invited ${s.full_name}`); }))
           : el("p", { class: "muted" }, "Open a gig first to invite students."))));
+  if (target) {                                   // side-pane mode: show the profile beside the grid
+    const panel = d.querySelector(".drawer-panel"); panel.querySelector(".drawer-x").remove();
+    target.replaceChildren(...panel.childNodes); removeEventListener("keydown", esc);
+    if (fromEl) target.style.setProperty("--pastel", getComputedStyle(fromEl).getPropertyValue("--pastel"));
+    target.scrollTop = 0; return;
+  }
   if (fromEl) d.querySelector(".drawer-panel").style.setProperty("--pastel", getComputedStyle(fromEl).getPropertyValue("--pastel"));
   document.body.append(d);
   d.classList.add("in");
@@ -526,18 +579,48 @@ const studentLink = (id, name) => id ? el("button", { type: "button", class: "na
 const views = {
   async home() {
     const [p, stall] = await Promise.all([Liwa.get(`${B}/profile`), views.stall().catch(() => null)]);
+    const CATS = ["farm", "date_grower", "food", "crafts", "family_business", "tour_guide", "experience", "other"];
+    const AREAS = ["liwa", "madinat_zayed", "ghayathi", "ruwais", "mirfa", "sila", "delma", "other"];
+    // The profile card: read-only boxes; one Edit button turns every box into an input, one Save sends them all.
+    const FIELDS = [["name_en", "Business name", { wide: true }], ["story_en", "Your story", { wide: true, area: true }],
+      ["category", "Category", { select: CATS }], ["area", "Area", { select: AREAS }], ["address_text", "Address"],
+      ["welcomes_visitors", "Visitors", { bool: true }], ["whatsapp_number", "WhatsApp"], ["instagram_url", "Instagram"],
+      ["tiktok_url", "TikTok"], ["snapchat_url", "Snapchat"]];
+    const shown = (o, v) => o.bool ? (v ? "Welcome to drop in" : "By arrangement") : o.select ? words(v) : v;
+    const grid = el("div", { class: "pf-boxes" });
+    const card = el("div", { class: "pf-grid" });
+    const view = () => {
+      const v = (k) => { const o = (FIELDS.find((x) => x[0] === k) || [])[2] || {}; return p[k] || o.bool ? shown(o, p[k]) : ""; };
+      card.replaceChildren(holoCard({ title: p.name_en || "Your business", line: p.story_en || "", initial: (p.name_en || "?").charAt(0),
+        rows: [["Category", v("category")], ["Area", v("area")], ["Address", v("address_text")], ["Visitors", v("welcomes_visitors")],
+               ["WhatsApp", v("whatsapp_number")], ["Instagram", (p.instagram_url || "").replace(/^https?:\/\/(www\.)?/, "")],
+               ["TikTok", (p.tiktok_url || "").replace(/^https?:\/\/(www\.)?/, "")], ["Snapchat", (p.snapchat_url || "").replace(/^https?:\/\/(www\.)?/, "")]] }),
+        el("div", { class: "pf-head holo-actions" }, button("Edit profile", edit)));
+      card.classList.add("pf-holo");
+    };
+    const edit = () => {
+      const inputs = {};
+      grid.replaceChildren(...FIELDS.map(([k, label, o = {}]) => {
+        const i = inputs[k] = o.select ? el("select", {}, o.select.map((v) => el("option", { value: v, selected: v === p[k] }, words(v))))
+          : o.bool ? el("select", {}, el("option", { value: "1", selected: !!p[k] }, "Welcome to drop in"), el("option", { value: "", selected: !p[k] }, "By arrangement"))
+          : o.area ? el("textarea", { rows: 3 }, p[k] || "") : el("input", { value: p[k] || "" });
+        return el("label", { class: "pf-box" + (o.wide ? " wide" : "") }, el("span", { class: "pf-k" }, label), i);
+      }));
+      const save = safe(async () => {
+        const d = {};
+        for (const [k, , o = {}] of FIELDS) { const v = o.bool ? !!inputs[k].value : inputs[k].value.trim(); d[k] = v === "" ? null : v; }
+        await Liwa.put(`${B}/profile`, d); Object.assign(p, d); title.textContent = p.name_en || "Your business"; flash("Saved"); view();
+      });
+      card.classList.remove("pf-holo");
+      card.replaceChildren(el("div", { class: "pf-head" }, el("h3", {}, "Your profile"),
+        el("div", { class: "pf-acts" }, button("Save", save), button("Cancel", view, "ghost"))), grid);
+    };
+    const title = el("h2", { class: "display" }, p.name_en || "Your business");
+    view();
     return el("div", { class: "home home-split" },
       el("div", { class: "home-name" },
-        el("p", { class: "tag" }, `(${words(p.category) || "business"} · ${words(p.area) || "al dhafra"})`),
-        el("h2", { class: "display" }, p.name_en || "Your business"),
-        p.story_en ? el("p", { class: "hero-line" }, p.story_en) : null,
-        el("dl", { class: "home-facts" }, [
-          ["Category", words(p.category)], ["Area", words(p.area)], ["Address", p.address_text],
-          ["Opening hours", !p.opening_hours ? "" : p.opening_hours === "by_appointment" ? "By appointment"
-            : typeof p.opening_hours === "object" ? Object.entries(p.opening_hours).map(([d, h]) => `${d} ${[].concat(h).map((x) => x && typeof x === "object" ? Object.values(x).join("–") : x).join(", ")}`).join(" · ") : String(p.opening_hours)],
-          ["Visitors", p.welcomes_visitors ? "Welcome to drop in" : "By arrangement"], ["WhatsApp", p.whatsapp_number],
-          ["Instagram", p.instagram_url], ["TikTok", p.tiktok_url], ["Snapchat", p.snapchat_url]]
-          .filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))))),
+        el("p", { class: "tag" }, `(${words(p.category) || "business"} · ${words(p.area) || "al dhafra"})`), title,
+        card),
       stall ? el("div", { class: "home-stall" }, stall) : null);
   },
 
@@ -557,14 +640,7 @@ const views = {
       el("section", { class: "chart glance" }, el("div", { class: "chart-head" }, el("div", {}, el("p", { class: "tag" }, "(right now)"), el("h3", { class: "chart-title" }, "Your business at a glance"))),
         el("div", { class: "glance-body" }, donut(rows, [String(rows.reduce((t, r) => t + r.value, 0)), "open items"]), hbars(rows)),
         el("div", { class: "glance-links" }, rows.map((r) => button(`${r.label} →`, () => openPage(r.key), "ghost")))),
-      ordersChart({ compact: true, days: 30 }),
-      el("section", { class: "chart" }, el("div", { class: "chart-head" }, el("div", {}, el("p", { class: "tag" }, "(your calendar)"), el("h3", { class: "chart-title" }, "Coming up"))),
-        upcoming.length ? el("div", { class: "next-list" }, upcoming.slice(0, 4).map((e) => {
-          const d = new Date(e.starts_at);
-          return el("button", { type: "button", class: "ag-item", onclick: () => openPage("events") },
-            el("span", { class: "ag-d" }, el("b", {}, pad(d.getDate())), d.toLocaleDateString([], { month: "short" })),
-            el("span", { class: "ag-t" }, e.title_en || e.title_ar, el("small", {}, `${words(e.type)} · ${words(e.status)}`)), el("i", { class: "dot s-" + e.status }));
-        })) : el("p", { class: "muted" }, "Nothing scheduled yet."))];
+      ordersChart({ compact: true, days: 30 })];
   },
 
   async profile() {
@@ -661,13 +737,21 @@ const views = {
   },
 
   async products() {
+    const PHOTOS = ["balaleet", "birdwatching-morning", "camel-milk-1l", "camel-milk-chocolate", "camel-milk-soap", "chebab-pancakes-x6", "date-maamoul-x12", "date-paste", "date-syrup", "dhow-model-making", "farm-eggs-x30", "fresh-herbs-bundle", "fresh-rutab-500g", "goat-cheese", "harees-family-pot", "honey-comb", "khalas-dates-1kg", "laban", "lulu-dates-1kg", "luqaimat-box", "mini-loom-kit", "palm-frond-basket", "pearl-diving-story-session", "pearl-opening", "photography-trip", "pottery-class", "private-family-tour", "regag-bread-x5", "sadu-coaster-set", "sadu-weaving-class", "saffron-tea-mix", "salt-flats-tour", "samar-honey-250g", "seasonal-vegetable-box", "sidr-honey-500g", "stuffed-dates-gift-box", "sunrise-dune-walk", "water-jug-jahla", "woven-wall-hanging", "zaatar-manakish"];
+    // match a product to a photo in /img/products by the words in its name
+    const slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const photoFor = (r) => {
+      const n = slug(r.name_en); let best = null, score = 0;
+      for (const p of PHOTOS) { const w = p.split("-").filter((x) => x.length > 2 && !/^x?\d+(g|kg|l)?$/.test(x)); const hit = w.filter((x) => n.includes(x)).length / (w.length || 1); if (hit > score) { score = hit; best = p; } }
+      return score >= .5 ? `/img/products/${best}.jpg` : null;
+    };
     const rows = await Liwa.get(`${B}/products`);
     const move = (i, dir) => async () => {
       const ids = rows.map((r) => r.id); const j = i + dir; if (j < 0 || j >= ids.length) return;
       [ids[i], ids[j]] = [ids[j], ids[i]]; await Liwa.post(`${B}/products/reorder`, { ids }); go("products");
     };
     const card = (r, i) => el("article", { class: "pcard" + (r.is_available ? "" : " off") },
-      el("div", { class: "pcard-img" }, el("img", { src: r.image_url || pic(i), alt: "", loading: "lazy", draggable: "false" }),
+      el("div", { class: "pcard-img" }, el("img", { src: photoFor(r) || r.image_url || pic(i), alt: "", loading: "lazy", draggable: "false" }),
         el("span", { class: "pcard-no" }, pad(i + 1)), el("span", { class: "pcard-state" }, r.is_available ? "in stock" : "paused")),
       el("div", { class: "pcard-body" },
         el("h3", {}, r.name_en || r.name_ar),
@@ -681,9 +765,8 @@ const views = {
           button("Delete", async () => { await Liwa.del(`${B}/products/${r.id}`); go("products"); }, "ghost danger"))));
     const inStock = rows.filter((r) => r.is_available).length;
     return el("div", {}, el("h2", {}, "Products"),
-      rows.length ? statRow([{ value: pad(rows.length), label: "Products", accent: true }, { value: pad(inStock), label: "In stock" },
-        { value: pad(rows.length - inStock), label: "Paused" }]) : null,
-      rows.length ? scrollCarousel(rows.map(card), "(your products)") : el("p", { class: "muted" }, "No products yet. Add your first one below."),
+      rows.length ? el("div", { class: "prod-split" }, statRow([{ value: pad(rows.length), label: "Products", accent: true }, { value: pad(inStock), label: "In stock" },
+        { value: pad(rows.length - inStock), label: "Paused" }]), el("div", { class: "pgrid" }, rows.map(card))) : el("p", { class: "muted" }, "No products yet. Add your first one below."),
       el("h2", {}, "New product"),
       productForm(rows.length));
   },
@@ -691,14 +774,42 @@ const views = {
   async orders() {
     const page = await Liwa.get(`${B}/orders?page_size=100`);
     const act = (r, status) => button(status, async () => { await Liwa.patch(`${B}/orders/${r.id}`, { status }); go("orders"); });
-    // Split page: the numbers and the order list on the left, just the graph on the right.
-    const chart = ordersChart({ days: 30, split: true });
+    // Split page: filters, numbers and the order list on the left; the graph (bars or pie) on the right follows the filters.
+    const all = page.items;
+    const chart = ordersChart({ split: true, pie: true, orders: all });
     chart.tiles.classList.add("split");
-    const left = el("div", { class: "orders-info" }, chart.tiles, el("h2", {}, "Orders"),
-      table(page.items, ["reference", "created_at", "customer_name", "customer_phone", "total_aed", "channel", "status", "creator_code_id"], (r) =>
+    const channels = [...new Set(all.map((o) => o.channel).filter(Boolean))];
+    const f = {
+      from: el("input", { type: "date" }), to: el("input", { type: "date" }),
+      min: el("input", { type: "number", min: 0, placeholder: "Min AED" }), max: el("input", { type: "number", min: 0, placeholder: "Max AED" }),
+      channel: el("select", {}, el("option", { value: "" }, "All channels"), channels.map((c) => el("option", { value: c }, words(c)))),
+    };
+    const field = (label, ...kids) => el("label", { class: "of-f" }, el("span", {}, label), el("span", { class: "of-in" }, ...kids));
+    const tableBox = el("div", { class: "orders-table" });
+    const count = el("p", { class: "muted of-count" });
+    const apply = () => {
+      const rows = all.filter((o) => {
+        const d = new Date(o.created_at), day = isoDay(d), amt = Number(o.total_aed || 0);
+        return (!f.from.value || day >= f.from.value) && (!f.to.value || day <= f.to.value)
+          && (f.min.value === "" || amt >= Number(f.min.value)) && (f.max.value === "" || amt <= Number(f.max.value))
+          && (!f.channel.value || o.channel === f.channel.value);
+      });
+      count.textContent = `${rows.length} of ${all.length} orders`;
+      const t = table(rows, ["reference", "created_at", "customer_name", "customer_phone", "total_aed", "channel", "status", "creator_code_id"], (r) =>
         r.status === "pending" ? [act(r, "confirmed"), act(r, "cancelled")]
-          : r.status === "confirmed" ? [act(r, "fulfilled"), act(r, "cancelled")] : []));
-    polish(left);
+          : r.status === "confirmed" ? [act(r, "fulfilled"), act(r, "cancelled")] : []);
+      tableBox.replaceChildren(t); polish(tableBox);
+      // keep the table narrow: short creator-code ids (full id on hover)
+      for (const td of tableBox.querySelectorAll("td")) if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(td.textContent.trim())) { td.title = td.textContent.trim(); td.textContent = td.title.slice(0, 8); }
+      chart.setOrders(rows, f.from.value, f.to.value);
+    };
+    Object.values(f).forEach((i) => i.addEventListener("input", apply));
+    const clear = button("Clear", () => { Object.values(f).forEach((i) => { i.value = ""; }); apply(); }, "ghost");
+    const filters = el("div", { class: "orders-filter" },
+      field("Date", f.from, el("i", {}, "to"), f.to),
+      field("Amount (AED)", f.min, el("i", {}, "to"), f.max), field("Channel", f.channel), clear);
+    const left = el("div", { class: "orders-info" }, chart.tiles, el("h2", {}, "Orders"), filters, count, tableBox);
+    apply();
     return el("div", { class: "orders-split" }, left, el("div", { class: "orders-graph" }, chart));
   },
 
@@ -737,7 +848,7 @@ const views = {
     const card = (g, i) => {
       const list = apps[i] || [];
       const im = el("div", { class: "gg-img" }, el("span", { class: "t-chip " + ({ open: "good", completed: "good", draft: "wait", filled: "wait" }[g.status] || "bad") }, words(g.status)));
-      im.style.backgroundImage = `url("${pic(i + 2)}")`;
+      im.style.backgroundImage = `url("${realPic(g.title_en, i)}")`;
       return el("article", { class: "gg" }, im,
         el("div", { class: "gg-body" },
           el("p", { class: "tag" }, `(gig ${pad(i + 1)})`),
@@ -807,21 +918,24 @@ const views = {
             { name: "requires_story_session", label: "Meet the creator first", type: "switch", value: true,
               hint: "A short session where you tell the creator the story behind your business. Under 18, it happens in public with a supervisor." }] },
         ],
-        preview: (v) => previewCard({ img: pic(gigs.length + 2), tag: "(new gig · draft)", title: v.title_en || "Your gig's title",
+        preview: (v) => previewCard({ img: realPic(v.title_en, 0), tag: "(new gig · draft)", title: v.title_en || "Your gig's title",
           text: v.brief_en || "The brief appears here.",
           facts: [["Fee", `${fmt(v.fee_aed || 0)} AED`], ["Commission", `${fmt(v.commission_percent || 0)}%`], ["Deadline", v.deadline ? when(v.deadline) : "Open"],
                   ["Deliver", delivText(v.deliverables) || "—"]] }),
-        tips: ["A clear brief gets better applications.", "Say what's special: the farm, the craft, the family.", "Fair fees attract the best creators."],
         onSubmit: async (d) => { await Liwa.post(`${B}/gigs`, d); flash("Gig saved as a draft"); go("gigs"); },
       }));
   },
 
   async students(query = "") {
     const page = await Liwa.get(`${B}/students?page_size=100${query}`);
-    const grid = page.items.length ? el("div", { class: "stu-grid" }, page.items.map((st, i) => {
+    const pane = el("aside", { class: "stu-pane" }, el("p", { class: "muted" }, "Pick a creator to see their profile here."));
+    let grid;
+    grid = page.items.length ? el("div", { class: "stu-grid" }, page.items.map((st, i) => {
       const av = el("span", { class: "stu-av" }, st.avatar_url ? "" : (st.full_name || "?").charAt(0));
       if (st.avatar_url) av.style.backgroundImage = `url("${st.avatar_url}")`;
-      return el("button", { type: "button", class: "stu-card", onclick: safe((e) => openStudent(st.id, e.currentTarget)) },
+      return el("button", { type: "button", class: "stu-card", onclick: safe((e) => {
+        grid.querySelectorAll(".stu-card.on").forEach((c) => c.classList.remove("on")); e.currentTarget.classList.add("on");
+        return openStudent(st.id, e.currentTarget, pane); }) },
         av, el("span", { class: "stu-main" }, el("b", {}, st.full_name),
           el("small", {}, [words(st.education_level), words(st.home_area)].filter(Boolean).join(" · ")),
           el("span", { class: "chips" }, (st.skills || []).slice(0, 3).map((x) => el("span", {}, words(x))))),
@@ -830,6 +944,7 @@ const views = {
         (st.endorsements || []).length ? el("span", { class: "stu-endorse" }, "★ Endorsed by ", st.endorsements.map((e) => e.ambassador_first_name).join(", ")) : null,
         el("span", { class: "stu-go" }, "View profile →"));
     })) : el("p", { class: "muted" }, "No students match.");
+    setTimeout(() => { if (grid.isConnected) grid.querySelector?.(".stu-card")?.click(); }, 50);   // show the first profile
     // filters: chip groups that apply straight away, kept when the page redraws
     const q = new URLSearchParams(query.replace(/^&/, ""));
     const state = { skills: (q.get("skills") || "").split(",").filter(Boolean), platforms: (q.get("platforms") || "").split(",").filter(Boolean),
@@ -861,36 +976,60 @@ const views = {
       el("div", { class: "fb-foot" }, el("span", {}, `${page.total} creator${page.total === 1 ? "" : "s"} match`),
         active ? el("button", { type: "button", class: "ghost fb-clear", onclick: () => { for (const k in state) state[k] = Array.isArray(state[k]) ? [] : ""; apply(); } }, `Clear ${active} filter${active > 1 ? "s" : ""}`) : null));
     return el("div", {}, el("h2", {}, "Find young creators"), filters,
-      el("p", { class: "tag" }, `(${page.total} creators · click one to open their profile)`), grid);
+      el("p", { class: "tag" }, `(${page.total} creators · click one to see their profile on the right)`),
+      el("div", { class: "stu-split" }, grid, pane));
   },
 
   async collabs() {
     const list = await Liwa.get(`${B}/collaborations`);
     const out = el("div", {}, el("h2", {}, "Collaborations"));
+    const STAGES = [["story_session", "Story session"], ["creating", "Creating"], ["submitted", "Work submitted"], ["approved", "Approved"]];
+    const day = (d) => d ? new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : "Not set";
+    const chip = (t, tone) => el("span", { class: "t-chip " + (tone || "") }, words(t));
+    const toneOf = (st) => ({ approved: "good", completed: "good", scheduled: "wait", submitted: "wait", creating: "wait", story_session: "wait" }[st] || "bad");
     for (const c of list) {
-      const card = el("div", { class: "card collab-card" }, el("h3", {}, `${c.gig.title_en || c.gig.title_ar} · `, studentLink(c.student.id || c.student_id, c.student.full_name), ` · ${c.status}`),
-        el("p", { class: "muted" }, `Creator code: ${c.creator_code || "-"}${c.student.is_minor ? " · student is under 18" : ""}`));
-      const publicLabel = (s) => s.status !== "completed" ? "" : !s.shared_publicly ? "Not shared by student"
-        : s.hidden_by_business_at ? "Hidden" : "On your page";
-      card.append(el("strong", {}, "Story sessions"), table(c.story_sessions.map((s) => ({ ...s, public_story: publicLabel(s) })),
-        ["scheduled_at", "location_text", "is_public_location", "supervisor_name", "status", "notes_en", "heritage_topics", "public_story"], (s) =>
-          s.status === "scheduled" ? [
-            button("Confirm it happened", async () => { await Liwa.patch(`${B}/story-sessions/${s.id}`, { action: "confirm" }); go("collabs"); }),
-            button("Cancel", async () => { await Liwa.patch(`${B}/story-sessions/${s.id}`, { action: "cancel" }); go("collabs"); }, "danger")]
-          : s.status === "completed" && s.shared_publicly ? [
-            s.hidden_by_business_at
-              ? button("Show on my page", async () => { await Liwa.patch(`${B}/story-sessions/${s.id}`, { action: "show_story" }); go("collabs"); })
-              : button("Hide from public", async () => { await Liwa.patch(`${B}/story-sessions/${s.id}`, { action: "hide_story" }); go("collabs"); }, "secondary")]
-          : []));
-      card.append(el("strong", {}, "Deliverables"), table(c.deliverables, ["platform", "post_url", "caption", "status", "feedback"], (d) =>
-        d.status === "submitted" ? [
+      const at = STAGES.findIndex(([k]) => k === c.status);
+      const stepper = el("ol", { class: "cl-steps" }, STAGES.map(([k, label], i) =>
+        el("li", { class: i < at ? "done" : i === at ? "now" : "" }, el("i", {}, i < at || c.status === "approved" ? "✓" : String(i + 1)), label)));
+      const publicLabel = (x) => x.status !== "completed" ? null : !x.shared_publicly ? "Not shared by the student"
+        : x.hidden_by_business_at ? "Hidden from your page" : "Shown on your page";
+      const sessions = c.story_sessions.length ? el("ul", { class: "cl-list" }, c.story_sessions.map((x) => el("li", {},
+        el("div", { class: "cl-row" }, el("b", {}, day(x.scheduled_at)), chip(x.status, toneOf(x.status))),
+        el("p", {}, `${x.location_text || "Place not set"}${x.is_public_location ? " (public place)" : ""}${x.supervisor_name ? " · Supervisor: " + x.supervisor_name : ""}`),
+        x.notes_en ? el("p", { class: "muted" }, x.notes_en) : null,
+        publicLabel(x) ? el("p", { class: "muted" }, publicLabel(x)) : null,
+        el("div", { class: "row-actions" },
+          x.status === "scheduled" ? [
+            button("Confirm it happened", async () => { await Liwa.patch(`${B}/story-sessions/${x.id}`, { action: "confirm" }); go("collabs"); }),
+            button("Cancel", async () => { await Liwa.patch(`${B}/story-sessions/${x.id}`, { action: "cancel" }); go("collabs"); }, "ghost danger")]
+          : x.status === "completed" && x.shared_publicly ? (x.hidden_by_business_at
+              ? button("Show on my page", async () => { await Liwa.patch(`${B}/story-sessions/${x.id}`, { action: "show_story" }); go("collabs"); })
+              : button("Hide from public", async () => { await Liwa.patch(`${B}/story-sessions/${x.id}`, { action: "hide_story" }); go("collabs"); }, "ghost")) : null))))
+        : el("p", { class: "muted" }, "No story session booked yet.");
+      const work = c.deliverables.length ? el("ul", { class: "cl-list" }, c.deliverables.map((d) => el("li", {},
+        el("div", { class: "cl-row" }, el("b", {}, words(d.platform)), chip(d.status, toneOf(d.status))),
+        d.post_url ? el("a", { href: d.post_url, target: "_blank", rel: "noopener noreferrer", class: "cl-link" }, "Open the post ↗") : null,
+        d.caption ? el("p", {}, d.caption) : null,
+        d.feedback ? el("p", { class: "muted" }, `Your feedback: ${d.feedback}`) : null,
+        d.status === "submitted" ? el("div", { class: "row-actions" },
           button("Approve", async () => { await Liwa.patch(`${B}/deliverables/${d.id}`, { status: "approved" }); go("collabs"); }),
-          button("Request changes", async () => { await Liwa.patch(`${B}/deliverables/${d.id}`, { status: "changes_requested", feedback: ask("Feedback") }); go("collabs"); })] : []));
-      if (c.status === "approved" && !c.my_rating) {
-        card.append(button("Rate student", async () => {
-          await Liwa.post(`${B}/collaborations/${c.id}/ratings`, { stars: Number(ask("Stars 1-5", "5")), comment: ask("Comment") }); go("collabs"); }));
-      }
-      out.append(card);
+          button("Request changes", async () => { await Liwa.patch(`${B}/deliverables/${d.id}`, { status: "changes_requested", feedback: ask("Feedback") }); go("collabs"); }, "ghost")) : null)))
+        : el("p", { class: "muted" }, "Nothing submitted yet.");
+      out.append(el("article", { class: "card collab-card cl" },
+        el("header", { class: "cl-head" },
+          el("span", { class: "cl-av" }, (c.student.full_name || "?").charAt(0)),
+          el("div", {}, el("p", { class: "tag" }, "(gig)"), el("h3", {}, c.gig.title_en || c.gig.title_ar),
+            el("p", { class: "cl-who" }, "with ", studentLink(c.student.id || c.student_id, c.student.full_name), c.student.is_minor ? el("span", { class: "cl-minor" }, "under 18") : null)),
+          chip(c.status, toneOf(c.status))),
+        stepper,
+        el("dl", { class: "cl-facts" }, el("div", {}, el("dt", {}, "Creator code"), el("dd", {}, c.creator_code || "—")),
+          el("div", {}, el("dt", {}, "Story sessions"), el("dd", {}, String(c.story_sessions.length))),
+          el("div", {}, el("dt", {}, "Pieces of work"), el("dd", {}, String(c.deliverables.length)))),
+        el("div", { class: "cl-cols" },
+          el("section", {}, el("h4", {}, "Story session"), sessions),
+          el("section", {}, el("h4", {}, "Their work"), work)),
+        c.status === "approved" && !c.my_rating ? el("div", { class: "row-actions" }, button("Rate this student", async () => {
+          await Liwa.post(`${B}/collaborations/${c.id}/ratings`, { stars: Number(ask("Stars 1-5", "5")), comment: ask("Comment") }); go("collabs"); })) : null));
     }
     if (!list.length) out.append(el("p", { class: "muted" }, "No collaborations yet."));
     return out;
@@ -930,6 +1069,7 @@ const views = {
     // ---- calendar: a month grid with the events laid on their days, an agenda beside it, details below ----
     const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
     const key = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const key2 = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const dated = list.filter((e) => e.starts_at).map((e) => ({ e, d: new Date(e.starts_at) })).sort((x, y) => x.d - y.d);
     const byDay = {};
     for (const x of dated) (byDay[key(x.d)] = byDay[key(x.d)] || []).push(x);
@@ -951,26 +1091,26 @@ const views = {
       const d = e.starts_at ? new Date(e.starts_at) : null, end = e.ends_at ? new Date(e.ends_at) : null;
       detail.replaceChildren(el("article", { class: "ev-card" },
         (() => { const im = el("div", { class: "ev-img" }, el("span", { class: "ev-status s-" + e.status }, words(e.status)));
-          im.style.backgroundImage = `url("${EVENT_PIC[e.type] || pic(0)}")`; return im; })(),
+          im.style.backgroundImage = `url("${EVENT_REAL[e.type] || pic(0)}")`; return im; })(),
         el("div", { class: "ev-body" },
-          el("div", { class: "ev-date" }, el("b", {}, d ? pad(d.getDate()) : "--"),
-            el("span", {}, d ? d.toLocaleDateString([], { month: "long" }) : "date to be set", el("small", {}, d ? d.toLocaleDateString([], { weekday: "long" }) : ""))),
           el("p", { class: "tag" }, `(${words(e.type)}${e.area ? " · " + words(e.area) : ""})`),
-          el("h3", {}, e.title_en || e.title_ar),
-          el("div", { class: "facts" },
-            el("span", {}, el("i", {}, "time"), d ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (end ? " – " + end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "") : "—"),
-            el("span", {}, el("i", {}, "places"), fmt(e.capacity) || "—"),
-            el("span", {}, el("i", {}, "price"), `${fmt(e.base_price_aed) || "0"} AED`),
-            el("span", {}, el("i", {}, "volunteers"), fmt(e.volunteer_slots) || "0")),
+          el("h3", { class: "ev-title" }, e.title_en || e.title_ar),
+          el("p", { class: "ev-when" }, d ? d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Date to be set",
+            d ? el("span", {}, " · " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (end ? " – " + end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "")) : null),
           e.description_en ? el("p", { class: "ev-desc" }, e.description_en) : null,
-          el("dl", { class: "ev-more" }, [
-            ["Where", [e.location_text, words(e.area)].filter(Boolean).join(" · ")],
-            ["Interests", (e.interests || []).map(words).join(", ")],
-            ["Ages", e.min_age ? `${e.min_age} and over` : "All ages"],
-            ["Family friendly", e.family_friendly ? "Yes" : "No"],
-            ["Passport stamp", e.gives_stamp ? "Yes, visitors get a stamp" : "No"],
-            ["Accessibility", e.accessibility_notes_en],
-          ].filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)))),
+          el("h4", { class: "ev-h" }, "At a glance"),
+          el("dl", { class: "ev-grid" }, [
+            ["Places", fmt(e.capacity) || "—"], ["Price", Number(e.base_price_aed) ? `${fmt(e.base_price_aed)} AED` : "Free"],
+            ["Volunteers needed", fmt(e.volunteer_slots) || "0"], ["Ages", e.min_age ? `${e.min_age}+` : "All ages"],
+          ].map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)))),
+          el("h4", { class: "ev-h" }, "Details for visitors"),
+          el("ul", { class: "ev-list" }, [
+            ["", "Where", [e.location_text, words(e.area)].filter(Boolean).join(" · ") || "Not set"],
+            ["", "Good for", (e.interests || []).map(words).join(", ") || "Everyone"],
+            ["", "Family friendly", e.family_friendly ? "Yes" : "No"],
+            ["", "Passport stamp", e.gives_stamp ? "Yes, visitors collect a stamp" : "No stamp"],
+            ["", "Accessibility", e.accessibility_notes_en || "No notes"],
+          ].map(([, k, v]) => el("li", {}, el("div", {}, el("b", {}, k), el("span", {}, v))))),
           e.rejection_note ? el("p", { class: "ev-note" }, "Organiser note: " + e.rejection_note) : null,
           el("div", { class: "row-actions" }, actions(e)))));
       paint();
@@ -979,7 +1119,7 @@ const views = {
     function paint() {
       title.replaceChildren(
         el("button", { type: "button", class: "ghost round", "aria-label": "Previous month", onclick: () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); paint(); } }, "←"),
-        el("h3", {}, el("b", {}, month.toLocaleDateString([], { month: "long" })), " ", month.getFullYear()),
+        el("h3", {}, el("i", { class: "cal-yr" }, String(month.getFullYear())), el("b", {}, month.toLocaleDateString([], { month: "long" })), el("i", { class: "cal-yr" }, String(month.getFullYear()))),
         el("button", { type: "button", class: "ghost round", "aria-label": "Next month", onclick: () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); paint(); } }, "→"));
       const first = (month.getDay() + 6) % 7, days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
       const cells = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((w) => el("span", { class: "cal-wd" }, w));
@@ -990,16 +1130,21 @@ const views = {
                                                   + (evs.some((x) => x.e === chosen) ? " sel" : "") }, el("span", { class: "n" }, n));
         if (evs.length) {
           c.style.setProperty("--pic", `url("${EVENT_PIC[evs[0].e.type] || pic(n)}")`);
-          c.append(el("span", { class: "cal-ev" }, evs[0].e.title_en || evs[0].e.title_ar), evs.length > 1 ? el("span", { class: "more" }, `+${evs.length - 1}`) : null);
+          c.append(el("span", { class: "cal-ev" }, evs[0].e.title_en || evs[0].e.title_ar), ...(evs.length > 1 ? [el("span", { class: "more" }, `+${evs.length - 1}`)] : []));
           c.addEventListener("click", () => showDetail(evs[0].e));
-        } else c.disabled = true;
+        } else c.addEventListener("click", () => { chosen = null; panel.replaceChildren();
+          detail.replaceChildren(el("div", { class: "ev-empty" }, el("p", { class: "tag" }, "(" + d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ")"),
+            el("h3", {}, "Nothing on this day"), el("p", { class: "muted" }, "No events are planned for this date. You can add one with the form below."),
+            button("Plan an event on this day", () => { const i = document.querySelector('input[name="starts_at"]');
+              if (i) { i.value = `${key2(d)}T10:00`; i.dispatchEvent(new Event("input", { bubbles: true })); i.scrollIntoView({ behavior: "smooth", block: "center" }); } })));
+          grid.querySelectorAll(".cal-cell.sel").forEach((x) => x.classList.remove("sel")); c.classList.add("sel"); });
         cells.push(c);
       }
       grid.replaceChildren(...cells);
-      agenda.replaceChildren(el("p", { class: "tag" }, "(all events)"), ...(dated.length ? dated.map(({ e, d }) =>
+      agenda.replaceChildren(el("p", { class: "tag" }, "(all events · latest first)"), ...(dated.length ? [...dated].reverse().map(({ e, d }) =>
         el("button", { type: "button", class: "ag-item" + (e === chosen ? " sel" : "") + (d < today ? " past" : ""),
                        onclick: () => { month = new Date(d.getFullYear(), d.getMonth(), 1); showDetail(e); } },
-          el("span", { class: "ag-d" }, el("b", {}, pad(d.getDate())), d.toLocaleDateString([], { month: "short" })),
+          el("span", { class: "ag-d" }, el("b", {}, pad(d.getDate())), `${d.toLocaleDateString([], { month: "short" })} ${d.getFullYear()}`),
           el("span", { class: "ag-t" }, e.title_en || e.title_ar, el("small", {}, `${words(e.type)} · ${words(e.status)}`)),
           el("i", { class: "dot s-" + e.status }))) : [el("p", { class: "muted" }, "No events yet.")]),
         ...list.filter((e) => !e.starts_at).map((e) => el("button", { type: "button", class: "ag-item", onclick: () => showDetail(e) },
@@ -1041,11 +1186,10 @@ const views = {
               hint: "Young people from the region can help host, guide or document it." },
             { name: "gives_stamp", label: "Gives a passport stamp", type: "switch", value: true, hint: "Visitors collect a festival stamp for coming." }] },
         ],
-        preview: (v) => previewCard({ img: EVENT_PIC[v.type] || pic(3), tag: `(${words(v.type || "event")} · ${words(v.area || "al dhafra")})`,
+        preview: (v) => previewCard({ img: EVENT_REAL[v.type] || "/img/products/sunrise-dune-walk.jpg", tag: `(${words(v.type || "event")} · ${words(v.area || "al dhafra")})`,
           title: v.title_en || "Your event's title", text: v.description_en || "The description appears here.",
           facts: [["When", v.starts_at ? when(v.starts_at) : "Not set"], ["Places", v.capacity ?? "—"],
                   ["Price", v.base_price_aed ? `${fmt(v.base_price_aed)} AED` : "Free"], ["Stamp", v.gives_stamp ? "Yes" : "No"]] }),
-        tips: ["Give a meeting point visitors can find.", "Say what to wear or bring in the description.", "Events with a stamp draw more visitors."],
         onSubmit: async (d) => {
           if (new Date(d.ends_at) <= new Date(d.starts_at)) { flash("The end must be after the start.", true); return; }
           d.duration_minutes ??= Math.round((new Date(d.ends_at) - new Date(d.starts_at)) / 60000);
@@ -1060,6 +1204,7 @@ const views = {
 
   async internships() {
     const list = await Liwa.get(`${B}/internships`);
+    const pls = await Promise.all(list.map((i) => ["open", "closed"].includes(i.status) ? Liwa.get(`${B}/internships/${i.id}/placements`).catch(() => []) : []));
     const TRACK_PIC = { documenting: "/img/ch-stories.jpg", marketing: "/img/ch-crafts.jpg", guiding: "/img/ch-desert.jpg",
                         hosting: "/img/ch-festival.jpg", operations: "/img/ch-farms.jpg" };
     const panel = el("div", { class: "intern-detail" });
@@ -1091,8 +1236,21 @@ const views = {
       panel.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     const open = list.filter((i) => i.status === "open");
-    const cards = list.map((i) => el("article", { class: "intern-card" },
-      el("div", { class: "ic-pic" }, el("img", { src: TRACK_PIC[i.track] || pic(0), alt: "", loading: "lazy" }),
+    // applicants beside each internship, like the gigs page
+    const applicantsBox = (i, rows) => el("div", { class: "gg-apps" },
+      el("h4", {}, "Applicants ", el("span", { class: "dz-count" }, String(rows.length))),
+      rows.length ? el("ul", {}, rows.map((p) => el("li", { class: "gg-app" },
+        el("span", { class: "gg-av" }, (p.student.full_name || "?").charAt(0)),
+        el("span", { class: "gg-who" }, studentLink(p.student.id || p.student_id, p.student.full_name),
+          el("small", {}, [p.student.institution_name, p.student.is_minor ? "under 18" : null, p.hours_verified ? `${p.hours_verified} h verified` : null].filter(Boolean).join(" · ")),
+          p.message ? el("q", {}, p.message) : null),
+        el("span", { class: "gg-act" }, el("span", { class: "t-chip " + ({ active: "good", completed: "good", applied: "wait" }[p.status] || "bad") }, words(p.status)),
+          p.status === "applied" ? [
+            button("Accept", async () => { await Liwa.patch(`${B}/internship-placements/${p.id}`, { decision: "accept" }); flash("Accepted"); go("internships"); }),
+            button("Reject", async () => { await Liwa.patch(`${B}/internship-placements/${p.id}`, { decision: "reject" }); go("internships"); }, "ghost danger")] : null))))
+        : el("p", { class: "muted" }, ["open", "closed"].includes(i.status) ? "No one has applied yet." : "Students can apply once the organisers approve it."));
+    const cards = list.map((i, n) => el("div", { class: "ic-row" }, el("article", { class: "intern-card" },
+      el("div", { class: "ic-pic" }, el("img", { src: realPic(i.title_en, n), alt: "", loading: "lazy" }),
         el("span", { class: "ic-status s-" + i.status }, words(i.status))),
       el("div", { class: "ic-body" },
         el("p", { class: "tag" }, `(${words(i.track)} · ${words(i.area)})`),
@@ -1107,17 +1265,16 @@ const views = {
         el("div", { class: "ic-actions" },
           ["draft", "rejected"].includes(i.status) ? button("Submit for approval", async () => { await Liwa.post(`${B}/internships/${i.id}/submit`); flash("Sent to the organisers"); go("internships"); }) : null,
           ["open", "closed"].includes(i.status) ? button("Applicants & interns", () => showPlacements(i)) : null,
-          i.status === "open" ? button("Close", async () => { await Liwa.post(`${B}/internships/${i.id}/close`); go("internships"); }, "secondary") : null))));
+          i.status === "open" ? button("Close", async () => { await Liwa.post(`${B}/internships/${i.id}/close`); go("internships"); }, "secondary") : null))), applicantsBox(i, pls[n])));
     const tile = (n, label, accent) => el("div", { class: "stat-tile" + (accent ? " accent" : "") }, el("b", {}, pad(n)), el("span", {}, label));
     return el("div", {},
-      el("p", { class: "intern-lede" }, "Offer young people from Al Dhafra a placement: documenting, marketing, guiding, hosting or running things. "
-        + "The organisers approve each internship and decide who funds the stipend (often the festival committee)."),
+      el("h2", {}, "Internships"),
       el("div", { class: "stat-row" },
         tile(open.length, "open internships", true),
         tile(list.reduce((t, i) => t + (i.applicants || 0), 0), "applicants"),
         tile(open.reduce((t, i) => t + (i.seats_left || 0), 0), "places left"),
         tile(list.filter((i) => i.status === "pending" || i.status === "draft").length, "waiting to go live")),
-      list.length ? el("div", { class: "intern-grid" }, cards) : el("p", { class: "muted" }, "No internships yet. Create your first one below."),
+      list.length ? el("div", { class: "ic-list" }, cards) : el("p", { class: "muted" }, "No internships yet. Create your first one below."),
       panel,
       el("h2", {}, "New internship (draft)"),
       stepForm({
@@ -1142,11 +1299,10 @@ const views = {
             { name: "funding_requested", label: "Who should fund the stipend?", type: "choice", value: "committee", required: true,
               options: [["committee", "Festival committee"], ["business", "Our business"], ["other", "Other"]] }] },
         ],
-        preview: (v) => previewCard({ img: TRACK_PIC[v.track] || pic(1), tag: `(${words(v.track || "internship")} · ${words(v.area || "al dhafra")})`,
+        preview: (v) => previewCard({ img: realPic(v.title_en, 2), tag: `(${words(v.track || "internship")} · ${words(v.area || "al dhafra")})`,
           title: v.title_en || "Your internship's title", text: v.description_en || "What the intern will do appears here.",
           facts: [["Dates", v.starts_on ? `${day(v.starts_on)} – ${day(v.ends_on)}` : "Not set"], ["Hours", v.hours_per_week ? `${v.hours_per_week} a week` : "—"],
                   ["Places", v.seats ?? 1], ["Stipend", `${fmt(v.stipend_aed || 0)} AED`]] }),
-        tips: ["Be specific about what they'll learn.", "Name a real supervisor.", "Short, regular hours suit students."],
         onSubmit: async (d) => { await Liwa.post(`${B}/internships`, d); flash("Draft created. Submit it for approval."); go("internships"); },
       }));
   },
@@ -1183,32 +1339,27 @@ const views = {
     const st = stats.stamps_per_day || [], od = stats.orders_per_day || [], bc = stats.by_creator_code || [], ev = stats.events || [];
     const bestStamp = top(st, "stamps"), bestOrder = top(od, "orders"), topCode = top(bc, "revenue_aed");
     const totalStamps = sum(st, "stamps"), totalOrders = sum(od, "orders");
+    const FOLLOW = el("section", { class: "chart" }, el("div", { class: "chart-head" }, el("div", {}, el("p", { class: "tag" }, "(this edition)"), el("h3", { class: "chart-title" }, "Followers, stamps and orders"))),
+        columns([{ label: "Followers", value: n(stats.followers_total), color: CHART_COLORS[0] }, { label: "Gained in these dates", value: n(stats.followers_gained), color: CHART_COLORS[1] },
+               { label: "Stamps given", value: totalStamps, color: CHART_COLORS[2] }, { label: "Orders", value: totalOrders, color: CHART_COLORS[3] }]));
+    const DATES = el("div", { class: "dz-sheet green" }, el("h3", {}, "Dates"), filter);
     return el("div", { class: "dz dz-pay" },
       el("div", { class: "dz-top" }, el("div", {}, el("p", { class: "dz-kicker" }, range), el("h2", { class: "dz-title" }, "Results"))),
-      ...(await views.glance()),
-      el("section", { class: "chart" }, el("div", { class: "chart-head" }, el("div", {}, el("p", { class: "tag" }, "(this edition)"), el("h3", { class: "chart-title" }, "Followers, stamps and orders"))),
-        columns([{ label: "Followers", value: n(stats.followers_total), color: CHART_COLORS[0] }, { label: "Gained in these dates", value: n(stats.followers_gained), color: CHART_COLORS[1] },
-               { label: "Stamps given", value: totalStamps, color: CHART_COLORS[2] }, { label: "Orders", value: totalOrders, color: CHART_COLORS[3] }])),
-      el("div", { class: "dz-sheet green" }, el("h3", {}, "Dates"), filter),
-      el("div", { class: "dz-split" },
+      ...(await (async () => { const [g, oc] = await views.glance(); return [el("div", { class: "ov-row ov-top" }, g, FOLLOW), DATES, oc]; })()),
+      el("div", { class: "ov-row" },
         section("Stamps per day", "", [["Stamps", totalStamps], ["A day on average", st.length ? (totalStamps / st.length).toFixed(1) : 0],
           ["Busiest day", bestStamp ? dayName(bestStamp.day) : "—", bestStamp ? `${bestStamp.stamps} stamps` : null]], st, ["day", "stamps"],
           el("div", {}, lineChart(st, "stamps", CHART_COLORS[0], "Stamps per day"), el("p", { class: "rs-note" }, el("span", {}, "Stamps: "), el("b", {}, String(totalStamps)), " · ", el("span", {}, "A day on average: "), el("b", {}, st.length ? (totalStamps / st.length).toFixed(1) : "0")))),
-        section("Orders per day", "", [["Orders", totalOrders], ["Confirmed", sum(od, "confirmed")],
-          ["Revenue (AED)", money(sum(od, "revenue_aed"))], ["Busiest day", bestOrder ? dayName(bestOrder.day) : "—", bestOrder ? `${bestOrder.orders} orders` : null]],
-          od, ["day", "orders", "confirmed", "revenue_aed"],
-          el("div", {}, pieChart([{ label: "Confirmed", value: sum(od, "confirmed"), color: CHART_COLORS[2] }, { label: "Not confirmed", value: Math.max(0, totalOrders - sum(od, "confirmed")), color: CHART_COLORS[0] }]),
-            el("p", { class: "rs-note" }, el("span", {}, "Orders: "), el("b", {}, String(totalOrders)), " · ", el("span", {}, "Revenue (AED): "), el("b", {}, money(sum(od, "revenue_aed"))))))),
       section("Sales by creator code", "purple", [["Codes", bc.length], ["Orders through codes", sum(bc, "orders")],
         ["Revenue (AED)", money(sum(bc, "revenue_aed"))], ["Top code", topCode && n(topCode.revenue_aed) ? topCode.code : "—"]], bc, ["code", "orders", "revenue_aed"],
         bc.length ? el("div", {}, pieChart(bc.map((r, i) => ({ label: r.code, value: n(r.revenue_aed), display: `${money(r.revenue_aed)} AED · ${n(r.orders)} orders`, color: CHART_COLORS[i % CHART_COLORS.length] }))),
-          el("p", { class: "rs-note" }, el("span", {}, "Codes: "), el("b", {}, String(bc.length)), " · ", el("span", {}, "Revenue (AED): "), el("b", {}, money(sum(bc, "revenue_aed"))))) : null),
-      section("Your events", "", [["Events", ev.length], ["Bookings", sum(ev, "bookings")], ["Guests", sum(ev, "guests")], ["Checked in", sum(ev, "checked_in")]],
+          el("p", { class: "rs-note" }, el("span", {}, "Codes: "), el("b", {}, String(bc.length)), " · ", el("span", {}, "Revenue (AED): "), el("b", {}, money(sum(bc, "revenue_aed"))))) : null)),
+      el("div", { class: "ov-row" }, section("Your events", "", [["Events", ev.length], ["Bookings", sum(ev, "bookings")], ["Guests", sum(ev, "guests")], ["Checked in", sum(ev, "checked_in")]],
         ev, ["title_en", "starts_at", "status", "bookings", "guests", "checked_in"],
         columns([["Events", ev.length], ["Bookings", sum(ev, "bookings")], ["Guests", sum(ev, "guests")], ["Checked in", sum(ev, "checked_in")]].map(([label, value], i) => ({ label, value, color: CHART_COLORS[i] })))),
       section("Creator codes", "purple", [["Codes", codes.length], ["Visits", sum(codes, "visits")], ["Confirmed orders", sum(codes, "confirmed_orders")],
         ["Commission (AED)", money(sum(codes, "commission_aed"))]], codes,
-        ["code", "student_name", "commission_percent", "visits", "confirmed_orders", "revenue_aed", "commission_aed"]));
+        ["code", "student_name", "commission_percent", "visits", "confirmed_orders", "revenue_aed", "commission_aed"])));
   },
 
   async earnings() {

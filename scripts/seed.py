@@ -745,6 +745,29 @@ def seed_youth(db, S, businesses) -> None:
     db.add_all([harvest, guide, sadu_mkt, hosting])
     db.flush()
 
+    # More for the main demo farm: 3 gigs in all and 2 finished collaborations.
+    for ten, tar, semail, gstatus, cstatus, days_ago in [
+        ("Fresh herbs garden tour", "جولة في حديقة الأعشاب", "stu09@liwa.test", "completed", "approved", 25),
+        ("Farm breakfast reel", "ريل فطور المزرعة", "", "open", None, 0),
+    ]:
+        g = Gig(business_id=farm.id, title_en=ten, title_ar=tar, brief_en=f"Tell the story of {farm.name_en}.",
+                brief_ar=f"احكِ قصة {farm.name_ar}.", deliverables=_gig_deliverables(ten), skills_needed=_gig_skills(ten),
+                fee_aed=Decimal("350"), commission_percent=Decimal("8"), status=gstatus,
+                deadline=NOW + timedelta(days=21), requires_story_session=True)
+        db.add(g)
+        db.flush()
+        if not semail:
+            continue
+        s = S[semail]
+        db.add(GigApplication(gig_id=g.id, student_id=s.id, initiated_by="business", message="Happy to film this!", status="accepted"))
+        c = Collaboration(gig_id=g.id, business_id=farm.id, student_id=s.id, status=cstatus, approved_at=NOW - timedelta(days=days_ago))
+        db.add(c)
+        db.flush()
+        db.add(CreatorCode(code=make_code_string(s, farm), student_id=s.id, business_id=farm.id, collaboration_id=c.id,
+                           commission_percent=g.commission_percent))
+        db.add(MessageThread(collaboration_id=c.id, business_user_id=farm.user_id, student_user_id=s.user_id))
+    db.flush()
+
     # Sara (16, Liwa) is interning now: some hours verified, the latest waiting for the farm.
     sara = InternshipPlacement(internship_id=harvest.id, student_id=S["minor@liwa.test"].id, status="active",
                                message="My grandmother grew dates. I'd love to record how we harvest.",

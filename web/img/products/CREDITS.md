@@ -1,0 +1,46 @@
+# Product photos
+
+Demo photos for the shops' products, from Wikimedia Commons, resized. Each keeps its licence:
+
+- Balaleet: [Balaleet 2019.jpg](https://commons.wikimedia.org/wiki/File:Balaleet_2019.jpg) by Droodkin, CC BY-SA 4.0
+- Birdwatching morning: [Young birdwatchers.jpg](https://commons.wikimedia.org/wiki/File:Young_birdwatchers.jpg) by Nick Moyes, CC BY-SA 4.0
+- Camel milk 1L: [Верблюжье молоко (cropped).jpg](https://commons.wikimedia.org/wiki/File:%D0%92%D0%B5%D1%80%D0%B1%D0%BB%D1%8E%D0%B6%D1%8C%D0%B5_%D0%BC%D0%BE%D0%BB%D0%BE%D0%BA%D0%BE_(cropped).jpg) by Игнатьев Игорь, CC BY-SA 4.0
+- Camel milk chocolate: [Rocky Mountain chocolates.jpg](https://commons.wikimedia.org/wiki/File:Rocky_Mountain_chocolates.jpg) by Wilfredo Rodríguez (Wilfredor), CC0
+- Camel milk soap: [Handmade soap cropped and simplified.jpg](https://commons.wikimedia.org/wiki/File:Handmade_soap_cropped_and_simplified.jpg) by Malene Thyssen, simplified by HLHJ, CC BY 2.5
+- Chebab pancakes x6: [Foodiesfeed.com pouring-honey-on-pancakes-with-walnuts.jpg](https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg) by Mae Mu, CC0
+- Date maamoul x12: [كعك ومعمول.jpg](https://commons.wikimedia.org/wiki/File:%D9%83%D8%B9%D9%83_%D9%88%D9%85%D8%B9%D9%85%D9%88%D9%84.jpg) by Fjmustak, CC BY-SA 4.0
+- Date paste: [Date paste 1.jpg](https://commons.wikimedia.org/wiki/File:Date_paste_1.jpg) by مصطفى ملو, CC BY-SA 4.0
+- Date syrup: [Rub-libyan-syrup.JPG](https://commons.wikimedia.org/wiki/File:Rub-libyan-syrup.JPG) by w:en:User:Hakeem.gadi, CC BY-SA 3.0
+- Dhow model making: [Sur-Dhow yard (22).JPG](https://commons.wikimedia.org/wiki/File:Sur-Dhow_yard_(22).JPG) by Ji-Elle, CC BY-SA 3.0
+- Farm eggs x30: [6-Pack-Chicken-Eggs.jpg](https://commons.wikimedia.org/wiki/File:6-Pack-Chicken-Eggs.jpg) by Evan-Amos, Public domain
+- Fresh herbs bundle: [Fresh Herbs (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Fresh_Herbs_(Unsplash).jpg) by Thomas Rehehäuser trehehaeuser, CC0
+- Fresh rutab 500g: [Mazafati dates – whole, halved and seed, a variety type of fresh (soft) dates, famously known as "Bam Dates", grown in area of area (Bam city) Kerman province, Iran, 1.jpg](https://commons.wikimedia.org/wiki/File:Mazafati_dates_%E2%80%93_whole,_halved_and_seed,_a_variety_type_of_fresh_(soft)_dates,_famously_known_as_%22Bam_Dates%22,_grown_in_area_of_area_(Bam_city)_Kerman_province,_Iran,_1.jpg) by Billjones94, CC BY-SA 4.0
+- Goat cheese: [Goat cheese with thymus.JPG](https://commons.wikimedia.org/wiki/File:Goat_cheese_with_thymus.JPG) by M0tty, CC BY-SA 3.0
+- Harees family pot: [Armenian Harisa.JPG](https://commons.wikimedia.org/wiki/File:Armenian_Harisa.JPG) by Ketone16, CC BY-SA 4.0
+- Honey comb: [Honey comb.jpg](https://commons.wikimedia.org/wiki/File:Honey_comb.jpg) by Merdal at Turkish Wikipedia, CC BY-SA 3.0
+- Laban: [Buttermilk-(right)-and-Milk-(left).jpg](https://commons.wikimedia.org/wiki/File:Buttermilk-(right)-and-Milk-(left).jpg) by Ukko-wc, CC BY-SA 3.0
+- Lulu dates 1kg: [Bowl of Dates.jpg](https://commons.wikimedia.org/wiki/File:Bowl_of_Dates.jpg) by Lebron jay, CC BY-SA 4.0
+- Luqaimat box: [Lokma Galata Bridge.JPG](https://commons.wikimedia.org/wiki/File:Lokma_Galata_Bridge.JPG) by Benreis, CC BY 3.0
+- Mini loom kit: [Small vertical weaving loom in Goris.jpg](https://commons.wikimedia.org/wiki/File:Small_vertical_weaving_loom_in_Goris.jpg) by Արարատ Թրվանց, CC BY-SA 4.0
+- Palm frond basket: [Basket, palm leaf strips, Karajá - AMNH - DSC06162.JPG](https://commons.wikimedia.org/wiki/File:Basket,_palm_leaf_strips,_Karaj%C3%A1_-_AMNH_-_DSC06162.JPG) by Daderot, CC0
+- Pearl diving story session: [Pearl Fishing, Margarita Island, Venezuela, 1560s-1570s.jpg](https://commons.wikimedia.org/wiki/File:Pearl_Fishing,_Margarita_Island,_Venezuela,_1560s-1570s.jpg) by Unknown authorUnknown author, Public domain
+- Pearl opening: [Black lipped oyster with natural pearl, Robert Wan Pearl Museum.JPG](https://commons.wikimedia.org/wiki/File:Black_lipped_oyster_with_natural_pearl,_Robert_Wan_Pearl_Museum.JPG) by Wmpearl, CC0
+- Photography trip: [Liwa Desert Dune.jpg](https://commons.wikimedia.org/wiki/File:Liwa_Desert_Dune.jpg) by JSPhotography2016, CC BY-SA 4.0
+- Pottery class: [Pottery at the Chokhi Dhani Resort Panchkula 25.jpg](https://commons.wikimedia.org/wiki/File:Pottery_at_the_Chokhi_Dhani_Resort_Panchkula_25.jpg) by Kritzolina, CC BY-SA 4.0
+- Private family tour: [Liwa Oasis - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Liwa_Oasis_-_panoramio.jpg) by Xiaotong Gao, CC BY-SA 3.0
+- Regag bread x5: [Indian Naan.jpg](https://commons.wikimedia.org/wiki/File:Indian_Naan.jpg) by Burkhard Mücke, CC BY-SA 4.0
+- Sadu coaster set: [Tibetan wool rug with Gau (amulet) design, woven about 1900.jpg](https://commons.wikimedia.org/wiki/File:Tibetan_wool_rug_with_Gau_(amulet)_design,_woven_about_1900.jpg) by Teregath, CC BY-SA 3.0
+- Sadu weaving class: [Bedouin woman weaving.jpg](https://commons.wikimedia.org/wiki/File:Bedouin_woman_weaving.jpg) by Danny-w, CC BY-SA 3.0
+- Saffron tea mix: [Tea with saffron rock sugar on a carpet in Iraqi Kurdistan.jpg](https://commons.wikimedia.org/wiki/File:Tea_with_saffron_rock_sugar_on_a_carpet_in_Iraqi_Kurdistan.jpg) by Frodlekis, CC BY 4.0
+- Salt flats tour: [Sabkha near El Maraqi, Siwa.JPG](https://commons.wikimedia.org/wiki/File:Sabkha_near_El_Maraqi,_Siwa.JPG) by Michael Hermann, CC BY-SA 4.0
+- Samar honey 250g: [Three French monofloral honey jars.jpg](https://commons.wikimedia.org/wiki/File:Three_French_monofloral_honey_jars.jpg) by Hayden Soloviev, CC BY 4.0
+- Seasonal vegetable box: [Beetroots in a basket.jpg](https://commons.wikimedia.org/wiki/File:Beetroots_in_a_basket.jpg) by W.carter, CC BY-SA 4.0
+- Sidr honey 500g: [Runny hunny.jpg](https://commons.wikimedia.org/wiki/File:Runny_hunny.jpg) by Scott Bauer, USDA ARS, Public domain
+- Stuffed dates gift box: [Stuffed dates.jpg](https://commons.wikimedia.org/wiki/File:Stuffed_dates.jpg) by Joy, CC BY 2.0
+- Sunrise dune walk: [006 Dune 45 in Sossusvlei at sunrise Photo by Giles Laurent.jpg](https://commons.wikimedia.org/wiki/File:006_Dune_45_in_Sossusvlei_at_sunrise_Photo_by_Giles_Laurent.jpg) by Giles Laurent, CC BY-SA 4.0
+- Water jug (jahla): [Spouted Egyptian water jug 01.jpg](https://commons.wikimedia.org/wiki/File:Spouted_Egyptian_water_jug_01.jpg) by Photo: Joe Mabel, CC BY-SA 3.0
+- Woven wall hanging: [Woven Rug MET AR256.jpg](https://commons.wikimedia.org/wiki/File:Woven_Rug_MET_AR256.jpg) by unknown, CC0
+- Zaatar manakish: [Meat pizza.jpg](https://commons.wikimedia.org/wiki/File:Meat_pizza.jpg) by Alpha from Melbourne, Australia, CC BY-SA 2.0
+- Khalas dates 1kg: [DATES MEDJOOL.jpg](https://commons.wikimedia.org/wiki/File:DATES_MEDJOOL.jpg) by Hubert Nowacki, CC BY-SA 4.0
+- Breakfast table: [Breakfast in Île d'Orléans 072.jpg](https://commons.wikimedia.org/wiki/File:Breakfast_in_%C3%8Ele_d%27Orl%C3%A9ans_072.jpg) by Wilfredo Rodríguez (Wilfredor), CC0
+- Kitchen garden: [White House vegetable garden in October 2024.jpg](https://commons.wikimedia.org/wiki/File:White_House_vegetable_garden_in_October_2024.jpg) by Sdkb, CC BY-SA 4.0

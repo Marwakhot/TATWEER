@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "holo": {
+      "source": "design.how",
+      "sourceType": "well-known",
+      "computedHash": "11083b3a9757ac5201038244d37427fe219877751d1209e3a4cb2b150692be67"
+    }
+  }
+}
