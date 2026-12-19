@@ -28,7 +28,8 @@ def decide(internship_id: uuid.UUID, data: InternshipDecisionIn, user: User = De
            db: Session = Depends(get_db)):
     """Approve (optionally overriding who funds the stipend; defaults to what the business asked for)
     or reject with a note."""
-    return svc.internship_out(db, svc.decide(db, user, internship_id, data.decision, data.funding_source, data.note))
+    return svc.internship_out(db, svc.decide(db, user, internship_id, data.decision, data.funding_source, data.note,
+                                              data.funding_other))
 
 
 @router.get("/ambassadors")

@@ -113,46 +113,6 @@ const views = {
     if (ME.status !== "active") return onboarding();
     return boardView(); // the board is the home page: each flyer opens its section
   },
-  async _homeOld() {
-    const [apps, collabs, gigs, badges, events, items] = await Promise.all([
-      Liwa.get(`${C}/applications`), Liwa.get(`${C}/collaborations`), Liwa.get(`${C}/gigs?page_size=50`), Liwa.get(`${C}/badges`),
-      Liwa.get(`${C}/volunteering/events?page_size=50`), Liwa.get(`${C}/portfolio`)]);
-    const todo = [];
-    for (const a of apps) if (a.status === "pending" && a.initiated_by === "business")
-      todo.push([t(`${bizName(a.business)} invited you to a gig`, `${bizName(a.business)} دعاك إلى مهمة`), "gigs"]);
-    for (const c of collabs) { const n = nextFor(c); if (n) todo.push([n, "collabs"]); }
-    if (!PROFILE.skills.length || !PROFILE.platforms.length || !(PROFILE.bio_en || PROFILE.bio_ar))
-      todo.push([t("Finish your profile so businesses can find you", "أكمل ملفك لتجدك المشاريع"), "profile"]);
-
-    const score = (g) => g.skills_needed.filter((s) => PROFILE.skills.includes(s)).length;
-    const matches = gigs.items.slice().sort((a, b) => !!a.my_application_status - !!b.my_application_status || score(b) - score(a)).slice(0, 3);
-    const soon = events.items.slice().sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 4);
-    const again = () => go("home");
-    const list = (title, key, all, rows, none) => el("section", { class: "panel y-list" },
-      div("y-head", el("h2", {}, title), el("a", { class: "y-a", href: "#" + key }, all)), ...(rows.length ? rows : [p("muted", none)]));
-
-    // The banner: a jigsaw of the region's heritage with one piece missing, the student's own.
-    const hero = heritagePuzzle({ firstName: (PROFILE.full_name || "").split(/\s+/)[0] || t("Friend", "صديقي"), profileHref: "#portfolio" });
-    const activeCollabs = collabs.filter((c) => !["completed", "cancelled"].includes(c.status)).length;
-    const tile = (n, text, key, accent) => el("a", { class: "stat-tile" + (accent ? " accent" : ""), href: "#" + key },
-      el("b", {}, String(n).padStart(2, "0")), el("span", {}, text), el("i", {}, "→"));
-    const tiles = el("div", { class: "stat-row" },
-      tile(gigs.total ?? gigs.items.length, t("open gigs", "مهام متاحة"), "gigs", true),
-      tile(activeCollabs, t("active collaborations", "تعاونات جارية"), "collabs"),
-      tile(soon.length, t("upcoming events", "فعاليات قادمة"), "volunteering"),
-      tile(badges.length, t("badges earned", "أوسمة"), "heritage"));
-
-    return el("div", { class: "y-home-wrap" }, hero, tiles, div("y-home y-home-solo", stack(
-      todo.length ? el("section", { class: "panel y-next-up", "aria-label": t("Your next steps", "خطواتك التالية") }, el("ul", { class: "y-todo" }, todo.slice(0, 3).map(([text, key]) => el("li", {}, el("a", { href: "#" + key }, user(text), el("span", { class: "y-arrow", "aria-hidden": "true" }, "→")))))) : null,
-      list(t("Paid gigs", "مهام مدفوعة"), "gigs", t("See all", "عرض الكل"), matches.map((g) => div("y-item y-row", g.business.logo_url ? logo(g.business.logo_url, bizName(g.business)) : el("img", { class: "y-avatar", src: gigPic(g), alt: "" }),
-        div("y-grow", el("h3", {}, user(pick(g, "title"))), p("muted", user(bizName(g.business)), " · ", aed(g.fee_aed))),
-        g.my_application_status ? status(g.my_application_status) : button(t("Apply", "تقديم"), () => applyDialog(g, again)))),
-        t("No new gigs right now. Check back soon.", "لا توجد مهام جديدة الآن. عد قريباً.")),
-      list(t("Upcoming events", "الفعاليات القادمة"), "volunteering", t("See all", "عرض الكل"), soon.map((e) => div("y-item y-row", el("img", { class: "y-evthumb", src: evPic(e), alt: "", loading: "lazy" }), dateBox(e.starts_at),
-        div("y-grow", el("h3", {}, user(pick(e, "title"))), p("muted", label(e.area), " · ", label(e.type), " · ", t(`${num(e.duration_minutes / 60)} hours`, `${num(e.duration_minutes / 60)} ساعات`))),
-        e.my_signup_status ? status(e.my_signup_status) : button(t("Apply", "تقديم"), () => eventDialog(e, again)))),
-        t("No events right now. Check back soon.", "لا توجد فعاليات الآن. عد قريباً.")))));
-  },
 
   // ---------------------------------------------------------------- gig board, invitations, applications
   async gigs() {
@@ -501,7 +461,7 @@ const views = {
         box.value = ""; await load();
       }));
       pane.replaceChildren(div("m-head", el("h2", {}, user(pick(th, "business_name"))), p("muted", user(pick(th, "gig_title")))), log,
-        PROFILE.is_minor ? p("y-note", t("To keep you safe, phone numbers, emails and social handles are hidden.", "حفاظاً على سلامتك، تُخفى الأرقام والبريد وحسابات التواصل.")) : null, form);
+        PROFILE.is_minor ? p("y-note", t("To keep you safe, phone numbers, emails and social handles are hidden.", "حفاظاً على سلامتك، تُخفى الأرقام والبريد وحسابات التواصل.")) : "", form); // replaceChildren would print a null as "null"
       await load();
       box.focus();
     };
@@ -618,14 +578,6 @@ function medals(badges) {
   return badges.length ? div("y-medals", badges.map((b) => div("y-medal", el("i", {}, badgeIcon(b.kind)), el("span", {}, badgeName(b.kind)))))
     : p("muted", t("Finish a story session to earn your first badge.", "أكمل جلسة قصة لتحصل على وسامك الأول."));
 }
-function portfolioCard(items, badges) {
-  const fresh = !items.length && !pick(PROFILE, "bio") && !PROFILE.skills.length;
-  return el("article", { class: "y-pcard" }, div("y-cover"), div("y-pcard-in",
-    personPic(PROFILE.avatar_url, PROFILE.full_name, "big"), el("h2", {}, user(PROFILE.full_name)), whereFrom(), aboutMe(true),
-    el("h3", {}, t("Badges", "الأوسمة")), medals(badges.slice(0, 4)),
-    el("a", { class: "y-cta", href: "#portfolio" }, fresh ? t("Create my portfolio", "إنشاء معرض أعمالي") : t("View full portfolio", "عرض المعرض كاملاً"))));
-}
-
 function gigCard(g, after) {
   const days = g.deadline ? Math.ceil((new Date(g.deadline) - Date.now()) / 864e5) : null;
   return el("article", { class: "y-card y-pic" }, cardPic(gigPic(g)),
@@ -900,7 +852,7 @@ function notice(n) {
 let CURRENT = "home", turn = 0;
 
 function paintChrome() {
-  document.getElementById("sheet-back").textContent = "← " + t("Back to the board", "العودة إلى اللوحة");
+  document.getElementById("sheet-back").textContent = "✕ " + t("Close", "إغلاق");
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
   paintTopbar();
@@ -933,16 +885,16 @@ function markNav() {
 // The sections open as a sheet over the board: it unfolds from the flyer that was pressed, and folds back onto it.
 let sheetKey = null;
 const flyerBox = (key) => document.querySelector(`.board-hot[href="#${key}"]`)?.getBoundingClientRect() || null;
-const clipOf = (r) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 6px)`;
 // The pose of the page when it sits exactly over the flyer that was pressed.
 const pose = (f, b) => `translate(${(f.left + f.width / 2) - (b.left + b.width / 2)}px, ${(f.top + f.height / 2) - (b.top + b.height / 2)}px) scale(${f.width / b.width}, ${f.height / b.height}) perspective(1800px) rotateY(-72deg)`;
 const LAID = "perspective(1800px) rotateY(0deg)";
 const sheetHead = (key) => {
-  const [, title, sub] = SECTIONS[key]();
-  // a scrolling tape band, a giant outlined word behind the title, then the title
-  const tape = el("div", { class: "tape", "aria-hidden": "true" }, el("div", { class: "tape-track" },
-    ...Array.from({ length: 8 }, () => [el("span", {}, title), el("i", {}, "✦")]).flat()));
-  return div("page-head", el("span", { class: "big-word", "aria-hidden": "true" }, title), tape, el("h1", {}, title), p("y-sub", sub));
+  const [tab, title, sub] = SECTIONS[key]();
+  // a 2000s address bar with the page's "path", then the title
+  const path = "C:\\Dhafra\\Students\\" + (title === tab ? title : `${title}\\${tab}`).replace(/\s+/g, "_");
+  const address = el("div", { class: "win-addr", "aria-hidden": "true" }, el("span", { class: "win-addr-label" }, t("Address", "العنوان")),
+    el("span", { class: "win-addr-path", dir: "ltr" }, path), el("span", { class: "win-addr-go" }, t("Go", "اذهب")));
+  return div("page-head", address, el("h1", {}, title), p("y-sub", sub));
 };
 const calmMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -958,6 +910,7 @@ function openSheet(key, node) {
   if (wasOpen) return;
   clearPage(sheet);
   sheet.hidden = false;
+  document.body.classList.add("pop-open");
   if (!calmMotion()) {
     const book = sheet.querySelector(".book"), scrim = sheet.querySelector(".sheet-scrim");
     scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: "ease-out" });
@@ -983,6 +936,7 @@ async function closeSheet() {
   }
   clearPage(sheet);
   sheet.hidden = true;
+  document.body.classList.remove("pop-open"); // ctrl.css: the pop-up theme only applies while a page is open
 }
 
 async function go(key) {

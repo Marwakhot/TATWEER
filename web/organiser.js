@@ -4,9 +4,7 @@ const O = "/api/v1/organiser";
 const ask = (msg, def) => { const v = prompt(msg, def ?? ""); if (v === null) throw new Error("Cancelled"); return v; };
 
 const SECTIONS = [
-  ["dash", "Dashboard"], ["approvals", "Approvals"], ["users", "Users"],
-  ["internships", "Internships"], ["ambassadors", "Ambassadors"],
-  ["checks", "Reports & audit"],
+  ["dash", "Dashboard"], ["approvals", "Approvals"], ["ambassadors", "Ambassadors"], ["checks", "Reports & audit"],
 ];
 // Menu items that hold two pages, shown as tabs at the top of the page.
 const GROUPS = { dash: [["dashboard", "Overview"], ["payments", "Payments"]], checks: [["reports", "Reports"], ["audit", "Audit log"]] };
@@ -35,18 +33,13 @@ const goTo = (key) => {
   go(key);
 };
 // One colour per chart, so each part of the dashboard reads on its own (checked for colour-blind separation and contrast).
-const C = { red: "#e8262a", cyan: "#0090b8", ochre: "#c47a12", indigo: "#4657b0", green: "#3d8b4a", plum: "#9a4a8f" };
+const C = { red: "#c90e14", green: "#0f8d7f", blue: "#3286dc" };
 const fmtDay = (d) => (d ? new Date(String(d).slice(0, 10) + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short" }) : "—");
 const fmtWhen = (d) => (d ? new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
 const TRACK_PIC = { documenting: "/img/ch-stories.jpg", marketing: "/img/ch-crafts.jpg", guiding: "/img/ch-desert.jpg",
                     hosting: "/img/ch-festival.jpg", operations: "/img/ch-farms.jpg" };
 const AREA_PIC = { liwa: "/img/liwa-fort.jpg", madinat_zayed: "/img/liwa-festival.jpg", ghayathi: "/img/rub-sunset.jpg", ruwais: "/img/liwa-night.jpg",
                    mirfa: "/img/sarab.jpg", sila: "/img/liwa-sunset.jpg", delma: "/img/liwa-race.jpg", other: "/img/camel.jpg" };
-
-function statTile(n, label, key, accent) {
-  return el(key ? "button" : "div", { type: key ? "button" : undefined, class: "stat-tile" + (accent ? " accent" : ""), onclick: key ? () => goTo(key) : undefined },
-    el("b", {}, typeof n === "number" ? pad(n) : n), el("span", {}, label), key ? el("i", {}, "→") : null);
-}
 
 // Cards first; a toggle swaps to the plain table.
 function viewSwitch(cards, tableNode) {
@@ -59,14 +52,6 @@ function viewSwitch(cards, tableNode) {
   return [el("div", { class: "view-switch" }, cardsBtn, mk("Table", tableNode)), box];
 }
 
-// Horizontal bars, one colour per row (rows = [{label, value, color}]).
-function hbars(rows, unit = "") {
-  const max = Math.max(1, ...rows.map((r) => r.value));
-  return el("ul", { class: "hbars" }, rows.map((r) => {
-    const fill = el("i", {}); fill.style.width = `${(r.value / max) * 100}%`; fill.style.background = r.color;
-    return el("li", {}, el("span", { class: "hb-label" }, r.label), el("span", { class: "hb-track" }, fill), el("b", {}, `${r.value}${unit}`));
-  }));
-}
 // Donut with a legend (rows = [{label, value, color}]).
 function donut(rows, centre) {
   const total = rows.reduce((t, r) => t + r.value, 0) || 1, R = 54, CIRC = 2 * Math.PI * R;
@@ -88,9 +73,6 @@ function donut(rows, centre) {
     return el("li", {}, sw, el("span", {}, r.label), el("b", {}, String(r.value)));
   })));
 }
-
-const box = (kicker, title, ...kids) => el("section", { class: "chart" }, el("div", { class: "chart-head" },
-  el("div", {}, el("p", { class: "tag" }, kicker), el("h3", { class: "chart-title" }, title))), ...kids);
 
 // ---- profile/report drawer for an ambassador or a candidate (opens over the page area) ----
 async function openReport(studentId, actions) {
@@ -158,136 +140,117 @@ async function openReport(studentId, actions) {
   requestAnimationFrame(() => d.classList.add("in"));
 }
 
-// Which list the Approvals page opens on (the dashboard's "Waiting for you" cards set it).
-let APPR_TAB = "business";
 const initials = (name) => (name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0)).join("").toUpperCase();
 const DZ = ["#f5c26b", "#ff8a5c", "#e8262a", "#7cc6b4", "#8f9cf5", "#c58fd8", "#e0d6c8", "#5fa8d3"];
 
-const views = {
-  async approvals(type = APPR_TAB) {
-    APPR_TAB = type;
-    const [biz, stu, evs] = await Promise.all(["business", "student", "event"].map((t) => Liwa.get(`${O}/approvals?type=${t}`)));
-    const lists = { business: biz, student: stu, event: evs };
-    const decide = (t, id) => [
-      async () => { await Liwa.post(`${O}/approvals/${t}/${id}`, { decision: "approve" }); flash("Approved"); go("approvals"); },
-      async () => { await Liwa.post(`${O}/approvals/${t}/${id}`, { decision: "reject", note: ask("Reason for rejection") }); flash("Rejected"); go("approvals"); }];
-    const facts = (pairs) => el("dl", { class: "ap-facts" }, pairs.filter(([, v]) => v !== null && v !== undefined && v !== "")
-      .map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))));
-    const link = (href, text) => (href ? el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text || href) : null);
-    const hours = (h) => {
-      if (h === "by_appointment") return "By appointment";
-      if (!h || typeof h !== "object") return null;
-      return Object.entries(h).filter(([, v]) => v && v.length).map(([d, v]) => `${d} ${v.map((s) => `${s.open}–${s.close}`).join(", ")}`).join(" · ") || null;
-    };
-    // One row per item: the summary line, and a panel that drops down with everything needed to decide.
-    const item = (t, r) => {
-      let title, sub, pic, chips = [], body, extra = [], id, canApprove = true, why = "";
-      if (t === "business") {
-        id = r.user_id; title = r.name_en || r.name_ar; sub = `${cap(r.category)} · ${cap(r.area) || "area not set"}`; pic = r.logo_url || r.cover_url;
-        chips = [`Signed up ${fmtDay(r.created_at)}`];
-        body = [
-          r.story_en ? el("p", { class: "ap-text" }, r.story_en) : el("p", { class: "ap-text muted" }, "They haven't written their story yet."),
-          facts([["Name (English)", r.name_en], ["Name (Arabic)", r.name_ar], ["Category", cap(r.category)], ["Area", cap(r.area)],
-                 ["Address", r.address_text], ["Map pin", r.lat && r.lng ? link(`https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=14/${r.lat}/${r.lng}`, `${num(r.lat).toFixed(4)}, ${num(r.lng).toFixed(4)}`) : null],
-                 ["Welcomes visitors", r.welcomes_visitors ? "Yes" : "No"], ["Opening hours", hours(r.opening_hours)],
-                 ["Email", link(`mailto:${r.email}`, r.email)], ["Phone", r.phone], ["WhatsApp", r.whatsapp_number],
-                 ["Instagram", link(r.instagram_url)], ["TikTok", link(r.tiktok_url)], ["Snapchat", link(r.snapchat_url)]])];
-      } else if (t === "student") {
-        id = r.user_id; title = r.full_name; sub = `${r.institution_name || cap(r.education_level)} · ${cap(r.home_area) || "area not set"}`; pic = r.avatar_url;
-        chips = [r.is_minor ? "Under 18" : "18 or over", r.is_minor ? `Guardian consent: ${cap(r.consent_status)}` : null].filter(Boolean);
-        canApprove = r.can_approve; why = "Waiting for the guardian's consent";
-        body = [
-          r.bio_en ? el("p", { class: "ap-text" }, r.bio_en) : el("p", { class: "ap-text muted" }, "No bio yet."),
-          facts([["Studying", [cap(r.education_level), r.institution_name, r.grade_or_year].filter(Boolean).join(" · ")],
-                 ["Lives in", cap(r.home_area)], ["Email", link(`mailto:${r.email}`, r.email)], ["Phone", r.phone],
-                 ["Skills", (r.skills || []).map(words).join(", ")], ["Platforms", (r.platforms || []).map(words).join(", ")],
-                 ["Languages", (r.languages || []).map(words).join(", ")], ["Signed up", fmtDay(r.created_at)]]),
-          r.is_minor ? el("div", { class: "ap-consent" }, el("p", { class: "dr-label" }, "Guardian"),
-            r.consent ? facts([["Name", r.consent.guardian_name], ["Relationship", cap(r.consent.relationship)], ["Phone", r.consent.guardian_phone],
-                               ["Email", r.consent.guardian_email], ["Consent", cap(r.consent.status)], ["Asked on", fmtDay(r.consent.created_at)],
-                               ["Decided on", r.consent.decided_at ? fmtDay(r.consent.decided_at) : "Not yet"]])
-              : el("p", { class: "muted" }, "No guardian consent request yet.")) : null];
-        if (r.proof_of_enrolment_url) extra = [button("Enrolment document", () => Liwa.download(r.proof_of_enrolment_url, "enrolment"), "secondary")];
-      } else {
-        id = r.id; title = r.title_en || r.title_ar; sub = `${cap(r.type)} · ${r.host_name_en || r.host_name_ar || "host"} · ${fmtWhen(r.starts_at)}`;
-        chips = [num(r.base_price_aed) ? `${aed(r.base_price_aed)} AED` : "Free", `${r.capacity} places`, r.family_friendly ? "Family friendly" : null].filter(Boolean);
-        body = [
-          r.description_en ? el("p", { class: "ap-text" }, r.description_en) : el("p", { class: "ap-text muted" }, "No description."),
-          facts([["Host", r.host_name_en || r.host_name_ar], ["Type", cap(r.type)], ["Starts", fmtWhen(r.starts_at)], ["Ends", fmtWhen(r.ends_at)],
-                 ["Length", `${r.duration_minutes} minutes`], ["Where", `${r.location_text} (${cap(r.area)})`],
-                 ["Map pin", link(`https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=14/${r.lat}/${r.lng}`, `${num(r.lat).toFixed(4)}, ${num(r.lng).toFixed(4)}`)],
-                 ["Places", r.capacity], ["Price", num(r.base_price_aed) ? `${aed(r.base_price_aed)} AED` : "Free"],
-                 ["Interests", (r.interests || []).map(words).join(", ")], ["Minimum age", r.min_age ? `${r.min_age}+` : "Any age"],
-                 ["Family friendly", r.family_friendly ? "Yes" : "No"], ["Gives a stamp", r.gives_stamp ? "Yes" : "No"],
-                 ["Volunteer places", r.volunteer_slots], ["Members-only", r.min_tier_id ? "Yes, for a passport level" : "No"],
-                 ["Accessibility", r.accessibility_notes_en]])];
-      }
-      const [yes, no] = decide(t, id);
-      const approve = button("Approve", yes);
-      if (!canApprove) { approve.disabled = true; approve.title = why; }
-      const av = el("span", { class: "ap-av" }, pic ? "" : initials(title));
-      if (pic) av.style.backgroundImage = `url("${pic}")`;
-      return el("details", { class: "ap-item" },
-        el("summary", {}, av,
-          el("span", { class: "ap-head" }, el("b", {}, title), el("small", {}, sub)),
-          el("span", { class: "ap-chips" }, chips.map((c) => el("i", { class: /Under 18|consent: (none|pending)/i.test(c) ? "warn" : "" }, c))),
-          el("span", { class: "ap-caret", "aria-hidden": "true" }, "⌄")),
-        el("div", { class: "ap-body" }, ...body,
-          el("div", { class: "ap-actions" }, approve, button("Reject", no, "danger"), ...extra,
-            !canApprove ? el("small", { class: "muted" }, why) : null)));
-    };
-    const TABS = [["business", "Businesses", "Check the business is real and in Al Dhafra before approving it."],
-                  ["student", "Students", "Under-18s can only be approved once a guardian has given consent."],
-                  ["event", "Events", "Events go on the public calendar once you approve them."]];
-    const [, , lede] = TABS.find(([k]) => k === type);
-    const rows = lists[type];
-    const page = el("div", { class: "approvals ap" },
-      el("div", { class: "ap-toggle", role: "tablist", "aria-label": "What to review" }, TABS.map(([k, label]) =>
-        el("button", { type: "button", role: "tab", "aria-selected": String(k === type), class: "ghost" + (k === type ? " on" : ""),
-                       onclick: safe(async () => render(await views.approvals(k))) },
-          label, el("span", {}, String(lists[k].length))))),
-      el("p", { class: "muted ap-lede" }, `${lede} Click an item to see everything about it.`),
-      rows.length ? el("div", { class: "ap-list" }, rows.map((r) => item(type, r)))
-        : el("p", { class: "empty-note" }, "Nothing waiting here."));
-    return page;
-  },
+// ---- the dashboard's cards and charts ----
+const ogCard = (cls, title, right, ...kids) => el("section", { class: `og-card ${cls}` }, el("div", { class: "og-head" }, el("h3", {}, title), right), ...kids);
 
-  async internships() {
-    const [pending, all] = await Promise.all([Liwa.get(`${O}/internships?status=pending`), Liwa.get(`${O}/internships`)]);
-    const approve = (i) => async () => {
-      const f = ask("Who funds the stipend? committee, business or other", i.funding_requested);
-      await Liwa.post(`${O}/internships/${i.id}/decision`, { decision: "approve", funding_source: f || null }); flash("Approved"); go("internships");
+// Days without stamps count as 0, so the line has no holes: from the opening day to today (or the last day).
+function everyDay(rows, edition) {
+  const by = Object.fromEntries((rows || []).map((r) => [String(r.day).slice(0, 10), num(r.stamps)]));
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const keys = Object.keys(by).sort(), today = iso(new Date());
+  const from = [edition.starts_on, ...keys].sort()[0];
+  const to = [today < edition.ends_on ? today : edition.ends_on, ...keys].sort().pop();
+  const out = [];
+  for (const d = new Date(from + "T00:00:00"); iso(d) <= to; d.setDate(d.getDate() + 1)) out.push({ day: iso(d), stamps: by[iso(d)] || 0 });
+  return out;
+}
+
+const isToday = (day) => new Date(day + "T00:00:00").toDateString() === new Date().toDateString();
+const dayName = (day) => (isToday(day) ? "Today" : fmtDay(day));
+
+// Stamps per day as a line. Moving over it (or using the arrow keys) shows one day's number.
+function lineChart(points) {
+  if (!points.some((p) => p.stamps)) return el("p", { class: "empty-note" }, "No stamps collected yet.");
+  const tip = el("div", { class: "og-tip" }, el("b", {}), el("span", {})); tip.hidden = true;
+  const chart = el("div", { class: "og-line", tabindex: "0", role: "img",
+    "aria-label": "Stamps per day: " + points.map((p) => `${fmtDay(p.day)} ${p.stamps}`).join(", ") }, tip);
+  const max = Math.max(...points.map((p) => p.stamps));
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000].find((s) => max / s <= 4) || Math.ceil(max / 4);
+  const ceil = Math.ceil(max / step) * step, H = 280, L = 44, R = 24, T = 26, B = 34;
+  const clamp = (i) => Math.max(0, Math.min(points.length - 1, i));
+  let at = -1, place = () => {};
+  function draw() {
+    const W = chart.clientWidth;
+    if (!W) return;
+    const x = (i) => (points.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (points.length - 1)), y = (v) => H - B - (v / ceil) * (H - T - B);
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, "aria-hidden": "true" });
+    const label = (tx, ty, str, cls, anchor = "middle") => { const t = svgEl("text", { x: tx, y: ty, class: cls, "text-anchor": anchor }); t.textContent = str; svg.append(t); };
+    for (let v = 0; v <= ceil; v += step) {
+      svg.append(svgEl("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "og-rule" }));
+      label(L - 10, y(v) + 4, String(v), "og-tick", "end");
+    }
+    const every = Math.ceil(points.length / Math.max(2, Math.floor((W - L - R) / 64)));
+    points.forEach((p, i) => { if (i % every === 0) label(x(i), H - 10, dayName(p.day), "og-tick"); });
+    const line = points.map((p, i) => `${i ? "L" : "M"}${x(i)} ${y(p.stamps)}`).join("");
+    svg.append(svgEl("path", { d: `${line}L${x(points.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`, class: "og-area" }), svgEl("path", { d: line, class: "og-path" }));
+    const cross = svgEl("line", { y1: T, y2: H - B, class: "og-cross" });
+    svg.append(cross);
+    const dots = points.map((p, i) => { const c = svgEl("circle", { cx: x(i), cy: y(p.stamps), r: 5, class: "og-dot" }); svg.append(c); return c; });
+    const peak = points.findIndex((p) => p.stamps === max);
+    label(x(peak), y(max) - 13, String(max), "og-peak");
+    chart.querySelector("svg")?.remove(); chart.prepend(svg);
+    place = (i) => {
+      at = i; tip.hidden = i < 0; cross.style.opacity = i < 0 ? 0 : 1;
+      dots.forEach((c, k) => c.classList.toggle("on", k === i));
+      if (i < 0) return;
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i));
+      tip.firstChild.textContent = `${points[i].stamps} stamps`; tip.lastChild.textContent = isToday(points[i].day) ? "today so far" : fmtDay(points[i].day);
+      tip.style.left = `${Math.min(W - 60, Math.max(60, x(i)))}px`; tip.style.top = `${y(points[i].stamps)}px`;
+      tip.classList.toggle("below", y(points[i].stamps) < 90);
     };
-    const reject = (i) => async () => { await Liwa.post(`${O}/internships/${i.id}/decision`, { decision: "reject", note: ask("Reason") }); go("internships"); };
-    const card = (i) => el("article", { class: "intern-card" },
-      el("div", { class: "ic-pic" }, el("img", { src: TRACK_PIC[i.track] || "/img/ch-festival.jpg", alt: "", loading: "lazy" }),
-        el("span", { class: "ic-status s-" + i.status }, words(i.status))),
-      el("div", { class: "ic-body" },
-        el("p", { class: "tag" }, `(${words(i.track)} · ${words(i.area)})`),
-        el("h3", {}, i.title_en || i.title_ar),
-        el("p", { class: "ic-dates" }, `${i.business_name_en || i.business_name_ar} · ${fmtDay(i.starts_on)} – ${fmtDay(i.ends_on)} · ${i.hours_per_week} h a week`),
-        el("div", { class: "ic-facts" },
-          el("span", {}, el("b", {}, aed(i.stipend_aed)), "AED stipend"),
-          el("span", {}, el("b", {}, `${i.seats_left ?? i.seats}/${i.seats}`), "places left"),
-          el("span", {}, el("b", {}, words(i.funding_source || i.funding_requested) || "—"), i.funding_source ? "funded by" : "asks for")),
-        el("p", { class: "muted" }, `Supervisor: ${i.supervisor_name}`),
-        i.status === "pending" ? el("div", { class: "ic-actions" }, button("Approve", approve(i)), button("Reject", reject(i), "danger")) : null));
-    const cols = ["title_en", "business_name_en", "track", "area", "starts_on", "ends_on", "hours_per_week", "seats", "stipend_aed", "supervisor_name"];
-    const pendTable = table(pending, [...cols, "funding_requested"], (i) => [button("Approve", approve(i)), button("Reject", reject(i), "danger")]);
-    const allTable = table(all, [...cols, "funding_source", "seats_left", "status"]);
-    const live = all.filter((i) => i.status === "open");
-    return el("div", { class: "card-page" },
-      el("div", { class: "stat-row" },
-        statTile(pending.length, "waiting for approval", null, pending.length > 0), statTile(live.length, "open now"),
-        statTile(live.reduce((t, i) => t + num(i.seats_left), 0), "places left"),
-        statTile(aed(all.filter((i) => i.funding_source === "committee").reduce((t, i) => t + num(i.stipend_aed) * num(i.seats), 0)), "AED committee stipends")),
-      el("h2", {}, "Internships waiting for approval"),
-      el("p", { class: "muted" }, "Approving opens the internship to students. Choose who funds the stipend: the committee (government), the business, or other. "
-        + "Stipends are recorded in Payments when the business completes a placement."),
-      ...(pending.length ? viewSwitch(el("div", { class: "intern-grid" }, pending.map(card)), pendTable) : [el("p", { class: "empty-note" }, "Nothing waiting for approval.")]),
-      el("h2", {}, "All internships"),
-      ...viewSwitch(el("div", { class: "intern-grid" }, all.map(card)), allTable));
-  },
+    place(at);
+    chart.onpointermove = (e) => place(clamp(Math.round(((e.clientX - chart.getBoundingClientRect().left - L) / Math.max(1, W - L - R)) * (points.length - 1))));
+  }
+  chart.onpointerleave = () => place(-1);
+  chart.onfocus = () => { if (chart.matches(":focus-visible")) place(points.length - 1); };
+  chart.onblur = () => place(-1);
+  chart.onkeydown = (e) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d) { e.preventDefault(); place(clamp(at + d)); }
+  };
+  new ResizeObserver(draw).observe(chart);
+  return chart;
+}
+
+// Horizontal bars from zero, each with its name and number. Rows with `open` are buttons.
+function barRows(rows, max = Math.max(...rows.map((r) => r.value))) {
+  return el("div", { class: "og-bars" }, rows.map((r) => {
+    const fill = el("i", {}); fill.style.width = `${(r.value / Math.max(1, max)) * 100}%`;
+    return el(r.open ? "button" : "div", { type: r.open ? "button" : undefined, class: "og-bar" + (r.open ? " ghost" : ""), onclick: r.open, title: r.open ? "See this stall's statistics" : undefined },
+      el("span", { class: "og-bar-name" }, r.label, r.sub ? el("small", {}, r.sub) : null), el("span", { class: "og-bar-track" }, fill), el("b", {}, String(r.value)));
+  }));
+}
+
+// Small upright bars for the hours of the day, each with its number on top.
+function hourBars(rows) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return el("div", { class: "og-hours", role: "img", "aria-label": "Stamps by hour: " + rows.map((r) => `${r.label} ${r.value}`).join(", ") }, rows.map((r, i) => {
+    const bar = el("i", {}); bar.style.height = `${(r.value / max) * 190}px`;
+    return el("span", { title: `${r.label}: ${r.value} stamps` }, el("b", {}, String(r.value)), bar, el("small", {}, i % 3 ? "" : r.label));
+  }));
+}
+
+// The five busiest stalls, or the five quietest. Both are drawn on the same scale, so quiet looks quiet.
+function stallsCard(stalls) {
+  const body = el("div", {}), max = Math.max(1, ...stalls.map((s) => s.stamps));
+  const choose = el("div", { class: "og-pills" });
+  const open = (s) => safe(async () => { render(await stallView(s.stall_id)); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  const draw = (least) => {
+    choose.replaceChildren(...[["Busiest", false], ["Least busy", true]].map(([label, v]) =>
+      el("button", { type: "button", class: "ghost" + (v === least ? " on" : ""), "aria-pressed": String(v === least), onclick: () => draw(v) }, label)));
+    const five = least ? [...stalls].reverse().slice(0, 5) : stalls.slice(0, 5);
+    body.replaceChildren(five.length ? barRows(five.map((s) => ({ label: s.name_en || s.name_ar, sub: `Stall ${s.stall_label}`, value: s.stamps, open: open(s) })), max)
+      : el("p", { class: "empty-note" }, "No stalls in this edition yet."));
+  };
+  draw(false);
+  return ogCard("og-stalls", "Stalls by footfall", choose, el("p", { class: "og-sub" }, "Stamps collected at each stall. Click a bar for that stall's statistics."), body);
+}
+
+const views = {
+  approvals: () => approvalsView(),
 
   async ambassadors(area = "") {
     const [current, candidates] = await Promise.all([Liwa.get(`${O}/ambassadors`), Liwa.get(`${O}/ambassadors/candidates${area ? "?area=" + area : ""}`)]);
@@ -344,63 +307,6 @@ const views = {
           (c) => [profileBtn(c.student_id, candActions(c)), button("Appoint", appoint(c))])));
   },
 
-  async tiers() {
-    const rows = await Liwa.get(`${O}/tiers`);
-    const move = (i, dir) => async () => {
-      const ids = rows.map((r) => r.id); const j = i + dir;
-      if (j < 0 || j >= ids.length) return;
-      [ids[i], ids[j]] = [ids[j], ids[i]];
-      await Liwa.post(`${O}/tiers/reorder`, { ids }); go("users");
-    };
-    return el("div", {}, el("h2", {}, "Stamp levels"),
-      table(rows, ["sort_order", "name_en", "min_stamps", "discount_percent", "perks_en"], (r) => {
-        const i = rows.indexOf(r);
-        return [button("↑", move(i, -1)), button("↓", move(i, 1)),
-          button("Edit", async () => {
-            await Liwa.patch(`${O}/tiers/${r.id}`, { min_stamps: Number(ask("Min stamps")), discount_percent: Number(ask("Discount %")) });
-            go("users");
-          }),
-          button("Delete", async () => { await Liwa.del(`${O}/tiers/${r.id}`); go("users"); }, "danger")];
-      }),
-      el("h2", {}, "New level"),
-      form([["name_en", "Name"], ["min_stamps", "Min stamps", "number"],
-            ["discount_percent", "Discount %", "number"], ["perks_en", "Perks"]],
-        "Create", async (d) => { await Liwa.post(`${O}/tiers`, d); go("users"); }));
-  },
-
-  async users(params = "") {
-    const [page, levels] = await Promise.all([Liwa.get(`${O}/users?page_size=100${params}`), views.tiers()]);
-    const filter = form([["role", "Role", "select", ["", "business", "student", "organiser"]],
-                         ["status", "Status", "select", ["", "pending", "active", "suspended", "rejected"]], ["q", "Search"]],
-      "Filter", async (d) => render(await views.users("&" + new URLSearchParams(d).toString())));
-    const count = (k, v) => page.items.filter((u) => u[k] === v).length;
-    const figures = statRow([{ value: page.total, label: "People on the platform", accent: true },
-      { value: count("role", "student"), label: "Students", tone: "green" }, { value: count("role", "business"), label: "Businesses", tone: "purple" },
-      { value: count("status", "pending"), label: "Waiting for approval", tone: "sky" }]);
-    const charts = el("div", { class: "users-charts" },
-      box("(who is on the platform)", "By role", donut([
-        { label: "Students", value: count("role", "student"), color: C.green },
-        { label: "Businesses", value: count("role", "business"), color: C.cyan },
-        { label: "Organisers", value: count("role", "organiser"), color: C.indigo }], [String(page.items.length), "users"])),
-      box("(account status)", "By status", hbars([
-        { label: "Active", value: count("status", "active"), color: C.green }, { label: "Pending", value: count("status", "pending"), color: C.ochre },
-        { label: "Suspended", value: count("status", "suspended"), color: C.red }, { label: "Rejected", value: count("status", "rejected"), color: C.plum }])));
-    return el("div", {}, figures, charts, el("h2", { class: "bare" }, `Users (${page.total})`), filter,
-      table(page.items, ["display_name", "email", "role", "status", "open_reports", "flagged", "status_note"], (r) => [
-        r.status === "suspended"
-          ? button("Reactivate", async () => { await Liwa.patch(`${O}/users/${r.id}`, { status: "active", reason: ask("Reason") }); go("users"); })
-          : button("Suspend", async () => { await Liwa.patch(`${O}/users/${r.id}`, { status: "suspended", reason: ask("Reason") }); go("users"); }, "danger"),
-      ]),
-      el("h2", {}, "Create organiser"),
-      form([["email", "Email", "email"], ["password", "Password (10+)", "password"], ["phone", "Phone"]], "Create",
-        async (d) => { await Liwa.post(`${O}/organisers`, d); flash("Organiser created"); go("users"); }),
-      el("h2", {}, "Revoke guardian consent"),
-      form([["student_id", "Student profile id"], ["reason", "Reason"]], "Revoke", async (d) => {
-        await Liwa.post(`${O}/students/${d.student_id}/revoke-consent`, { reason: d.reason }); flash("Consent revoked");
-      }),
-      ...levels.childNodes);
-  },
-
   async reports() {
     const page = await Liwa.get(`${O}/reports?page_size=100`);
     return el("div", {}, el("h2", {}, "Reports (flagged users first)"),
@@ -445,14 +351,14 @@ const views = {
 
   async dashboard() {
     const SECTS = ["overview", "festival", "returns", "orders", "youth", "heritage", "loop"];
-    const [data, ambs, earn, biz, stu, evs] = await Promise.all([
-      Promise.all(SECTS.map((s) => Liwa.get(`${O}/dashboard/${s}`))),
+    const ROLES = [["student", "Students", C.blue], ["business", "Businesses", C.green], ["organiser", "Organisers", C.red]];
+    const [data, stalls, ambs, earn, waiting, people] = await Promise.all([
+      Promise.all(SECTS.map((s) => Liwa.get(`${O}/dashboard/${s}`))), Liwa.get(`${O}/dashboard/stalls`),
       Liwa.get(`${O}/ambassadors`), Liwa.get(`${O}/earnings?page_size=100`),
-      ...["business", "student", "event"].map((t) => Liwa.get(`${O}/approvals?type=${t}`))]);
-    const [ov, fest, , , youth] = data;
+      Promise.all(DECKS.map(([k]) => Liwa.get(pendingUrl(k)))),
+      Promise.all(ROLES.map(([r]) => Liwa.get(`${O}/users?role=${r}&page_size=1`)))]);
+    const [ov, fest] = data;
     const range = ov.starts_on ? `${fmtDay(ov.starts_on)} – ${fmtDay(ov.ends_on)}` : "";
-    const waiting = biz.length + stu.length + evs.length;
-    const openApprovals = (tab) => () => { APPR_TAB = tab; goTo("approvals"); };
 
     // the raw numbers, as tables and CSV downloads, for anyone who wants them
     const tables = el("div", { class: "dash-tables hidden" });
@@ -464,116 +370,41 @@ const views = {
     });
     polish(tables);
 
-    // stamps per day: the last seven days of the edition so far, the busiest highlighted
-    const days = (fest.stamps_per_day || []).slice(-7);
-    const best = days.reduce((m, r) => (num(r.stamps) > num(m?.stamps) ? r : m), null);
-    const maxDay = Math.max(1, ...days.map((r) => num(r.stamps)));
-    const totalDays = (fest.stamps_per_day || []).reduce((t, r) => t + num(r.stamps), 0);
-    const bars = el("div", { class: "dz-bars" }, days.length ? days.map((r) => {
-      const on = r === best, col = el("div", { class: "dz-bar" + (on ? " on" : "") });
-      const fill = el("i", {}); fill.style.height = `${Math.max(8, (num(r.stamps) / maxDay) * 80)}%`;
-      fill.append(el("span", {}, num(r.stamps).toLocaleString("en-GB")));
-      col.style.setProperty("--h", fill.style.height);
-      if (on) col.append(el("b", { class: "dz-bubble" }, `${num(r.stamps)} stamps`, el("small", {}, "busiest day")));
-      col.append(fill, el("small", { class: "dz-day" }, fmtDay(r.day)));
-      return col;
-    }) : el("p", { class: "dz-empty" }, "No stamps collected yet."));
-
-    // young creators by area (donut)
-    const byArea = {};
-    for (const r of youth.active_students_by_area_and_level || []) byArea[r.area || "other"] = (byArea[r.area || "other"] || 0) + num(r.students);
-    const areas = Object.entries(byArea).sort((a, b) => b[1] - a[1]).map(([k, v], i) => ({ label: words(k), value: v, color: DZ[i % DZ.length] }));
-    const youthTotal = areas.reduce((t, a) => t + a.value, 0);
-    const ring = (() => {
-      const R = 54, CIRC = 2 * Math.PI * R, svg = svgEl("svg", { viewBox: "0 0 140 140", class: "dz-ring", role: "img",
-        "aria-label": areas.map((a) => `${a.label} ${a.value}`).join(", ") || "No students yet" });
-      svg.append(svgEl("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: "rgba(255,255,255,.07)", "stroke-width": 16 }));
-      let off = 0;
-      for (const a of areas) {
-        const len = (a.value / (youthTotal || 1)) * CIRC;
-        svg.append(svgEl("circle", { cx: 70, cy: 70, r: R, fill: "none", stroke: a.color, "stroke-width": 16, "stroke-linecap": "round",
-          "stroke-dasharray": `${Math.max(0.1, len - (areas.length > 1 ? 7 : 0))} ${CIRC}`, "stroke-dashoffset": -off, transform: "rotate(-90 70 70)" }));
-        off += len;
-      }
-      const t1 = svgEl("text", { x: 70, y: 66, "text-anchor": "middle", class: "dz-ring-l" }); t1.textContent = "Total";
-      const t2 = svgEl("text", { x: 70, y: 88, "text-anchor": "middle", class: "dz-ring-n" }); t2.textContent = String(youthTotal);
-      svg.append(t1, t2);
-      return svg;
-    })();
-
-    // money: paid and owed to young people, and the latest payments
-    const recent = [...(earn.items || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
-    const owed = num(ov.youth_earnings_owed_aed), paid = num(ov.youth_earnings_paid_aed);
-    const stamps = num(ov.stamps), holders = num(ov.passport_holders);
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const today = num((fest.stamps_per_day || []).find((r) => String(r.day).slice(0, 10) === todayKey)?.stamps);
-
     const pill = (label, onclick, cls = "") => el("button", { type: "button", class: "ghost dz-pill " + cls, onclick }, label);
-    const card = (cls, ...kids) => el("section", { class: "dz-card " + cls }, ...kids);
-    const head = (title, ...right) => el("div", { class: "dz-head" }, el("h3", {}, title), right.length ? el("div", { class: "dz-head-r" }, ...right) : null);
     const dl = el("select", { class: "dz-select", "aria-label": "Section to download" }, SECTS.map((s) => el("option", { value: s }, words(s))));
     const toggle = pill("Data tables", () => {
       const on = tables.classList.toggle("hidden") === false;
       grid.classList.toggle("hidden", on); toggle.textContent = on ? "Back to the dashboard" : "Data tables";
     });
 
-    const grid = el("div", { class: "dz-grid" },
-      card("dz-hero",
-        el("p", { class: "dz-label" }, "Passport stamps this edition"),
-        el("p", { class: "dz-big" }, stamps.toLocaleString("en-GB"), el("sup", {}, "stamps")),
-        el("p", { class: "dz-note" }, `${today ? `+${today} today · ` : ""}${holders.toLocaleString("en-GB")} passport holders · ${holders ? (stamps / holders).toFixed(1) : "0"} each`),
-        el("div", { class: "dz-hero-actions" },
-          pill(waiting ? `Review ${waiting} approval${waiting === 1 ? "" : "s"}` : "No approvals waiting", openApprovals(stu.length && !biz.length ? "student" : biz.length ? "business" : "event"), "dark"),
-          pill("Payments", () => goTo("payments"), "light"),
-          el("span", { class: "dz-orb", "aria-hidden": "true" }, "↗"))),
-      card("dz-mini",
-        el("p", { class: "dz-label" }, "Paid to young people"),
-        el("p", { class: "dz-num" }, `+${aed(paid)}`, el("sup", {}, "AED")),
-        el("p", { class: "dz-sub" }, "gig fees, commission and stipends", el("i", { class: "dz-chip good" }, "paid"))),
-      card("dz-mini clickable",
-        el("p", { class: "dz-label" }, "Still owed"),
-        el("p", { class: "dz-num" }, aed(owed), el("sup", {}, "AED")),
-        el("p", { class: "dz-sub" }, "waiting to be marked paid", el("i", { class: "dz-chip " + (owed ? "bad" : "good") }, owed ? "owed" : "all paid"))),
-      card("dz-side",
-        head("Waiting for you", el("span", { class: "dz-count" }, String(waiting))),
-        el("div", { class: "dz-stack" }, [["event", "Events", evs.length, "for the calendar"], ["student", "Students", stu.length, "new creators"],
-                                          ["business", "Businesses", biz.length, "new producers"]]
-          .map(([k, label, n, sub], i) => el("button", { type: "button", class: `ghost dz-ticket t${i}`, onclick: openApprovals(k) },
-            el("span", {}, label, el("small", {}, sub)), el("b", {}, String(n))))),
-        head(`Ambassadors · ${ambs.length}`, pill("Manage ›", () => goTo("ambassadors"), "link")),
+    const recent = [...(earn.items || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
+    const pending = waiting.reduce((t, l) => t + l.length, 0);
+    const roles = ROLES.map(([, label, color], i) => ({ label, value: people[i].total, color }));
+
+    const grid = el("div", { class: "og-grid" },
+      ogCard("og-footfall", "Footfall", null,
+        el("p", { class: "og-sub" }, "Passport stamps collected each day, at stalls and events"),
+        lineChart(everyDay(fest.stamps_per_day, ov))),
+      ogCard("og-pending", "Approvals pending", el("span", { class: "og-total" }, String(pending)),
+        el("div", { class: "og-tickets" }, DECKS.map(([k, label], i) => el("button", { type: "button", class: `ghost og-ticket k-${k}`,
+          "aria-label": `${label}: ${waiting[i].length} pending`, onclick: () => { OPEN_DECK = k; goTo("approvals"); } }, el("span", {}, label), el("b", {}, String(waiting[i].length)))))),
+      stallsCard(stalls),
+      ogCard("og-roles", "Who is on the platform", null, donut(roles, [String(roles.reduce((t, r) => t + r.value, 0)), "people"])),
+      ogCard("og-ambs", `Ambassadors · ${ambs.length}`, pill("Manage ›", () => goTo("ambassadors"), "link"),
         el("div", { class: "dz-avatars" }, ambs.length ? ambs.slice(0, 6).map((a, i) => {
           const b = el("button", { type: "button", class: "ghost dz-face", title: `${a.full_name} · ${words(a.area)}`, onclick: safe(() => openReport(a.student_id)) }, initials(a.full_name));
           b.style.background = DZ[i % DZ.length];
           return b;
-        }) : el("small", { class: "dz-empty" }, "No ambassadors yet.")),
-        head("Busiest stalls"),
-        el("ul", { class: "dz-rows" }, (fest.top_stalls || []).slice(0, 4).map((r) => el("li", {},
-          el("span", { class: "dz-ico" }, initials(r.name_en || r.name_ar)),
-          el("span", {}, el("b", {}, r.name_en || r.name_ar), el("small", {}, `Stall ${r.stall_label}`)),
-          el("strong", {}, `${num(r.stamps)}`, el("small", {}, " stamps"))))
-          .concat((fest.top_stalls || []).length ? [] : [el("li", { class: "dz-empty" }, "No stall visits yet.")]))),
-      card("dz-chart",
-        head("Stamps per day", el("span", { class: "dz-tag" }, "Last 7 days"), el("span", { class: "dz-orb small", "aria-hidden": "true" }, "↗")),
-        el("p", { class: "dz-sub" }, `${totalDays.toLocaleString("en-GB")} stamps since the festival opened`),
-        bars),
-      card("dz-split",
-        head("Young creators", el("span", { class: "dz-tag" }, "By area")),
-        el("div", { class: "dz-split-body" }, ring,
-          el("ul", { class: "dz-legend" }, areas.slice(0, 6).map((a) => {
-            const sw = el("i", {}); sw.style.background = a.color;
-            return el("li", {}, el("span", {}, a.label), el("b", {}, sw, `${Math.round((a.value / (youthTotal || 1)) * 100)}%`));
-          })))),
-      card("dz-recent",
-        head("Recent payments", el("span", { class: "dz-count" }, String((earn.items || []).length)), pill("See all ›", () => goTo("payments"), "link")),
+        }) : el("small", { class: "dz-empty" }, "No ambassadors yet."))),
+      ogCard("og-recent", "Recent payments", pill("See all ›", () => goTo("payments"), "link"),
         recent.length ? el("ul", { class: "dz-tx" }, recent.map((e) => el("li", {},
           el("span", { class: "dz-ico" }, initials(e.student_name)),
           el("span", {}, el("b", {}, e.student_name || "Student"), el("small", {}, words(e.type))),
           el("span", { class: "dz-chip " + (e.status === "paid" ? "good" : e.status === "owed" ? "warn" : "") }, words(e.status)),
           el("small", { class: "dz-when" }, fmtWhen(e.created_at)),
           el("strong", {}, `${aed(e.amount_aed)} AED`)))) : el("p", { class: "dz-empty" }, "No payments yet.")));
-    grid.querySelector(".dz-mini.clickable").addEventListener("click", () => goTo("payments"));
 
-    return el("div", { class: "dz" },
+    return el("div", { class: "dz og" },
       el("div", { class: "dz-top" },
         el("div", {}, el("p", { class: "dz-kicker" }, `${ov.edition_name || "Liwa Festival"}${range ? " · " + range : ""}`),
           el("h2", { class: "dz-title" }, "Festival at a glance")),
@@ -582,6 +413,28 @@ const views = {
       grid, tables);
   },
 };
+
+// One stall's statistics, opened from its bar on the dashboard.
+async function stallView(id) {
+  const s = await Liwa.get(`${O}/dashboard/stalls/${id}`);
+  const best = (s.stamps_per_day || []).reduce((m, r) => (r.stamps > (m ? m.stamps : 0) ? r : m), null);
+  const stat = (label, value, sub) => el("div", { class: "og-stat" }, el("span", {}, label), el("b", {}, String(value)), sub ? el("small", {}, sub) : null);
+  const byHour = Object.fromEntries((s.stamps_per_hour || []).map((r) => [r.hour, r.stamps])), used = Object.keys(byHour).map(Number);
+  const first = Math.min(...used), hours = used.length ? Array.from({ length: Math.max(...used) - first + 1 }, (_, i) => first + i) : [];
+  const clock = (h) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
+  return el("div", { class: "dz og" },
+    el("div", { class: "og-deck-bar" }, el("button", { type: "button", class: "ghost og-back", onclick: () => go("dashboard") }, "← Dashboard")),
+    el("div", { class: "og-deck-title" }, el("h2", {}, s.name_en || s.name_ar), el("p", {}, `Stall ${s.stall_label} · ${cap(s.category)}${s.area ? " · " + cap(s.area) : ""}`)),
+    el("div", { class: "og-stats" },
+      stat("Stamps collected", s.stamps, "one per visitor"), stat("Rank", `${s.rank} of ${s.stalls}`, "by stamps"),
+      stat("Share of stall stamps", pct(s.share_of_stall_stamps), `average stall: ${num(s.average_stamps_per_stall).toFixed(0)} stamps`),
+      stat("Busiest day", best ? fmtDay(best.day) : "—", best ? `${best.stamps} stamps` : "no stamps yet"),
+      stat("New followers", s.followers_gained, "during the festival"), stat("Orders", s.orders_in_edition, "confirmed during the festival")),
+    el("div", { class: "og-grid" },
+      ogCard("og-half", "Footfall at this stall", null, el("p", { class: "og-sub" }, "Stamps collected each day"), lineChart(everyDay(s.stamps_per_day, s))),
+      ogCard("og-half", "Time of day", null, el("p", { class: "og-sub" }, "Stamps by hour, all festival days together"),
+        hours.length ? hourBars(hours.map((h) => ({ label: clock(h), value: byHour[h] || 0 }))) : el("p", { class: "empty-note" }, "No stamps collected yet."))));
+}
 
 let SUB = null; // [menu item, page] while a grouped page is open
 function render(node) {

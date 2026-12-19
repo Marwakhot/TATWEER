@@ -1344,7 +1344,7 @@ const views = {
                { label: "Stamps given", value: totalStamps, color: CHART_COLORS[2] }, { label: "Orders", value: totalOrders, color: CHART_COLORS[3] }]));
     const DATES = el("div", { class: "dz-sheet green" }, el("h3", {}, "Dates"), filter);
     return el("div", { class: "dz dz-pay" },
-      el("div", { class: "dz-top" }, el("div", {}, el("p", { class: "dz-kicker" }, range), el("h2", { class: "dz-title" }, "Results"))),
+      el("div", { class: "dz-top" }, el("div", {}, el("p", { class: "dz-kicker" }, range))),
       ...(await (async () => { const [g, oc] = await views.glance(); return [el("div", { class: "ov-row ov-top" }, g, FOLLOW), DATES, oc]; })()),
       el("div", { class: "ov-row" },
         section("Stamps per day", "", [["Stamps", totalStamps], ["A day on average", st.length ? (totalStamps / st.length).toFixed(1) : 0],
@@ -1509,11 +1509,12 @@ const Chat = {
 const fmtShort = (d) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
 
 let SUB = null; // [menu item, page] while a grouped page is open
+// Results is the Overview page itself (the dock item opens it), so it gets no tab of its own.
 function render(node) {
   if (SUB) {
     const [parent, cur] = SUB;
     polish(node);
-    const tabs = el("nav", { class: "sub-tabs", "aria-label": "In this section" }, GROUPS[parent].map(([k, label]) =>
+    const tabs = el("nav", { class: "sub-tabs", "aria-label": "In this section" }, GROUPS[parent].filter(([k]) => k !== "results").map(([k, label]) =>
       el("button", { type: "button", class: k === cur ? "on" : "", "aria-current": k === cur ? "page" : undefined, onclick: () => go(k) }, label)));
     node = el("div", { class: "sub-page" }, tabs, node);
   }

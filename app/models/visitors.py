@@ -19,7 +19,8 @@ class PassportHolder(IdTimestampMixin, Base):
     # A small JPEG/PNG/WebP data URL the app resizes before sending (see PHOTO_MAX_CHARS in the public router).
     photo: Mapped[str | None] = mapped_column(Text)
     # Set when the visitor makes an account in the app (lower-cased, unique); empty for a cookie-only passport.
-    email: Mapped[str | None] = mapped_column(String(254), unique=True)
+    email: Mapped[str | None] = mapped_column(String(254))
+    __table_args__ = (Index("uq_passport_holders_email", "email", unique=True),)
     password_hash: Mapped[str | None] = mapped_column(String(255))
 
 

@@ -4,134 +4,45 @@
 
 /* The board covers the whole screen (no frame): the picture is scaled to cover, and the flyer positions are % of the picture. */
 .board { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #060403; }
-.board-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: max(100vw, calc(100vh * 2632 / 1472)); height: max(100vh, calc(100vw * 1472 / 2632));
-  overflow: hidden; background: #1c1008;
-  animation: board-reveal 1.9s cubic-bezier(.2,.7,.1,1) both; }
-.board-stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: fill; user-select: none; -webkit-user-drag: none; }
 
 /* the picture falls into the shade of the morning, warm and low-contrast */
-.board-base { filter: brightness(1.1) saturate(1.05); animation: board-dim 2.4s cubic-bezier(.45,0,.2,1) 1.9s forwards; }
-.board-warm { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0;
-  background: linear-gradient(165deg, #ee9a3c 0%, #8c4a16 55%, #3a1d07 100%); animation: board-fade .3s linear 0s forwards, board-warm 2.4s cubic-bezier(.45,0,.2,1) 1.9s forwards; }
-.board-vignette { position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  background: radial-gradient(ellipse 75% 70% at 38% 42%, transparent 45%, rgba(14,6,1,.9) 100%); animation: board-fade 2.4s ease 1.9s forwards; }
 
 /* the morning sun: a broad warm shaft from the window, a glow at its source, and a slow shimmer */
-.board-light { position: absolute; inset: -10%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  background:
-    radial-gradient(38% 55% at 4% 0%, rgba(255,221,160,.55), rgba(255,200,120,0) 70%),
-    linear-gradient(104deg, rgba(255,226,170,0) 14%, rgba(255,226,170,.30) 24%, rgba(255,240,205,.10) 33%, rgba(255,226,170,0) 44%),
-    linear-gradient(112deg, rgba(255,214,150,0) 40%, rgba(255,214,150,.18) 47%, rgba(255,214,150,0) 56%);
-  animation: board-fade 2.2s ease 2.6s forwards; }
-.board-sweep { position: absolute; top: -20%; bottom: -20%; left: -40%; width: 32%; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
-  background: linear-gradient(90deg, transparent, rgba(255,246,220,.9), transparent); transform: skewX(-18deg);
-  animation: board-sweep 2.1s cubic-bezier(.4,0,.2,1) 1.6s both; }
-.board-dust { position: absolute; inset: 0; pointer-events: none; opacity: 0; animation: board-fade 2s ease 3s forwards; }
-.board-dust .mote { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
-  background: radial-gradient(circle, #fff6dc 0%, rgba(255,230,170,.6) 45%, rgba(255,230,170,0) 70%);
-  box-shadow: 0 0 6px rgba(255,220,150,.7); animation: mote var(--d) ease-in-out var(--dl) infinite; }
 
 /* the buttons: a bright copy of the same picture, cut to each flyer, so only they keep the light */
-.board-lit { opacity: 0; pointer-events: none; filter: brightness(1.3) saturate(1.15) sepia(.1); animation: board-fade 1.2s ease 3.1s forwards; }
+
 .board-hot { position: absolute; display: block; text-decoration: none; color: inherit; border-radius: 4px; outline: none; }
-.board-hot .board-frame { position: absolute; inset: -3px; border-radius: 6px; border: 1px solid rgba(255,230,180,0);
-  box-shadow: 0 0 0 0 rgba(255,200,120,0); transition: border-color .4s ease, box-shadow .4s ease; }
-.board-hot:hover .board-frame, .board-hot:focus-visible .board-frame { border-color: rgba(255,236,196,.9); box-shadow: 0 0 34px 4px rgba(255,190,110,.5); }
+
 .board-hot:focus-visible { box-shadow: 0 0 0 2px #fff3d6; }
 
 /* pointers: quiet serif labels on warm glass, with a hairline leader to the flyer */
-.board-tag { position: absolute; display: inline-flex; align-items: center; padding: .36em 1.1em .36em 1.7em; white-space: nowrap;
-  font: 600 clamp(.86rem, 1.35vw, 1.12rem)/1 "Cormorant Garamond", Georgia, "Times New Roman", serif; letter-spacing: .05em;
-  color: #fbeccb; background: linear-gradient(180deg, rgba(52,30,13,.78), rgba(30,16,6,.66)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255,222,165,.34); border-radius: 999px; box-shadow: 0 12px 26px -12px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,235,200,.12);
-  transform: translate(-50%, -50%); opacity: 0; animation: board-fade .9s ease 3.6s forwards; pointer-events: none; transition: background .4s ease, color .4s ease; }
-.board-tag::after { content: ""; position: absolute; left: .75em; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%;
-  background: #ffd9a0; box-shadow: 0 0 0 3px rgba(255,200,120,.22), 0 0 10px 2px rgba(255,200,120,.6); }
-.board-tag::before { content: ""; position: absolute; left: calc(.75em + 2px); top: 100%; width: 1px; height: var(--lead, 0px);
-  background: linear-gradient(rgba(255,226,170,.9), rgba(255,226,170,.15)); }
-.board-tag.up::before { top: auto; bottom: 100%; background: linear-gradient(rgba(255,226,170,.15), rgba(255,226,170,.9)); }
-.board-hot:hover + .board-tag, .board-hot:focus-visible + .board-tag { background: linear-gradient(180deg, #f8dca6, #e9bd74); color: #2a1706; border-color: transparent; }
-.board-hot:hover + .board-tag::after, .board-hot:focus-visible + .board-tag::after { background: #2a1706; box-shadow: none; }
 
 /* the five pointers (label centre in % of the picture) */
-.board-tag.spot-messages { left: 76%; top: 75.5%; }
-.board-tag.spot-collabs { left: 27.9%; top: 63.6%; }
-.board-tag.spot-gigs { left: 66.8%; top: 50%; }
-.board-tag.spot-profile { left: 46.5%; top: 35.6%; --lead: 36px; }
-.board-tag.spot-creators { left: 29.5%; top: 90.6%; --lead: 26px; }
 
 /* hotspot boxes and the cut-outs of the bright copy (inset: top right bottom left) */
-.board-hot.spot-collabs { left: 24.1%; top: 27.8%; width: 7.8%; height: 33.3%; }
-.board-lit.spot-collabs { clip-path: inset(27.8% 68.1% 38.9% 24.1% round 3px); }
-.board-hot.spot-gigs { left: 71.7%; top: 30.7%; width: 5.0%; height: 7.3%; }
-.board-lit.spot-gigs { clip-path: inset(30.7% 23.3% 62% 71.7% round 3px); }
-.board-hot.spot-creators { left: 24.8%; top: 65.6%; width: 14.2%; height: 19.7%; }
-.board-lit.spot-creators { clip-path: inset(65.6% 61% 14.7% 24.8% round 3px); }
-.board-hot.spot-profile { left: 40.0%; top: 42.7%; width: 11.7%; height: 13.2%; }
-.board-lit.spot-profile { clip-path: inset(42.7% 48.3% 44.1% 40% round 3px); }
-
-@keyframes board-reveal { from { opacity: 0; } to { opacity: 1; } }
-@keyframes board-dim { to { filter: brightness(.6) sepia(.45) saturate(1.15); } }
-@keyframes board-warm { to { opacity: .55; } }
-@keyframes board-fade { to { opacity: 1; } }
-@keyframes beam-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(-2.5%,1%,0); } }
-@keyframes mote { 0%, 100% { transform: translate3d(0,0,0); opacity: 0; } 15% { opacity: .9; } 50% { transform: translate3d(14px,-22px,0); opacity: .55; } 85% { opacity: .85; } }
 
 @media (prefers-reduced-motion: reduce) {
   html.dark-room, html.dark-room body, html.dark-room .topbar { transition: none; }
-  .board-stage.dark-in, .board-stage.dark-in * { animation: none !important; }
-  .dark-in .board-base { -webkit-mask-image: none; mask-image: none; filter: brightness(.5) saturate(.8) sepia(.12); }
-  .dark-in .board-warm { opacity: .5; } .dark-in .board-light, .dark-in .board-lit, .dark-in .board-tag, .dark-in .board-dust, .dark-in .board-vignette { opacity: 1; }
-  .board-stage, .board-base, .board-warm, .board-vignette, .board-light, .board-sweep, .board-dust, .board-dust .mote,
-  .board-lit, .board-tag { animation: none !important; }
-  .board-base { filter: brightness(.5) saturate(.8) sepia(.12); } .board-warm { opacity: .5; } .board-vignette, .board-light, .board-lit, .board-tag, .board-dust { opacity: 1; } .board-sweep { display: none; }
+
 }
-@media (max-width: 800px) { .board-tag { font-size: .8rem; } .board { padding-bottom: 110px; } }
+@media (max-width: 800px) { .board { padding-bottom: 110px; } }
 
 /* ---------- arriving from the student card: a dark room, then the light comes through the window ----------
    Timeline: the room is black; a light sweeps in; the picture is revealed from left to right as the beam crosses it;
    the flyers catch the light; the shade settles and the room brightens into the portal colour (board.js removes .dark-room). */
 html.dark-room, html.dark-room body { background: #060403 !important; transition: background-color 2.4s ease; }
 html.dark-room .topbar { background: #060403 !important; color: #c9b28a !important; transition: background-color 2.4s ease; }
-.board-stage.dark-in { background: #000; animation: board-darkroom 1s ease .1s both; }
+
 @property --reveal { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-.dark-in .board-base { -webkit-mask-image: radial-gradient(ellipse 125% 115% at 0% 0%, #000 calc(var(--reveal) - 24%), transparent var(--reveal));
-  mask-image: radial-gradient(ellipse 125% 115% at 0% 0%, #000 calc(var(--reveal) - 24%), transparent var(--reveal));
-  filter: brightness(1.15) saturate(1.1);
-  animation: board-seep 3.6s linear .5s both, board-dim 2.6s cubic-bezier(.45,0,.2,1) 4s forwards; }
-.dark-in .board-warm { animation: board-warm 2.6s ease 3.6s forwards; }
-.dark-in .board-vignette { animation: board-fade 2s ease 3.4s forwards; }
-.dark-in .board-light { animation: board-flick 3.6s linear .5s both, beam-drift 11s ease-in-out 4.6s infinite alternate; }
-.dark-in .board-sweep { display: none; }
-.dark-in .board-dust { animation: board-fade 2s ease 4.4s forwards; }
-.dark-in .board-lit { animation: board-fade 1.2s ease 4.2s forwards; }
-.dark-in .board-tag { animation: board-fade .9s ease 4.8s forwards; }
-@keyframes board-darkroom { from { opacity: 0; } to { opacity: 1; } }
-@keyframes board-seep { 0% { --reveal: 0%; } 5% { --reveal: 7%; } 8% { --reveal: 3%; } 13% { --reveal: 17%; } 17% { --reveal: 15%; }
-  30% { --reveal: 34%; } 35% { --reveal: 31%; } 52% { --reveal: 58%; } 58% { --reveal: 55%; } 74% { --reveal: 82%; } 100% { --reveal: 150%; } }
-@keyframes board-flick { 0% { opacity: 0; } 6% { opacity: .5; } 9% { opacity: .1; } 16% { opacity: .7; } 20% { opacity: .35; } 32% { opacity: .9; } 37% { opacity: .6; } 56% { opacity: 1; } 62% { opacity: .8; } 100% { opacity: 1; } }
-@keyframes board-beam-in { from { opacity: 0; transform: translate3d(-18%, 0, 0); } to { opacity: 1; transform: none; } }
 
 /* on the board the picture is the navigation: the bottom bar and the section title step away */
 body.youth[data-section="home"] .dock { display: none; }
 body.youth[data-section="home"] .page { padding-top: 1rem; }
 
-
 /* on the board the topbar floats over the picture: the picture is the whole page */
 body.youth[data-section="home"] .topbar { background: linear-gradient(rgba(10,6,2,.55), rgba(10,6,2,0)) !important; border-bottom-color: transparent !important; box-shadow: none; }
 
 /* ---------- simple arrival: pitch black, then the board slowly fades in, warm all the way through ---------- */
-.board-stage.dark-in { animation: board-fadein 2.8s ease-in-out both; }
-.dark-in .board-base { -webkit-mask-image: none; mask-image: none; filter: brightness(1) sepia(.3) saturate(1.1); animation: board-dim 2.4s cubic-bezier(.45,0,.2,1) 3.6s forwards; }
-.dark-in .board-warm { opacity: .35; animation: board-warm 2.4s ease 3.6s forwards; }
-.dark-in .board-light { animation: board-fade 2s ease 1.2s forwards; }
-.dark-in .board-sweep { display: none; }
-.dark-in .board-vignette { animation: none; opacity: .85; }
-.dark-in .board-dust { animation: board-fade 2s ease 2s forwards; }
-.dark-in .board-lit { animation: board-fade 1.4s ease 2.4s forwards; }
-.dark-in .board-tag { animation: board-fade 1s ease 3s forwards; }
-@keyframes board-fadein { from { opacity: 0; } to { opacity: 1; } }
 
 /* the subtle way back to the demo cards */
 .back-arrow { position: fixed; top: 14px; left: 14px; z-index: 60; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; text-decoration: none;
@@ -267,9 +178,6 @@ body.youth .topbar, body.youth .topbar * { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .sheet .p-stk { animation: none; } }
 @media (max-width: 720px) { .sheet .p-stk { transform: scale(.7); } .sheet .p-s3, .sheet .p-s4 { display: none; } }
 
-.board-hot.spot-messages { left: 70.6%; top: 69%; width: 11.2%; height: 4.2%; }
-.board-lit.spot-messages { clip-path: inset(69% 18.2% 26.8% 70.6% round 3px); }
-
 /* ---------- colour everywhere: each page has its own accent, with bursts, tinted panels and stickers ---------- */
 .sheet .book { --accent: #ff8a3d;
   background-image:
@@ -352,16 +260,10 @@ body.youth .topbar, body.youth .topbar * { display: none !important; }
   background-size: 260px 260px, 1px 1px, auto, auto, auto, 18px 18px; }
 /* the giant outlined word behind the title (bold type, like the menu poster) */
 .sheet .page-head { overflow: visible; }
-.sheet .big-word { position: absolute; left: -.2em; top: -.1em; font: 400 clamp(7rem, 20vw, 15rem)/.8 "Anton", Impact, sans-serif; text-transform: uppercase;
-  color: transparent; -webkit-text-stroke: 2px var(--accent); opacity: .35; white-space: nowrap; pointer-events: none; z-index: 0; }
+
 .sheet .page-head > *:not(.big-word) { position: relative; z-index: 1; }
 /* the tape band (like the CIABATTA band) */
-.sheet .tape { overflow: hidden; background: var(--accent); color: #1d1a16; border: 2px solid #1d1a16; box-shadow: 3px 3px 0 #1d1a16;
-  transform: rotate(-1.4deg); margin: 0 -1rem 1.2rem; padding: .45rem 0; width: calc(100% + 2rem); }
-.sheet .tape-track { display: flex; gap: .9rem; width: max-content; font: 400 1.15rem/1 "Anton", Impact, sans-serif; text-transform: uppercase; letter-spacing: .06em;
-  animation: tape-run 26s linear infinite; }
-.sheet .tape-track span, .sheet .tape-track i { font-style: normal; white-space: nowrap; }
-@keyframes tape-run { to { transform: translateX(-50%); } }
+
 /* stamp photos: a cream border and a slight tilt, like the stamped pictures */
 .sheet .y-card img, .sheet .y-pic img, .sheet .y-cardpic { box-shadow: inset 0 0 0 6px #fff8ea, 0 0 0 2px #1d1a16; border-radius: 6px !important; }
 .sheet .y-card:nth-child(odd) { transform: rotate(-.6deg); }
@@ -378,5 +280,5 @@ body.youth .topbar, body.youth .topbar * { display: none !important; }
 .sheet button, .sheet .y-card, .sheet .panel, .sheet .m-thread, .sheet .y-tabs a { transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s ease, background-color .3s ease, color .3s ease; }
 .sheet button:active { transform: translate(2px, 2px) scale(.98); box-shadow: 1px 1px 0 #1d1a16 !important; }
 .sheet .y-card:hover { transform: translateY(-3px) rotate(0deg); box-shadow: 9px 9px 0 #1d1a16; }
-@media (prefers-reduced-motion: reduce) { .sheet .sheet-main > *, .sheet .tape-track, .sheet .page-head::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sheet .sheet-main > *, .sheet .page-head::after { animation: none !important; } }
 .portal .brand-mark .portal-logo { display: block; height: 38px; width: auto; }

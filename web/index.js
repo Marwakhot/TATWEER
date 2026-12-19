@@ -12,7 +12,7 @@ const COLOUR = { organiser: "#ffa805", business: "#0f8d7f", student: "#060403" }
 const ROLES = [
   { key: "organiser", role: "organiser", title: "Organiser", who: "Festival committee", desc: "Approvals, payments and the festival dashboard",
     email: "organiser@liwa.test", hand: true },
-  { key: "farm", role: "business", title: "Farm", who: "Nakheel Al Waha Farm", desc: "Products, a stall QR code, gigs and events",
+  { key: "farm", role: "business", title: "Local business", who: "Nakheel Al Waha Farm", desc: "Products, a stall QR code, gigs and events",
     email: "farm@liwa.test", hand: true },
   { key: "student", role: "student", title: "Student", who: "Young creator", desc: "Collaborations, earnings and a certificate",
     email: "student@liwa.test" },

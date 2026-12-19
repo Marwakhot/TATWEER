@@ -80,6 +80,7 @@ class CompleteIn(In):
 class InternshipDecisionIn(In):
     decision: Literal["approve", "reject"]
     funding_source: Funding | None = None
+    funding_other: str | None = Field(default=None, max_length=200)  # who pays, when funding_source is "other"
     note: str | None = Field(default=None, max_length=1000)
 
 

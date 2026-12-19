@@ -46,6 +46,7 @@ class Internship(IdTimestampMixin, Base):
     funding_requested: Mapped[str] = mapped_column(str_enum(FUNDING_SOURCES, "funding_requested"), nullable=False,
                                                    default="committee")
     funding_source: Mapped[str | None] = mapped_column(str_enum(FUNDING_SOURCES, "funding_source"))
+    funding_other: Mapped[str | None] = mapped_column(String(200))  # who, when funding_source is "other"
     status: Mapped[str] = mapped_column(str_enum(INTERNSHIP_STATUSES, "status"), nullable=False, default="draft")
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     review_note: Mapped[str | None] = mapped_column(Text)

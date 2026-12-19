@@ -30,6 +30,13 @@ def list_approvals(type: Literal["business", "student", "event"], db: Session = 
              "host_name_ar": getattr(hosts.get(e.host_business_id), "name_ar", None)} for e in events]
 
 
+@router.get("/approvals/overview")
+def approvals_overview(db: Session = Depends(get_db)):
+    """Every business, student, event and internship that has been sent for approval, as `pending`, `approved`
+    or `rejected`, newest first. Powers the table under the approval decks."""
+    return approvals.overview(db)
+
+
 @router.post("/approvals/{type}/{item_id}")
 def decide(type: Literal["business", "student", "event"], item_id: uuid.UUID, data: DecisionIn,
            user: User = Depends(organiser_user), db: Session = Depends(get_db)):

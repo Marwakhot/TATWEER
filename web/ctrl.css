@@ -1,0 +1,415 @@
+/* Retro desktop for the student portal (creator.html): a blue screen with a yellow menu bar, pixel desert and
+   pixel icons, and each section in a classic window (black outline, hard shadow, title bar).
+   Loaded last, so it replaces the board theme for the student pages only. */
+
+:root {
+  --px-blue: #0075ff;
+  --px-yellow: #ffeb3b;
+  --px-sun: #ffd23f;
+  --px-sand: #f2a900;
+  --px-red: #ff4d4d;
+  --px-cream: #fff8e6;
+  --px-ink: #000;
+  --px-font: "VT323", "Courier New", monospace;
+}
+
+html, html.dark-room { background: var(--px-blue) !important; }
+body.portal {
+  background: var(--px-blue) !important; color: var(--px-ink); font-family: "Inter", system-ui, sans-serif; overflow: hidden;
+  animation: crt-on 1.2s linear 1; /* the screen powers on */
+}
+/* the scan lines of a CRT over the whole screen (kept faint so the text stays easy to read) */
+body.portal::after {
+  content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,.06) 0 1px, transparent 1px 4px);
+}
+@keyframes crt-on {
+  0% { transform: scale(1, .008); filter: brightness(7); }
+  16% { transform: scale(1, .008); filter: brightness(1.6); }
+  20% { transform: scale(1, .008); filter: brightness(5); }
+  38% { transform: scale(1, .45); filter: brightness(1.8); }
+  55% { transform: scale(1.01, 1); filter: brightness(.7); }
+  70% { transform: none; filter: brightness(1.2); }
+  100% { transform: none; filter: none; }
+}
+
+/* ------------------------------------------------------------------ menu bar */
+body.portal .topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 44px; z-index: 60; box-sizing: border-box; padding: 0 14px; background: var(--px-yellow);
+  border-bottom: 2px solid #000; display: flex; align-items: center; justify-content: space-between; box-shadow: none;
+}
+body.portal .brand-mark { display: inline-flex; align-items: center; gap: .6rem; }
+body.portal .portal-logo { height: 22px; width: auto; filter: brightness(0); }
+body.portal .y-top { display: flex; align-items: center; gap: .6rem; }
+body.portal .y-round, body.portal .who-chip {
+  background: transparent !important; color: #000 !important; border: 0 !important; box-shadow: none !important; padding: .1rem .4rem; font: 1.25rem var(--px-font);
+  text-transform: none; letter-spacing: 0;
+}
+body.portal .who-chip { display: inline-flex; align-items: center; gap: .4rem; }
+body.portal .avatar { width: 24px; height: 24px; border: 2px solid #000; background: #fff !important; color: #000 !important; display: inline-grid; place-items: center; font: 1rem var(--px-font); }
+body.portal .y-count { background: var(--px-red) !important; color: #fff !important; border: 2px solid #000; font: 1rem var(--px-font); }
+body.portal .y-popover {
+  background: #fff !important; color: #000 !important; border: 2px solid #000 !important; border-radius: 0 !important; box-shadow: 6px 6px 0 #000 !important;
+}
+body.portal .back-arrow, body.portal .board-logout {
+  position: fixed; bottom: 16px; z-index: 70; background: #fff; color: #000; border: 2px solid #000; box-shadow: 3px 3px 0 #000;
+  font: 1.25rem var(--px-font); padding: .15rem .7rem; text-decoration: none; cursor: pointer;
+}
+body.portal .back-arrow { left: 16px; }
+body.portal .board-logout { right: 16px; }
+
+/* ------------------------------------------------------------------ the desktop */
+body.portal .board.desk { position: fixed; inset: 44px 0 0 0; z-index: 2; background: transparent; overflow: hidden; }
+/* board.css positions every .board-hot absolutely; the icons are laid out by their columns instead */
+body.portal .desk-icon { position: relative; left: auto; top: auto; width: 118px; }
+/* the old page header and tabs sit behind the desktop: the windows carry their own title */
+body.portal #page-head, body.portal #tabs, body.portal #banner { display: none !important; }
+/* decorative bursts and circles from the old theme are removed inside the windows */
+body.portal .sheet .page-head::after, body.portal .sheet .panel::before, body.portal .sheet .panel::after,
+body.portal .sheet .y-card::before, body.portal .sheet .y-card::after, body.portal .sheet .p-hero::before, body.portal .sheet .p-hero::after,
+body.portal .sheet .p-stickers { content: none !important; display: none !important; }
+body.portal .desk-sun {
+  position: absolute; top: 14vh; right: 14vw; width: 120px; height: 120px; background: var(--px-sun);
+  clip-path: polygon(30% 0,70% 0,70% 10%,90% 10%,90% 30%,100% 30%,100% 70%,90% 70%,90% 90%,70% 90%,70% 100%,30% 100%,30% 90%,10% 90%,10% 70%,0 70%,0 30%,10% 30%,10% 10%,30% 10%);
+}
+body.portal .desk-dunes {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 26vh; background: var(--px-sun);
+  clip-path: polygon(0 55%,6% 40%,14% 48%,26% 22%,38% 44%,50% 30%,63% 50%,76% 26%,88% 46%,100% 34%,100% 100%,0 100%);
+}
+body.portal .desk-dunes::before {
+  content: ""; position: absolute; inset: 0; background: var(--px-sand);
+  clip-path: polygon(0 80%,12% 66%,24% 78%,40% 60%,56% 80%,72% 64%,86% 78%,100% 70%,100% 100%,0 100%);
+}
+/* a camel walking the dunes and a date palm, in pixels */
+body.portal .desk-camel { position: absolute; bottom: 9vh; left: 0; width: 64px; height: 40px; z-index: 3; animation: caravan 70s linear infinite; }
+body.portal .desk-palm { position: absolute; bottom: 13vh; left: 30%; width: 54px; height: 72px; z-index: 3; }
+body.portal .desk-camel rect { fill: #7a4300; }
+body.portal .desk-palm rect { fill: #2f6b2f; }
+body.portal .desk-camel svg, body.portal .desk-palm svg { width: 100%; height: 100%; display: block; }
+@keyframes caravan { from { transform: translateX(-80px); } to { transform: translateX(calc(100vw + 20px)); } }
+
+/* menu bar extras */
+body.portal .desk-menu { display: flex; gap: 1.4rem; margin: 0 auto 0 1.8rem; font: 1.35rem var(--px-font); color: #000; }
+body.portal .desk-clock { font: 1.35rem var(--px-font); color: #000; margin-right: .6rem; white-space: pre; }
+
+/* desktop icons: 2000s file icons with black labels */
+body.portal .desk-col { position: absolute; top: 26px; display: flex; flex-direction: column; gap: 16px; z-index: 3; }
+body.portal .desk-left { left: 3vw; }
+body.portal .desk-right { right: 3vw; }
+body.portal .desk-icon {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; width: 112px; padding: 2px 0; text-decoration: none; color: #fff;
+  background: none !important; border: 0 !important; box-shadow: none !important; cursor: pointer; animation: icon-in .3s steps(3) 1.1s both;
+}
+body.portal .desk-icon:hover, body.portal .desk-icon:active { transform: none; box-shadow: none; }
+body.portal .desk-icon:focus { outline: none; }
+body.portal .desk-svg { width: 62px; height: 62px; display: block; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.3)); transition: transform .12s steps(2); }
+body.portal .desk-svg svg, body.portal .win-mini svg { width: 100%; height: 100%; display: block; }
+body.portal .desk-label { background: #000; color: #fff; font: 1.25rem/1.1 var(--px-font); padding: 0 6px; white-space: nowrap; }
+body.portal .desk-icon:hover .desk-label, body.portal .desk-icon:focus-visible .desk-label { background: var(--px-yellow); color: #000; }
+body.portal .desk-icon:hover .desk-svg, body.portal .desk-icon:focus-visible .desk-svg { transform: translateY(-3px); }
+@keyframes icon-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* desktop windows: cream body, coloured title bar, black outline and hard shadow; they pop in one after another */
+body.portal .win { position: absolute; z-index: 4; background: var(--px-cream); border: 2px solid #000; box-shadow: 6px 6px 0 #000;
+  animation: win-in .3s steps(4) var(--d, 0s) both; }
+body.portal .win[hidden] { display: none; }
+@keyframes win-in { 0% { opacity: 0; transform: scale(.4); } 1% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+body.portal .win-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .15rem .3rem .15rem .55rem;
+  border-bottom: 2px solid #000; cursor: grab; user-select: none; touch-action: none; }
+body.portal .win-bar:active { cursor: grabbing; }
+body.portal .win-title { font: 1.3rem/1.1 var(--px-font); color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.portal .tone-teal .win-bar { background: #2bb3c8; }
+body.portal .tone-coral .win-bar { background: #ff7a5c; }
+body.portal .tone-yellow .win-bar { background: var(--px-sun); }
+body.portal .tone-blue .win-bar { background: #5b8def; }
+body.portal .tone-red .win-bar { background: var(--px-red); }
+body.portal .tone-blue .win-title, body.portal .tone-red .win-title { color: #fff; }
+body.portal .win-btns { display: flex; gap: 4px; flex: none; }
+body.portal .win-btn { width: 20px; height: 18px; padding: 0; display: grid; place-items: center; background: #fff; color: #000; border: 2px solid #000;
+  box-shadow: none; font: 1.1rem/1 var(--px-font); }
+body.portal .win-btn:hover { background: var(--px-yellow); transform: none; box-shadow: none; }
+body.portal .win-body { padding: .7rem .8rem .8rem; font: 1.25rem/1.15 var(--px-font); color: #000; }
+body.portal .win-body p { margin: 0 0 .3rem; }
+body.portal .win-photo { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid #000; box-sizing: border-box; }
+body.portal .win-cap { margin-top: .45rem !important; font-size: 1.1rem; }
+body.portal .desk-ok { display: block; margin: .6rem auto 0; }
+
+/* media player */
+body.portal .win-screen { background: #1d1d1d; border: 2px solid #000; padding: 4px; }
+body.portal .win-screen .win-photo { border: 0; }
+body.portal .win-player.playing .win-screen .win-photo { animation: flick .2s steps(2) infinite; }
+@keyframes flick { 50% { filter: brightness(1.15); } }
+body.portal .win-track { position: relative; height: 10px; margin: .6rem 0 .5rem; background: #fff; border: 2px solid #000; overflow: hidden; }
+body.portal .win-track i { position: absolute; inset: 0 auto 0 0; width: 30%; background: var(--px-blue); animation: track 14s linear infinite; animation-play-state: paused; }
+body.portal .win-player.playing .win-track i { animation-play-state: running; }
+@keyframes track { from { width: 0; } to { width: 100%; } }
+body.portal .win-ctls { display: flex; justify-content: center; gap: .6rem; }
+body.portal .win-ctl { padding: .05rem .6rem; font-size: 1rem; }
+body.portal .win-ctl.play { background: var(--px-red); color: #fff; }
+
+/* copying files */
+body.portal .win-copy-row { position: relative; display: flex; align-items: center; justify-content: space-between; height: 44px; margin-bottom: .3rem; }
+body.portal .win-mini { width: 40px; height: 40px; display: block; }
+body.portal .win-flying { position: absolute; left: 44px; top: 4px; animation: fly 2.4s steps(10) infinite; }
+body.portal .win-flying .win-mini { width: 28px; height: 28px; }
+@keyframes fly { 0% { transform: translate(0, 6px); opacity: 0; } 15% { opacity: 1; } 50% { transform: translate(90px, -6px); } 85% { opacity: 1; } 100% { transform: translate(170px, 6px); opacity: 0; } }
+body.portal .win-mono { font-size: 1.1rem; }
+body.portal .win-bar-prog { height: 18px; margin-top: .4rem; background: #fff; border: 2px solid #000; overflow: hidden; }
+body.portal .win-bar-prog i { display: block; width: 0; height: 100%; background: repeating-linear-gradient(90deg, var(--px-blue) 0 12px, transparent 12px 15px);
+  animation: prog 7s steps(14) infinite; }
+@keyframes prog { to { width: 100%; } }
+
+/* to-do note: a yellow sticky */
+body.portal .win[data-win="notes"] .win-body { background: #fff4a8; }
+body.portal .win-check { display: flex; align-items: flex-start; gap: .5rem; padding: .15rem 0; cursor: pointer; }
+body.portal .win-check input { width: 16px; height: 16px; margin: .2rem 0 0; padding: 0; box-shadow: none; accent-color: #000; flex: none; }
+body.portal .win-check input:checked + span { text-decoration: line-through; opacity: .6; }
+
+/* Al Dhafra weather with the UAE flag */
+body.portal .win-weather { display: flex; align-items: center; gap: .8rem; }
+body.portal .uae-flag { flex: none; width: 66px; height: 40px; display: grid; grid-template-columns: 1fr 3fr; grid-template-rows: repeat(3, 1fr); border: 2px solid #000; }
+body.portal .uae-flag i:nth-child(1) { grid-row: 1 / 4; background: #ef3340; }
+body.portal .uae-flag i:nth-child(2) { background: #009739; }
+body.portal .uae-flag i:nth-child(3) { background: #fff; }
+body.portal .uae-flag i:nth-child(4) { background: #000; }
+body.portal .win-big { font-size: 2.2rem !important; line-height: 1; }
+body.portal .win-sun { display: inline-block; width: 14px; height: 14px; background: var(--px-sun); border: 2px solid #000; vertical-align: middle; }
+body.portal .win-dim { color: #555; font-size: 1.05rem; }
+
+/* ------------------------------------------------------------------ the window */
+body.portal .sheet { position: fixed; inset: 44px 0 0 0; z-index: 30; display: grid; place-items: center; padding: 3vh 3vw; box-sizing: border-box; }
+body.portal .sheet[hidden] { display: none; }
+body.portal .sheet .sheet-scrim { background: rgba(0, 40, 120, .3) !important; cursor: default; }
+body.portal .sheet .book {
+  position: relative; width: min(1000px, 100%); height: min(100%, 800px); background: #fff; border: 2px solid #000; box-shadow: 10px 10px 0 #000;
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 0;
+}
+body.portal .sheet .sheet-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; padding: .45rem .7rem; background: #2bb3c8; border-bottom: 2px solid #000;
+}
+body.portal .sheet-back {
+  background: var(--px-red) !important; color: #fff !important; border: 2px solid #000 !important; box-shadow: 3px 3px 0 #000 !important; border-radius: 0 !important;
+  font: 1.3rem var(--px-font); padding: .05rem .7rem; cursor: pointer; order: -1;
+}
+body.portal .sheet-back:hover, body.portal .sheet-back:focus-visible { background: var(--px-yellow) !important; color: #000 !important; }
+body.portal .sheet .y-tabs { display: flex; gap: .4rem; border: 0; margin: 0; overflow-x: auto; scrollbar-width: none; }
+body.portal .sheet .y-tabs a {
+  font: 1.25rem var(--px-font); padding: .05rem .6rem; border: 2px solid #000; color: #000; text-decoration: none; background: #fff; white-space: nowrap;
+}
+body.portal .sheet .y-tabs a[aria-current="page"] { background: var(--px-blue); color: #fff; }
+body.portal .sheet .sheet-main { flex: 1; min-height: 0; overflow-y: auto; padding: 1.1rem 1.3rem 2rem; background: var(--px-cream); }
+/* the big wordmark and the tape are removed: the window stays simple */
+body.portal .sheet .page-head::before, body.portal .sheet .page-head h1::after { display: none; }
+body.portal .sheet .page-head { margin: 0 0 1rem; }
+body.portal .sheet .page-head h1 { margin: 0; font: 3rem/1 var(--px-font); color: #000; }
+body.portal .sheet .page-head .y-sub { margin: .2rem 0 0; color: #333; font-size: .95rem; max-width: 60ch; }
+
+/* ------------------------------------------------------------------ panels, tags, controls */
+body.portal .panel, body.portal .y-card, body.portal .y-list, body.portal .y-pic, body.portal .y-work,
+body.portal .sheet .panel, body.portal .sheet .y-card {
+  background: #fff !important; color: #000 !important; border: 2px solid #000 !important; border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #000 !important; padding: 1rem !important;
+}
+body.portal .panel h2, body.portal .panel h3, body.portal .y-card h2, body.portal .y-card h3, body.portal .y-head h2 {
+  font: 2rem/1 var(--px-font); color: #000; text-transform: none; margin: 0 0 .5rem;
+}
+body.portal .panel p, body.portal .y-card p, body.portal .panel .muted, body.portal .y-card .muted { color: #333; }
+body.portal .y-tag {
+  background: var(--px-yellow) !important; color: #000 !important; border: 2px solid #000 !important; border-radius: 0 !important;
+  font: 1.15rem/1 var(--px-font); padding: .05rem .4rem !important; text-transform: none !important; letter-spacing: 0 !important;
+}
+body.portal .y-tag.good { background: #7ee07e !important; }
+body.portal .y-tag.hot { background: var(--px-red) !important; color: #fff !important; }
+body.portal .y-tag.wait { background: var(--px-sun) !important; }
+body.portal .y-tag.dim { background: #ddd !important; }
+body.portal .y-item, body.portal .y-todo li { border-color: #000 !important; }
+body.portal .y-a, body.portal a.y-a, body.portal .panel a, body.portal .y-card a, body.portal .sheet a { color: var(--px-blue) !important; }
+body.portal .y-empty { background: #fff; border: 2px dashed #000; padding: 1rem; font-size: 1rem; }
+
+body.portal button, body.portal .btn {
+  background: #fff; color: #000; border: 2px solid #000; border-radius: 0; box-shadow: 3px 3px 0 #000; font: 1.25rem var(--px-font);
+  padding: .1rem .8rem; cursor: pointer; text-transform: none; letter-spacing: 0;
+}
+body.portal button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
+body.portal button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #000; }
+body.portal button.secondary { background: #fff !important; color: #000 !important; }
+body.portal button.danger { background: var(--px-red) !important; color: #fff !important; }
+body.portal .panel button:not(.secondary):not(.danger), body.portal .y-card button:not(.secondary):not(.danger) { background: var(--px-blue); color: #fff; }
+body.portal input, body.portal select, body.portal textarea {
+  background: #fff; color: #000; border: 2px solid #000; border-radius: 0; box-shadow: inset 2px 2px 0 #cfcfcf; font: 1rem var(--px-font);
+  font-size: 1.15rem; padding: .2rem .5rem;
+}
+body.portal input:focus, body.portal select:focus, body.portal textarea:focus { outline: 2px solid var(--px-yellow); outline-offset: 0; }
+body.portal .flash { background: var(--px-yellow); color: #000; border: 2px solid #000; border-radius: 0; padding: .4rem .8rem; font: 1.2rem var(--px-font); }
+body.portal .flash.error { background: var(--px-red); color: #fff; }
+body.portal dialog.y-dialog { background: #fff; color: #000; border: 2px solid #000; border-radius: 0; box-shadow: 8px 8px 0 #000; }
+body.portal dialog.y-dialog h2 { font: 2.2rem var(--px-font); }
+
+/* progress bars: the retro striped bar of the reference */
+body.portal .tracker .bar, body.portal .meter, body.portal .y-meter {
+  background: #fff !important; border: 2px solid #000 !important; border-radius: 0 !important; height: 14px !important; overflow: hidden;
+}
+body.portal .tracker .bar > i, body.portal .meter > i, body.portal .y-meter > i {
+  background: repeating-linear-gradient(90deg, var(--px-blue) 0 10px, transparent 10px 12px) !important; border-radius: 0;
+}
+
+/* profile: a blue card like the reference's dialogs */
+body.portal .p-hero { background: var(--px-blue) !important; color: #fff !important; border: 2px solid #000 !important; border-radius: 0 !important; box-shadow: 6px 6px 0 #000 !important; padding: 1.4rem !important; }
+body.portal .p-name { font: 4.2rem/.9 var(--px-font); color: #fff; margin: .4rem 0 .1rem; text-transform: none; }
+body.portal .p-handle { color: var(--px-yellow); font: 1.3rem var(--px-font); }
+body.portal .p-bio { color: #fff; font: 1.25rem/1.2 var(--px-font); }
+body.portal .p-pill { background: #fff; color: #000; border: 2px solid #000; border-radius: 0; font: 1.1rem var(--px-font); text-transform: none; letter-spacing: 0; }
+body.portal .p-pill.y, body.portal .p-pill.o { background: var(--px-yellow); }
+body.portal .p-stat b { font: 3rem/.9 var(--px-font); color: #fff; }
+body.portal .p-stat span { color: #fff; font-size: 1rem; }
+body.portal .p-btn, body.portal .p-btn.light { background: #fff !important; color: #000 !important; }
+body.portal .p-avatar > :not(img) { background: #fff !important; color: #000 !important; border-color: #000 !important; }
+body.portal .avatar, body.portal .y-avatar { border: 2px solid #000 !important; background: #fff !important; color: #000 !important; }
+
+/* ------------------------------------------------------------------ small screens */
+@media (max-width: 700px) {
+  body.portal .p-stats { flex-wrap: wrap; gap: .8rem; }
+  body.portal .desk-icon { width: 84px; }
+  body.portal .desk-svg { width: 44px; height: 44px; }
+  body.portal .desk-label { font-size: 1.05rem; }
+  body.portal .desk-col { gap: 10px; }
+  body.portal .desk-menu, body.portal .desk-clock { display: none; }
+  /* phones: only the welcome note pops up; the other windows open from their icons */
+  body.portal .win:not(.opened):not([data-win="welcome"]) { display: none; }
+  body.portal .win { left: 4vw !important; width: 92vw !important; top: 54% !important; }
+  body.portal .desk-sun { width: 84px; height: 84px; right: 6vw; }
+  body.portal .sheet { padding: 1vh 1.5vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.portal { animation: none; }
+}
+
+/* window buttons stay retro: white with a black outline (older theme rules paint them in the accent colour) */
+body.portal .win button:not(.win-btn) { background: #fff !important; color: #000 !important; }
+body.portal .win .win-ctl.play { background: var(--px-red) !important; color: #fff !important; }
+
+/* ================================================================== 2000s makeover inside every window
+   Nothing round, nothing soft: square corners, hard black outlines, Tahoma text, pixel headings and controls.
+   The reset uses :where() so it has no specificity: the hard shadows set above (with !important) still win. */
+:where(body.portal .sheet, body.portal .win, body.portal dialog, body.portal .y-popover) *,
+:where(body.portal .sheet .book, body.portal .flash, body.portal .back-arrow, body.portal .board-logout, body.portal .topbar *) {
+  border-radius: 0 !important; text-shadow: none !important; box-shadow: none !important;
+}
+body.portal .sheet .book { box-shadow: 10px 10px 0 #000 !important; }
+body.portal .back-arrow, body.portal .board-logout { box-shadow: 3px 3px 0 #000 !important; }
+
+/* text: Tahoma like a 2000s dialog; headings, buttons and tags stay pixel */
+body.portal .sheet .sheet-main, body.portal .sheet .sheet-main * { font-family: Tahoma, Verdana, "Segoe UI", sans-serif !important; font-style: normal !important; }
+body.portal .sheet .sheet-main :is(h1, h2, h3, h4, button, .btn, .y-tag, .p-name, .p-stat b, .win-addr-label, .win-addr-go, summary) { font-family: var(--px-font) !important; }
+body.portal .sheet .sheet-main p, body.portal .sheet .sheet-main li { font-size: .9rem; line-height: 1.45; }
+body.portal .sheet .page-head .y-sub { color: #222; font-size: .9rem; }
+body.portal .sheet .sheet-main summary { font-size: 1.25rem; cursor: pointer; }
+
+/* every button: white face, black outline, hard shadow; pressed moves into the shadow */
+body.portal .sheet button, body.portal dialog button, body.portal .win-push {
+  border: 2px solid #000 !important; box-shadow: 3px 3px 0 #000 !important; font: 1.2rem/1.1 var(--px-font) !important; padding: .15rem .8rem !important;
+  min-height: 0; text-transform: none !important; letter-spacing: 0 !important;
+}
+body.portal .sheet button:active, body.portal dialog button:active, body.portal .win-push:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #000 !important; }
+body.portal .sheet .sheet-back { box-shadow: 3px 3px 0 #000 !important; }
+
+/* round things become boxes: avatars, medals, progress steps, status dots */
+body.portal .sheet :is(.y-avatar, .avatar, .p-avatar, .p-avatar > *, .y-medal i, img.y-avatar) { border: 2px solid #000 !important; }
+body.portal .sheet .y-steps i, body.portal .sheet .y-track i {
+  background: #fff !important; color: #000 !important; border: 2px solid #000 !important; width: 26px; height: 26px; font: 1.1rem var(--px-font) !important;
+}
+body.portal .sheet .y-steps .done i, body.portal .sheet .y-steps i.done, body.portal .sheet .y-track .done i { background: var(--px-blue) !important; color: #fff !important; }
+body.portal .sheet .y-steps::before, body.portal .sheet .y-track::before, body.portal .sheet .y-steps hr { background: #000 !important; }
+body.portal .sheet .y-cardpic, body.portal .sheet .y-card img, body.portal .sheet .panel img:not(.y-avatar) { border-bottom: 2px solid #000; }
+
+/* form controls: square checkboxes and radios, a select with an arrow box */
+body.portal .sheet input[type=checkbox], body.portal .sheet input[type=radio], body.portal dialog input[type=checkbox], body.portal dialog input[type=radio] {
+  appearance: none; width: 16px; height: 16px; padding: 0; margin: 0 .4rem 0 0; background: #fff; border: 2px solid #000 !important; vertical-align: middle; cursor: pointer;
+}
+body.portal .sheet input:is([type=checkbox], [type=radio]):checked, body.portal dialog input:is([type=checkbox], [type=radio]):checked {
+  background: #000; box-shadow: inset 0 0 0 2px #fff !important;
+}
+body.portal .sheet select, body.portal dialog select {
+  appearance: none; padding-right: 2.2rem; cursor: pointer;
+  background: #fff linear-gradient(#000, #000) no-repeat right 1.6rem center / 2px 100%;
+}
+body.portal .sheet .y-filter, body.portal .sheet label:has(> select) { position: relative; }
+body.portal .sheet input, body.portal .sheet select, body.portal .sheet textarea, body.portal dialog input, body.portal dialog select, body.portal dialog textarea {
+  box-shadow: inset 2px 2px 0 #bdbdbd !important; font-family: Tahoma, Verdana, sans-serif !important; font-size: .9rem !important;
+}
+
+/* classic scroll bars inside windows (Chromium, Safari) */
+body.portal .sheet-main::-webkit-scrollbar { width: 18px; }
+body.portal .sheet-main::-webkit-scrollbar-track { background: repeating-conic-gradient(#fff 0 25%, #c9c9c9 0 50%) 0 0 / 4px 4px; border-left: 2px solid #000; }
+body.portal .sheet-main::-webkit-scrollbar-thumb { background: var(--px-cream); border: 2px solid #000; box-shadow: inset -2px -2px 0 #bdbdbd; }
+
+/* address bar and status bar of the page windows */
+body.portal .win-addr { display: flex; align-items: center; gap: .5rem; margin: 0 0 1rem; padding: .3rem .4rem; background: #fff; border: 2px solid #000; }
+body.portal .win-addr-label { font-size: 1.15rem; color: #555; }
+body.portal .win-addr-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; padding: .1rem .4rem;
+  border: 2px solid #000; box-shadow: inset 2px 2px 0 #bdbdbd !important; }
+body.portal .win-addr-go { font-size: 1.15rem; padding: 0 .6rem; border: 2px solid #000; background: var(--px-yellow); }
+body.portal .win-status { display: flex; gap: 2px; padding: 3px; background: #e9e2cf; border-top: 2px solid #000; font: 1.1rem var(--px-font); }
+body.portal .win-status span { padding: 0 .6rem; border: 2px solid #000; background: #fff; }
+body.portal .win-status span:first-child { flex: 1; }
+
+/* ------------------------------------------------------------------ the new desktop windows */
+body.portal .win-push-row { display: flex; justify-content: center; gap: .8rem; margin-top: .6rem; }
+body.portal .win .win-push { background: #fff !important; color: #000 !important; min-width: 74px; }
+body.portal .win-cert-row, body.portal .win-warn-row { display: flex; align-items: flex-start; gap: .7rem; }
+body.portal .win-bar-prog.static i { width: 60%; animation: none; }
+body.portal .win-warn-icon { flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: var(--px-sun); color: #000;
+  border: 2px solid #000; font: 2rem/1 var(--px-font); }
+body.portal .win[data-win="warn"]:not([hidden]) { animation: win-in .3s steps(4) var(--d, 0s) both, shake .4s steps(4) calc(var(--d, 0s) + .3s); }
+@keyframes shake { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -4px 0; } }
+body.portal .win-cal-month { text-align: center; font-size: 1.35rem; margin-bottom: .4rem !important; }
+body.portal .win-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 1.1rem; margin-bottom: .4rem; }
+body.portal .win-cal-grid b { font-weight: 400; background: #000; color: #fff; }
+body.portal .win-cal-grid span.today { background: var(--px-blue); color: #fff; outline: 2px solid #000; }
+
+/* one look for every page: older per-section rules colour these, so they are pinned here */
+body.portal .sheet .sheet-bar .sheet-back { background: var(--px-red) !important; color: #fff !important; }
+body.portal .sheet .sheet-bar .sheet-back:hover { background: var(--px-yellow) !important; color: #000 !important; }
+body.portal .sheet .sheet-bar .y-tabs a { background: #fff !important; color: #000 !important; }
+body.portal .sheet .sheet-bar .y-tabs a[aria-current="page"] { background: var(--px-blue) !important; color: #fff !important; }
+body.portal .sheet .sheet-main button:not(.secondary):not(.danger):not(.m-thread) { background: var(--px-blue) !important; color: #fff !important; }
+body.portal .sheet .sheet-main button.secondary, body.portal .sheet .sheet-main .y-card button.secondary { background: #fff !important; color: #000 !important; }
+
+/* chat: white bubbles, my messages in blue, the open conversation in yellow */
+body.portal .sheet .m-msg { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
+body.portal .sheet .m-msg.me { background: var(--px-blue) !important; color: #fff !important; }
+body.portal .sheet .m-msg.me small { color: #dbe9ff !important; }
+body.portal .sheet .m-thread { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; box-shadow: 3px 3px 0 #000 !important; text-align: left; }
+body.portal .sheet .m-thread :is(strong, small) { color: #000 !important; }
+body.portal .sheet .m-thread[aria-current], body.portal .sheet .m-thread.active, body.portal .sheet .m-thread.on { background: var(--px-yellow) !important; }
+body.portal .sheet .m-send textarea:focus { outline: 2px solid var(--px-blue); }
+
+/* fields and dropdowns: solid black outline; the dropdown gets a classic arrow box */
+body.portal .sheet :is(input:not([type=checkbox]):not([type=radio]), select, textarea), body.portal dialog :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  border: 2px solid #000 !important; background-color: #fff !important; color: #000 !important;
+}
+body.portal .sheet select, body.portal dialog select {
+  padding-right: 2.4rem !important;
+  background-image: linear-gradient(45deg, transparent 50%, #000 50%), linear-gradient(135deg, #000 50%, transparent 50%), linear-gradient(var(--px-yellow), var(--px-yellow)), linear-gradient(#000, #000) !important;
+  background-position: right .95rem center, right .6rem center, right 0 top 0, right 1.75rem top 0 !important;
+  background-size: 6px 6px, 6px 6px, 1.75rem 100%, 2px 100% !important;
+  background-repeat: no-repeat !important;
+}
+
+/* stat tiles and tables: black grid lines, yellow header row */
+body.portal .sheet :is(.stat-row, .y-stats) { border: 2px solid #000 !important; background: #fff; box-shadow: 4px 4px 0 #000 !important; gap: 0; }
+body.portal .sheet :is(.stat-tile, .y-stat) { border-color: #000 !important; }
+body.portal .sheet :is(.stat-tile, .y-stat) b { font-family: var(--px-font) !important; font-weight: 400; font-size: 2.6rem; }
+body.portal .sheet table { border-collapse: collapse; border: 2px solid #000; background: #fff; width: 100%; }
+body.portal .sheet :is(th, td) { border: 1px solid #000 !important; padding: .45rem .6rem !important; background: #fff; }
+body.portal .sheet th { background: var(--px-yellow) !important; color: #000 !important; font-family: var(--px-font) !important; font-size: 1.15rem !important; font-weight: 400; letter-spacing: 0; }
+body.portal .sheet tr:nth-child(even) td { background: #f6f1e2; }
+
+/* pixel type reaches inside headings, buttons, tags and table headers (their inner spans included) */
+body.portal .sheet .sheet-main :is(th, .stat-tile b, .y-stat b) { font-family: var(--px-font) !important; font-weight: 400 !important; }
+body.portal .sheet .sheet-main :is(h1, h2, h3, h4, button, .btn, .y-tag, th, summary, .p-name) * { font-family: inherit !important; }
+body.portal .sheet .sheet-main th { font-size: 1.2rem !important; }
+body.portal .sheet .sheet-main :is(.y-card, .panel) h3 { font-size: 1.9rem; line-height: 1; font-weight: 400; margin: .2rem 0 .4rem; }
+
+/* no tilted stickers: everything sits straight on the grid */
+body.portal .sheet :is(.y-card, .panel, .p-hero, .y-tag, .y-medal, .y-row) { transform: none !important; rotate: none !important; }

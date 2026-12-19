@@ -16,7 +16,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.errors import ApiError
+from app.errors import ApiError, not_found
 from app.models import FestivalEdition
 from app.services.common import dubai_day_after, dubai_day_start
 from app.services.festivals import current_edition
@@ -266,6 +266,45 @@ def loop(db: Session, s: Scope) -> dict[str, Any]:
         ],
         "stamped_to_following_rate": _ratio(following, stamped),
         "following_to_converted_rate": _ratio(converted, following),
+    }
+
+
+# ------------------------------------------------------------------ stalls
+
+def stalls(db: Session, s: Scope) -> list[dict[str, Any]]:
+    """Active stalls of the edition, busiest first, including the ones with no stamps yet."""
+    return _rows(db, """
+        SELECT st.id AS stall_id, st.stall_label, b.id AS business_id, b.name_en, b.name_ar, b.category, b.area,
+               b.logo_url, b.cover_url, COUNT(sp.id) AS stamps, RANK() OVER (ORDER BY COUNT(sp.id) DESC) AS rank
+        FROM stalls st JOIN business_profiles b ON b.id = st.business_id
+        LEFT JOIN stamps sp ON sp.stall_id = st.id AND sp.source = 'stall' AND sp.festival_edition_id = :ed
+        WHERE st.festival_edition_id = :ed AND st.is_active
+        GROUP BY st.id, b.id ORDER BY stamps DESC, st.stall_label""", s.params)
+
+
+def stall(db: Session, s: Scope, stall_id: uuid.UUID) -> dict[str, Any]:
+    everyone = stalls(db, s)
+    me = next((r for r in everyone if r["stall_id"] == str(stall_id)), None)
+    if me is None:
+        raise not_found("stall")
+    p = {**s.params, "stall": stall_id, "biz": me["business_id"]}
+    total = sum(r["stamps"] for r in everyone)
+    mine = "stall_id = :stall AND source = 'stall' AND festival_edition_id = :ed"
+    return {
+        **_meta(s), **me,
+        "stalls": len(everyone),
+        "share_of_stall_stamps": _ratio(me["stamps"], total),
+        "average_stamps_per_stall": str((Decimal(total) / len(everyone)).quantize(Decimal("0.1"))),
+        "stamps_per_day": _rows(db, f"""
+            SELECT (stamped_at AT TIME ZONE '{TZ}')::date AS day, COUNT(*) AS stamps
+            FROM stamps WHERE {mine} GROUP BY 1 ORDER BY 1""", p),
+        "stamps_per_hour": _rows(db, f"""
+            SELECT EXTRACT(HOUR FROM stamped_at AT TIME ZONE '{TZ}')::int AS hour, COUNT(*) AS stamps
+            FROM stamps WHERE {mine} GROUP BY 1 ORDER BY 1""", p),
+        "followers_gained": _one(db, "SELECT COUNT(*) FROM follows WHERE business_id = :biz "
+                                     "AND created_at >= :ed_start AND created_at < :ed_end", p),
+        "orders_in_edition": _one(db, f"SELECT COUNT(*) FROM orders WHERE business_id = :biz AND {CONFIRMED} "
+                                      "AND confirmed_at >= :ed_start AND confirmed_at < :ed_end", p),
     }
 
 

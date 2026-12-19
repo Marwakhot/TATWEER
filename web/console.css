@@ -9,7 +9,8 @@
 
 body.portal.biz {
   /* ---- tokens ---- */
-  --cx-bg: #ffffff; --cx-surface: #f5f6f7; --cx-card: #ffffff;
+  /* the page: a light wash of the portal colour (organiser yellow, business green); cards stay white */
+  --cx-bg: color-mix(in srgb, var(--t-wash, #fff) 75%, #fff); --cx-surface: #f5f6f7; --cx-card: #ffffff;
   --cx-ink: #0d0f12; --cx-ink2: #2a2e35; --cx-muted: #646a73; --cx-faint: #9ea3ab;
   --cx-line: rgba(13,15,18,.12); --cx-line2: rgba(13,15,18,.07); --cx-hover: rgba(13,15,18,.035);
   --cx-sig: var(--t-main); --cx-sig-on: var(--t-on); --cx-sig-text: var(--t-text);
@@ -891,3 +892,15 @@ body.portal.biz .holo-stage, body.portal.biz .holo-actions { margin-left: auto; 
 body.portal.biz .holo-actions { justify-content: flex-start; }
 body.portal.biz .ev-img { margin: 20px 20px 0; min-height: 240px; border: 1px solid var(--cx-line); }
 body.portal.biz .ev-img::after { display: none; }
+
+/* ===================================== business headings ===================================== */
+/* Heavy condensed type (Anton) for both console portals (business and organiser).
+   Anton has one weight, so font-weight stays 400 to avoid a smeared fake bold. */
+body.portal.biz :is(.page-head h1, .display, .dz-title) {
+  font-family: "Anton", var(--cx-sans); font-weight: 400; letter-spacing: .005em; text-transform: none; }
+body.portal.biz .page-head h1 { font-size: clamp(38px, 4.6vw, 56px); line-height: 1.02; }
+body.portal.biz :is(main .panel-head h2, .chart-title, .chart .chart-title, .dz-head h3, .dz-sheet h3, .rs-head h3,
+  .ic-body h3, .gg-body h3, .sf-body h3, .ev-empty h3, .collab-card h3, .pf-head h3, .cl-head h3, .cl-cols h4) {
+  font-family: "Anton", var(--cx-sans); font-weight: 400; font-size: 19px; line-height: 1.2; letter-spacing: .015em; text-transform: none; }
+/* Anton has no Arabic letters */
+[dir=rtl] body.portal.biz :is(h1, h2, h3, h4, .display, .dz-title) { font-family: var(--cx-sans); font-weight: 700; letter-spacing: 0; text-transform: none; }

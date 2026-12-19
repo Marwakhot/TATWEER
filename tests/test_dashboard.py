@@ -110,3 +110,25 @@ async def test_no_current_edition(client, db):
     org = f.organiser(db)
     r = await client.get("/api/v1/organiser/dashboard/overview", headers=f.headers(org))
     assert r.status_code == 404 and r.json()["error"]["code"] == "NO_CURRENT_EDITION"
+
+
+async def test_stall_statistics(client, db, world):
+    org = f.organiser(db)
+    h = f.headers(org)
+    rows = (await client.get("/api/v1/organiser/dashboard/stalls", headers=h)).json()
+    assert [(r["stamps"], r["rank"]) for r in rows] == [(3, 1)]
+    s = (await client.get(f"/api/v1/organiser/dashboard/stalls/{rows[0]['stall_id']}", headers=h)).json()
+    assert (s["stamps"], s["stalls"], s["followers_gained"], s["share_of_stall_stamps"]) == (3, 1, 2, "1.0000")
+    assert [d["stamps"] for d in s["stamps_per_day"]] == [3]
+    assert s["stamps_per_hour"] == [{"hour": 12, "stamps": 3}]
+    r = await client.get(f"/api/v1/organiser/dashboard/stalls/{org.id}", headers=h)
+    assert r.status_code == 404
+
+
+async def test_stalls_without_stamps_are_listed_last(client, db, world):
+    from app.services.festivals import current_edition
+    _, quiet = f.business(db, name_en="Quiet")
+    f.stall(db, quiet, current_edition(db))
+    h = f.headers(f.organiser(db))
+    rows = (await client.get("/api/v1/organiser/dashboard/stalls", headers=h)).json()
+    assert (rows[-1]["name_en"], rows[-1]["stamps"], rows[-1]["rank"]) == ("Quiet", 0, 2)

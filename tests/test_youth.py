@@ -293,3 +293,13 @@ async def test_pending_events_name_their_host(client, db, world):
     f.event(db, world["biz"], status="pending")
     rows = (await client.get(f"{O}/approvals?type=event", headers=f.headers(world["org"]))).json()
     assert rows[0]["host_name_en"] == "Palm Grove" and rows[0]["title_en"] == "Date harvest day"
+
+
+async def test_other_funder_is_named(client, world):
+    w = world
+    for source, sent, kept in (("other", " Red Crescent ", "Red Crescent"), ("committee", "ignored", None)):
+        iid = (await client.post(f"{B}/internships", headers=f.headers(w["bu"]), json=internship_body())).json()["id"]
+        await client.post(f"{B}/internships/{iid}/submit", headers=f.headers(w["bu"]))
+        r = await client.post(f"{O}/internships/{iid}/decision", headers=f.headers(w["org"]),
+                              json={"decision": "approve", "funding_source": source, "funding_other": sent})
+        assert (r.json()["funding_source"], r.json()["funding_other"]) == (source, kept)

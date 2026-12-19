@@ -55,7 +55,8 @@ def internship_out(db: Session, i: Internship, business: BusinessProfile | None 
         "description_ar": i.description_ar, "track": i.track, "area": i.area, "starts_on": i.starts_on,
         "ends_on": i.ends_on, "hours_per_week": i.hours_per_week, "seats": i.seats, "seats_left": max(0, i.seats - taken),
         "stipend_aed": i.stipend_aed, "min_age": i.min_age, "supervisor_name": i.supervisor_name,
-        "funding_requested": i.funding_requested, "funding_source": i.funding_source, "status": i.status,
+        "funding_requested": i.funding_requested, "funding_source": i.funding_source,
+        "funding_other": i.funding_other, "status": i.status,
         "review_note": i.review_note, "created_at": i.created_at,
     }
 
@@ -304,7 +305,7 @@ def list_for_organiser(db: Session, status: str | None) -> list[dict[str, Any]]:
 
 
 def decide(db: Session, actor: User, internship_id: uuid.UUID, decision: str, funding_source: str | None,
-           note: str | None) -> Internship:
+           note: str | None, funding_other: str | None = None) -> Internship:
     i = db.get(Internship, internship_id)
     if i is None:
         raise not_found("internship")
@@ -313,13 +314,14 @@ def decide(db: Session, actor: User, internship_id: uuid.UUID, decision: str, fu
     owner = db.scalar(select(BusinessProfile.user_id).where(BusinessProfile.id == i.business_id))
     if decision == "approve":
         i.status, i.funding_source = "open", funding_source or i.funding_requested
+        i.funding_other = ((funding_other or "").strip() or None) if i.funding_source == "other" else None
     else:
         if not note:
             raise ApiError(422, "NOTE_REQUIRED")
         i.status = "rejected"
     i.reviewed_by, i.review_note = actor.id, note
     audit(db, actor.id, f"internship.{'approved' if decision == 'approve' else 'rejected'}", "internship", i.id,
-          {"funding_source": i.funding_source, "note": note})
+          {"funding_source": i.funding_source, "funding_other": i.funding_other, "note": note})
     if owner:
         notify_user(db, owner, f"internship.{'approved' if decision == 'approve' else 'rejected'}",
                     internship_id=str(i.id))

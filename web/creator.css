@@ -55,18 +55,14 @@
 
 /* home: portfolio card on one side, things to apply for on the other */
 .y-home { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 1.4rem; align-items: start; }
-.y-pcard { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
-.y-cover { height: 118px; background: #e9dfcc url(/img/hero-lanterns.jpg) 50% 74% / cover; }
-.y-pcard-in { padding: 0 1.4rem 1.4rem; }
-.y-pcard .y-avatar.big { width: 92px; height: 92px; margin-top: -48px; border: 4px solid #fffdf8; position: relative; }
-.y-pcard h2 { margin: .6rem 0 0; font-size: 1.3rem; }
-.portal.youth main .y-pcard h3, .portal.youth main .y-full h3 { margin: 1.1rem 0 .45rem; font-size: .84rem; color: var(--gold); font-weight: 600; }
+
+.portal.youth main .y-full h3 { margin: 1.1rem 0 .45rem; font-size: .84rem; color: var(--gold); font-weight: 600; }
 .y-clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.55; }
 .y-medals { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
 .y-medal { display: grid; justify-items: center; align-content: start; gap: .35rem; text-align: center; font-size: .72rem; line-height: 1.25; color: var(--muted); }
 .y-medal i { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--gold); background: rgb(var(--t-rgb) / .12); border: 1.5px solid rgb(var(--t-rgb) / .55); }
 .y-medal svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.portal.youth .y-pcard a.y-cta { display: block; justify-self: stretch; text-align: center; margin-top: 1.4rem; }
+
 .y-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .9rem; } .y-head h2 { margin: 0; font-size: 1.15rem; }
 .y-date { width: 54px; flex: none; text-align: center; border-radius: 12px; padding: .45rem 0; background: var(--soft); border: 1px solid var(--line); line-height: 1.15; }
 .y-date strong { display: block; font-size: 1.25rem; } .y-date span { font-size: .72rem; color: var(--gold); font-weight: 600; }
@@ -98,7 +94,7 @@
 .y-a, .portal.youth button.y-link { color: var(--gold); font-size: .84rem; font-weight: 600; }
 .portal.youth button.y-link, .portal.youth button.y-link:hover { background: none; border: 0; padding: .3rem 0; text-decoration: underline; text-underline-offset: 3px; }
 .portal.youth button.y-link:hover { color: var(--ink); }
-.portal.youth .y-foot button.y-link, .portal.youth .y-msg button.y-link { color: var(--muted); font-weight: 500; font-size: .78rem; }
+.portal.youth .y-foot button.y-link { color: var(--muted); font-weight: 500; font-size: .78rem; }
 .portal.youth input, .portal.youth select, .portal.youth textarea { background: #fffdf8; border-color: rgba(20,17,14,.18); color: var(--ink); }
 .portal.youth ::placeholder { color: rgba(20,17,14,.4); }
 .portal.youth input:hover, .portal.youth select:hover, .portal.youth textarea:hover { border-color: rgba(20,17,14,.35); }
@@ -130,7 +126,7 @@
 .who-chip .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .portal.youth button.y-round { position: relative; width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center; border-radius: 50%; background: transparent; color: var(--ink); border: 1px solid rgba(20,17,14,.22); font-size: 1.2rem; line-height: 1; }
 .portal.youth button.y-round:hover { background: var(--soft); }
-.y-round svg, .y-popover svg, .y-chat-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.y-round svg, .y-popover svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .y-count { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center; background: var(--gold); color: #fff; font-size: .68rem; border: 2px solid var(--bg); box-sizing: content-box; line-height: 1; }
 .y-count:empty { display: none; }
 .portal.youth button.who-chip { color: var(--ink); background: transparent; border: 1px solid rgba(20,17,14,.22); padding: .25rem; padding-inline-end: .9rem; font-weight: 500; }
@@ -144,23 +140,7 @@
 .portal.youth .y-todo button.y-plain { flex-direction: column; align-items: flex-start; gap: .1rem; } .portal.youth .y-todo .new button.y-plain { font-weight: 700; border-inline-start: 3px solid var(--gold); }
 
 /* chat window, bottom right */
-.portal.youth .y-chat-btn { position: fixed; right: 24px; bottom: 20px; z-index: 55; width: 60px; height: 60px; padding: 0; display: grid; place-items: center; border-radius: 50%; box-shadow: 0 12px 30px rgba(20,17,14,.2); }
-.y-chat-btn svg { width: 26px; height: 26px; }
-.y-chatbox { position: fixed; right: 24px; bottom: 94px; z-index: 56; width: 370px; height: min(540px, calc(100vh - 190px)); display: flex; flex-direction: column; overflow: hidden; background: #fffdf8; border-radius: 20px; border: 1px solid rgba(20,17,14,.18); box-shadow: 0 30px 80px rgba(20,17,14,.22); }
-.y-chat-head { display: flex; align-items: center; gap: .6rem; padding: .8rem .9rem; border-bottom: 1px solid var(--line); background: linear-gradient(rgba(7,7,8,.72), rgba(7,7,8,.72)), url(/img/hero-lanterns.jpg) 50% 72% / cover; }
-.y-chat-head .y-grow { flex-basis: 0; } .y-chat-head h2 { margin: 0; font-size: 1rem; } .y-chat-head small { color: rgba(20,17,14,.7); }
-.portal.youth .y-chat-head button.y-round { width: 34px; height: 34px; } [dir=rtl] .y-back { transform: scaleX(-1) !important; }
-.y-contacts { flex: 1; overflow-y: auto; padding: .6rem; }
-.portal.youth button.y-contact { display: flex; gap: .8rem; align-items: center; width: 100%; text-align: start; background: none; color: var(--ink); border-radius: 14px; padding: .7rem; }
-.portal.youth button.y-contact:hover { background: var(--soft); }
-.y-contact .y-grow { flex-basis: 0; } .y-contact small { display: block; color: var(--muted); font-weight: 400; }
-.y-when { display: grid; justify-items: end; gap: .3rem; color: var(--muted); font-size: .74rem; font-weight: 400; } .y-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); }
-.y-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; padding: 1rem; }
-.y-msg { max-width: 78%; align-self: flex-start; background: #efe8da; padding: .6rem .9rem; border-radius: 16px; border-end-start-radius: 4px; overflow-wrap: anywhere; }
-.y-msg > span { white-space: pre-wrap; }
-.y-msg.me { align-self: flex-end; background: var(--accent-deep); color: #fff; border-end-start-radius: 16px; border-end-end-radius: 4px; }
-.y-msg small { display: block; font-size: .7rem; opacity: .85; } .portal.youth .y-msg button.y-link { font-size: .7rem; padding: 0; color: inherit; }
-.y-send { display: flex; gap: .6rem; align-items: flex-end; padding: .8rem; border-top: 1px solid var(--line); } .y-send textarea { resize: none; }
+
 .y-note { font-size: .8rem; color: var(--muted); margin: 0; padding: 0 1rem .6rem; }
 
 /* safety information, at the bottom */
@@ -268,8 +248,7 @@
   .youth .dock-items { width: 100%; gap: 2px; } .portal.youth .nav-item { flex: 1 1 0; min-width: 0; width: auto; height: 56px; font-size: .68rem; }
   .y-stat { padding: 1rem; } .y-stat strong { font-size: 1.25rem; }
   .y-track li span { font-size: .68rem; }
-  .portal.youth .y-chat-btn { right: 14px; bottom: 90px; width: 54px; height: 54px; }
-  .y-chatbox { left: 10px; right: 10px; width: auto; bottom: 88px; height: min(560px, calc(100vh - 180px)); z-index: 58; }
+
   .portal.youth button.who-chip { padding: .25rem; }
   .y-popover { position: fixed; top: 76px; inset-inline: 16px; width: auto; } .y-popover.small { inset-inline-start: auto; width: 240px; }
   .y-top { gap: .45rem; } .portal.youth .brand-mark span { display: none; }
@@ -294,15 +273,15 @@
 .portal.youth .page-head h1::after { content: "."; color: var(--accent); }
 [dir=rtl] .portal.youth .page-head h1 { font-family: "Segoe UI", Tahoma, var(--body); font-weight: 800; text-transform: none; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.3; }
 .y-sub { color: var(--muted); font-size: .92rem; }
-.portal.youth main .panel-head h2, .youth main .y-row h2, .y-head h2, .y-pcard h2, .y-popover h2, .y-dialog h2 {
+.portal.youth main .panel-head h2, .youth main .y-row h2, .y-head h2, .y-popover h2, .y-dialog h2 {
   font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; font-size: 1.45rem; line-height: 1; }
-[dir=rtl] .portal.youth main .panel-head h2, [dir=rtl] .y-head h2, [dir=rtl] .y-pcard h2 { font-family: "Segoe UI", Tahoma, var(--body); font-weight: 700; text-transform: none; font-size: 1.2rem; }
+[dir=rtl] .portal.youth main .panel-head h2, [dir=rtl] .y-head h2 { font-family: "Segoe UI", Tahoma, var(--body); font-weight: 700; text-transform: none; font-size: 1.2rem; }
 .portal.youth main h3 { font-weight: 600; }
-.portal.youth main .y-pcard h3, .portal.youth main .y-full h3 { color: var(--muted); font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
-[dir=rtl] .portal.youth main .y-pcard h3, [dir=rtl] .portal.youth main .y-full h3 { letter-spacing: 0; font-size: .8rem; color: var(--accent); }
+.portal.youth main .y-full h3 { color: var(--muted); font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
+[dir=rtl] .portal.youth main .y-full h3 { letter-spacing: 0; font-size: .8rem; color: var(--accent); }
 
 /* hairline cards with square-ish corners */
-.portal.youth main .panel, .portal.youth .card, .y-pcard, .y-card, .y-stats, .y-dialog, .y-popover, .y-chatbox, .y-lightbox { border-radius: 4px; box-shadow: none; }
+.portal.youth main .panel, .portal.youth .card, .y-card, .y-stats, .y-dialog, .y-popover, .y-lightbox { border-radius: 4px; box-shadow: none; }
 .portal.youth main .y-next-up { border-color: var(--accent); border-left: 4px solid var(--accent); }
 .y-card { transition: border-color .25s ease, transform .3s cubic-bezier(.16,1,.3,1); }
 .y-card:hover { border-color: rgba(20,17,14,.3); transform: translateY(-2px); }
@@ -310,8 +289,7 @@
 .y-date strong { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
 .y-avatar { border-radius: 2px; }
 .y-avatar.big { border-radius: 50%; background: var(--accent); color: #fff; }
-.y-pcard .y-avatar.big { border-color: var(--card); }
-.y-cover { height: 150px; background-image: url(/img/liwa-festival.jpg); background-position: 50% 60%; }
+
 .y-stat strong, .y-fact strong, .y-hours strong, .y-pay strong { font-family: var(--display); font-weight: 400; letter-spacing: .01em; }
 .y-stat strong { font-size: 2.2rem; } .y-hours strong { font-size: 3rem; }
 .y-meter { background: rgba(20,17,14,.08); } .y-meter i { background: var(--accent); }
@@ -324,7 +302,6 @@
 .y-chip span { border-radius: 2px; } .y-chip input:checked + span { background: var(--ink); border-color: var(--ink); }
 .y-code { border-radius: 2px; background: #fff; }
 .y-code code { font-family: var(--display); font-weight: 400; letter-spacing: .06em; font-size: clamp(1.4rem, 3.4vw, 2rem); }
-.y-msg { background: #efe8da; } .y-msg.me { background: var(--accent); }
 
 /* buttons, as on the business side */
 .portal.youth button { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
@@ -332,10 +309,10 @@
 .portal.youth button.secondary { background: transparent; color: var(--ink); border-color: rgba(20,17,14,.3); }
 .portal.youth button.secondary:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
 .portal.youth button.y-link, .portal.youth button.y-link:hover { color: var(--accent); border: 0; background: none; }
-.portal.youth button.y-plain, .portal.youth button.y-contact, .portal.youth button.y-round, .portal.youth button.who-chip, .portal.youth button.y-thumb-btn { color: var(--ink); border-color: var(--line); background: transparent; }
+.portal.youth button.y-plain, .portal.youth button.y-round, .portal.youth button.who-chip, .portal.youth button.y-thumb-btn { color: var(--ink); border-color: var(--line); background: transparent; }
 .portal.youth button.y-thumb-btn { border: 0; }
-.portal.youth button.y-plain:hover, .portal.youth button.y-contact:hover, .portal.youth button.y-round:hover, .portal.youth button.who-chip:hover { background: var(--soft); color: var(--ink); }
-.portal.youth button.y-chat-btn { background: var(--accent); color: #fff; }
+.portal.youth button.y-plain:hover, .portal.youth button.y-round:hover, .portal.youth button.who-chip:hover { background: var(--soft); color: var(--ink); }
+
 .youth a.y-cta { border-radius: 999px; background: var(--accent); }
 .youth a.y-cta:hover { background: var(--ink); }
 .youth .y-a { color: var(--accent); }
@@ -351,9 +328,6 @@
 [dir=rtl] .youth .y-tabs a { letter-spacing: 0; font-size: .9rem; }
 
 /* chat header keeps its lantern photo, so its text stays light */
-.y-chat-head { color: #fff; background: linear-gradient(rgba(20,17,14,.62), rgba(20,17,14,.62)), url(/img/hero-lanterns.jpg) 50% 72% / cover; }
-.y-chat-head h2 { color: #fff; font-family: var(--body); text-transform: none; font-size: 1rem; } .y-chat-head small { color: rgba(255,255,255,.8); }
-.portal.youth .y-chat-head button.y-round { color: #fff; border-color: rgba(255,255,255,.4); }
 
 /* ---------- pictures ---------- */
 .y-card.y-pic { padding-top: 0; overflow: hidden; }
@@ -367,8 +341,7 @@
 .y-reel { margin: 0 0 1.6rem; }
 .y-reel .loop-track { gap: 12px; padding: 0 6px; }
 .y-reel-item { position: relative; flex: 0 0 auto; margin: 0; height: 190px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 2px; background: #efe8da; }
-.y-reel.scenes .y-reel-item:nth-child(3n+2) { aspect-ratio: 3 / 4; }
-.y-reel.scenes .y-reel-item:nth-child(5n+4) { aspect-ratio: 16 / 9; }
+
 .y-reel-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.16,1,.3,1); }
 .y-reel-item:hover img { transform: scale(1.05); }
 .y-reel-item span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem .8rem .6rem; color: #fff; font-size: .72rem; font-weight: 600;
@@ -435,8 +408,7 @@
 .portal.youth .nav-item.logout { display: flex; min-width: 96px; width: auto; height: auto; margin: 10px 0 10px 1.2rem; border: 1px dashed rgba(20,17,14,.3); }
 .portal.youth .page { margin-inline-start: auto; }
 .portal.youth .page { max-width: 1440px; margin-inline: auto; }
-.portal.youth .y-chat-btn { bottom: calc(var(--bar-h) + 18px); }
-.y-chatbox { bottom: calc(var(--bar-h) + 90px); }
+
 @media (max-width: 800px) {
   .youth .dock-items { justify-content: flex-start; }
   .portal.youth .nav-item { min-width: 84px; padding: 0 .6rem; height: 100%; }
@@ -450,21 +422,11 @@
 .portal.youth .nav-item { min-width: 96px; padding: 0 .9rem; border-radius: 16px; gap: .3rem; font-size: .58rem; }
 .portal.youth .nav-item.active, [dir=rtl] .portal.youth .nav-item.active { box-shadow: none; }
 .portal.youth .nav-item.logout { margin: 0 0 0 .5rem; height: 100%; min-width: 84px; border: 1px dashed rgba(20,17,14,.22); }
-.portal.youth .y-chat-btn { bottom: 22px; }
-.y-chatbox { bottom: 94px; }
-@media (max-width: 800px) { .portal.youth .y-chat-btn { bottom: 96px; } .y-chatbox { bottom: 166px; } }
 
 /* ---------- home laid out like the business home: picture hero, a row of numbers, then the lists ---------- */
 body.youth[data-section="home"] #page-head { display: none; }
 .y-home-wrap { display: grid; gap: 0; }
-.portal.youth .biz-hero { background: #fffdf8; }
-.portal.youth .biz-hero .display { font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .9; margin: 0; color: var(--ink);
-  font-size: clamp(2.6rem, 5.4vw, 4.8rem); }
-.portal.youth .biz-hero .tag { color: var(--accent); font-size: .78rem; margin: 0; }
-.portal.youth .biz-hero .hero-line { color: var(--ink-2, rgba(20,17,14,.65)); }
-.portal.youth .biz-hero .pill-link { display: inline-flex; align-items: center; gap: 1.2rem; padding: .6rem 1.1rem; border: 1px dashed rgba(20,17,14,.35);
-  color: var(--ink); text-decoration: none; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
-.portal.youth .biz-hero .pill-link:hover { color: var(--accent); border-color: var(--accent); }
+
 .portal.youth a.stat-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; padding: 1.3rem 1.4rem;
   border-right: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: background .25s ease; }
 .portal.youth a.stat-tile:last-child { border-right: 0; }
@@ -472,8 +434,6 @@ body.youth[data-section="home"] #page-head { display: none; }
 .portal.youth a.stat-tile i { color: rgba(20,17,14,.35); }
 .portal.youth a.stat-tile.accent b { color: var(--accent); }
 @media (max-width: 800px) { .portal.youth a.stat-tile:nth-child(2) { border-right: 0; } }
-.portal.youth .y-hero { margin-bottom: 1.6rem; border: 1px solid var(--line); }
-.portal.youth .y-hero .strip { border-right: 1px solid var(--line); }
 
 /* v60: pages always use the full width; boxless card sections; horizontal card rails */
 .portal.youth .page { width: 100%; box-sizing: border-box; }

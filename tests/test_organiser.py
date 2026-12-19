@@ -284,3 +284,25 @@ async def test_organiser_routes_forbidden_for_other_roles(client, db):
             assert r.json()["error"]["code"] == "WRONG_ROLE"
     for url in ORGANISER_GETS:
         assert (await client.get(url)).status_code == 401
+
+
+async def test_approvals_overview_shows_every_outcome(client, db):
+    h = f.headers(f.organiser(db))
+    url = "/api/v1/organiser/approvals"
+    _, host = f.business(db)
+    bu, _ = f.business(db, status="pending")
+    ev = f.event(db, host, status="pending")
+    f.event(db, host, status="draft")  # never submitted: not listed
+    await client.post(f"{url}/event/{ev.id}", json={"decision": "reject", "note": "Wrong date"}, headers=h)
+
+    rows = {r["id"]: r for r in (await client.get(f"{url}/overview", headers=h)).json()}
+    assert rows[str(bu.id)]["status"] == "pending" and rows[str(bu.id)]["decided_at"] is None
+    rejected = rows[str(ev.id)]
+    assert (rejected["type"], rejected["status"], rejected["note"]) == ("event", "rejected", "Wrong date")
+    assert rejected["decided_at"] is not None
+    assert len([r for r in rows.values() if r["type"] == "event"]) == 1
+
+    await client.post(f"{url}/business/{bu.id}", json={"decision": "approve"}, headers=h)
+    rows = {r["id"]: r for r in (await client.get(f"{url}/overview", headers=h)).json()}
+    assert rows[str(bu.id)]["status"] == "approved"
+    assert (await client.get(f"{url}/overview", headers=f.headers(bu))).status_code == 403
