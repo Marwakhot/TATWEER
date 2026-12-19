@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 170" width="400" height="170" role="img" aria-label="Open the visitor app">
+  <rect x="2" y="2" width="396" height="166" rx="20" fill="#5b35b5" stroke="#fba61f" stroke-width="4"/>
+  <g fill="#fff" text-anchor="middle" font-family="'Segoe UI',-apple-system,Helvetica,Arial,sans-serif">
+    <text x="200" y="46" font-size="17" font-weight="700" letter-spacing="2.5" fill="#ffd27a">VISITOR APP</text>
+    <text x="200" y="92" font-size="30" font-weight="800">Open the visitor app →</text>
+    <text x="200" y="130" font-size="18">The festival passport, for phones</text>
+  </g>
+</svg>

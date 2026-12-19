@@ -1,13 +1,22 @@
 <p align="center"><img src="web/img/rawi-logo.svg" alt="Rawi" width="260"></p>
 <p align="center"><em>From visitors to opportunity</em></p>
 
-<h3 align="center">
-  <a href="https://liwa-sui3.onrender.com/">▶ Open the website</a>
-  &nbsp;·&nbsp;
-  <a href="https://app-tatweer.vercel.app/">📱 Open the visitor app</a>
-</h3>
+<h2 align="center">⭐ Start here: three links</h2>
 
-<p align="center">The <b>website</b> is for organisers, local businesses and students.<br>The <b>visitor app</b> is the festival passport, designed for phones.</p>
+<p align="center">
+  <a href="https://liwa-sui3.onrender.com/"><img src="docs/images/link-website.svg" alt="Open the Rawi website" width="32%"></a>
+  <a href="https://app-tatweer.vercel.app/"><img src="docs/images/link-app.svg" alt="Open the Rawi visitor app" width="32%"></a>
+  <a href="https://github.com/Marwakhot/app_tatweer"><img src="docs/images/link-code.svg" alt="View the visitor app's code on GitHub" width="32%"></a>
+</p>
+
+> [!IMPORTANT]
+> **Website:** **https://liwa-sui3.onrender.com/**
+>
+> **Visitor app:** **https://app-tatweer.vercel.app/**
+>
+> **Visitor app's code:** **https://github.com/Marwakhot/app_tatweer**
+>
+> This repository holds the website and the server that both use.
 
 **Rawi** (راوي, Arabic for "storyteller") turns festival visitors into lasting income for the people of Al Dhafra. It connects the Liwa Festival's visitors with local farms and family businesses, and pays young people to tell their stories.
 
@@ -97,13 +106,16 @@ Available at **https://app-tatweer.vercel.app/**. The calendar and storefronts a
 | Part | Technology |
 |---|---|
 | Website | HTML, CSS and JavaScript, with no framework |
+| Visitor app | TypeScript and React, hosted on Vercel |
 | Server | Python, FastAPI |
 | Database | PostgreSQL on Supabase |
-| Hosting | Docker on Render |
+| Website hosting | Docker on Render |
 | Quality | 186 automated tests |
 
 **Current limits:** payments are recorded, not processed. Notifications such as guardian consent links are logged, not sent. The website is in English, though content can be stored in both English and Arabic.
 
 ## For developers
+
+The visitor app has its own repository: **https://github.com/Marwakhot/app_tatweer**.
 
 The [technical guide](docs/TECHNICAL.md) covers running Rawi locally, all demo accounts, a full walkthrough, the API and the security rules. Photo credits are listed for the [demo media](scripts/demo_media/CREDITS.md) and [product images](web/img/products/CREDITS.md).
