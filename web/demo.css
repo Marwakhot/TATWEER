@@ -1,32 +1,26 @@
-/* The demo page: the bright red first screen after the intro, with one illustrated card per account.
+/* The demo page: the black first screen after the intro, with one illustrated card per account.
    Loaded after style.css on the landing page; everything is scoped to .demo-page.
-   Colours come from the illustration (the red a shade deeper): red #c90e14, organiser yellow, farm green, student blue. */
+   The page is black to match the Rawi logo. Accents: the logo's orange-red, organiser yellow, farm green, student blue. */
 
-.demo-page { --demo-red: #c90e14; --demo-red-deep: #940a0e; --demo-ink: #1a0d0d;
+.demo-page { --demo-bg: #000; --demo-red: #d9300f; --demo-red-deep: #a3220a; --demo-ink: #1a0d0d;
   --demo-font: "Bricolage Grotesque", "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif; }
 
-/* ---------- the bar, on red ---------- */
-.demo-page .bar { background: var(--demo-red); font-family: var(--demo-font); }
-.demo-page .brand .liwa-logo { filter: drop-shadow(0 3px 0 rgb(120 0 0 / .25)); }
-.demo-page .brand .liwa-logo > path, .demo-page .brand .liwa-logo text { fill: #fff; }
-.demo-page .brand .liwa-logo g[stroke] { stroke: #fff; }
+/* ---------- the bar, on black ---------- */
+.demo-page .bar { background: var(--demo-bg); font-family: var(--demo-font); }
 .demo-page .bar nav a { color: rgb(255 255 255 / .78); font-weight: 600; letter-spacing: .16em; }
 .demo-page .bar nav a:hover, .demo-page .bar nav a.active { color: #fff; }
 .demo-page .bar nav a::after { background: #fff; height: 2px; border-radius: 2px; }
 .demo-page .icon-btn { border-color: rgb(255 255 255 / .4); border-radius: 12px; }
 .demo-page .icon-btn span { background: #fff; }
 .demo-page .pill-cta { font-family: var(--demo-font); letter-spacing: .08em; border-radius: 999px; background: #fff; color: var(--demo-red) !important;
-  box-shadow: 0 4px 0 rgb(110 0 0 / .3); transition: transform .25s ease, box-shadow .25s ease; }
-.demo-page .pill-cta:hover { background: #fff; color: var(--demo-red) !important; transform: translateY(-2px); box-shadow: 0 6px 0 rgb(110 0 0 / .3); }
+  box-shadow: 0 4px 0 rgb(0 0 0 / .3); transition: transform .25s ease, box-shadow .25s ease; }
+.demo-page .pill-cta:hover { background: #fff; color: var(--demo-red) !important; transform: translateY(-2px); box-shadow: 0 6px 0 rgb(0 0 0 / .3); }
 
-/* ---------- the red sheet ---------- */
+/* ---------- the black sheet ---------- */
 .demo-page .hero.demo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
-  min-height: calc(100svh - 100px); padding: .4rem clamp(1rem, 4vw, 3.4rem) 4.6rem; background: var(--demo-red);
+  min-height: calc(100svh - 100px); padding: .4rem clamp(1rem, 4vw, 3.4rem) 4.6rem; background: var(--demo-bg);
   font-family: var(--demo-font); color: #fff; overflow: clip; }
-/* a soft light from above and a faint dot grain, so the red is not flat */
-.demo-page .hero.demo::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(70% 55% at 50% 0%, rgb(255 255 255 / .14), transparent 70%),
-              radial-gradient(rgb(120 0 0 / .16) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+.demo-page .hero.demo::before { content: none; }
 
 .demo-page .auth-card { position: relative; z-index: 1; width: min(100%, 1120px); max-width: none; padding: 0; background: none; border: 0;
   box-shadow: none; color: #fff; text-align: center; font-family: var(--demo-font); }
@@ -38,7 +32,7 @@
 .demo-page .demo-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: none; animation: demo-blink 2s ease-in-out infinite; }
 @keyframes demo-blink { 50% { opacity: .25; } }
 .demo-page .auth-card h2.demo-title { margin: .1rem 0 0; font-family: var(--demo-font); font-weight: 800; font-size: clamp(2.4rem, 5vw, 4.4rem);
-  line-height: .98; letter-spacing: -.022em; text-transform: none; color: #fff; text-shadow: 0 4px 0 rgb(120 0 0 / .28); font-variation-settings: "opsz" 96; }
+  line-height: .98; letter-spacing: -.022em; text-transform: none; color: #fff; text-shadow: 0 4px 0 rgb(0 0 0 / .28); font-variation-settings: "opsz" 96; }
 .demo-page .auth-card h2.demo-title::after { content: none; }
 .demo-page .auth-card .demo-lede { margin: .3rem auto 0; max-width: 44ch; font-size: clamp(.95rem, 1.2vw, 1.08rem); font-weight: 500; line-height: 1.5;
   letter-spacing: 0; text-transform: none; color: rgb(255 255 255 / .88); }
@@ -69,7 +63,7 @@
   background-image: radial-gradient(110% 80% at 25% 0%, rgb(255 255 255 / .22), transparent 60%),
                     linear-gradient(to top, rgb(0 0 0 / .1), transparent 35%);
   box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), inset 0 -5px 0 rgb(0 0 0 / .1),
-              0 .45rem 0 rgb(110 0 0 / .32), 0 1.6rem 2.6rem -1.1rem rgb(60 0 0 / .7);
+              0 .45rem 0 rgb(0 0 0 / .32), 0 1.6rem 2.6rem -1.1rem rgb(0 0 0 / .7);
   transition: box-shadow .45s ease, transform .5s cubic-bezier(.34, 1.56, .64, 1); }
 
 .who-body, .who-hand { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none;
@@ -99,7 +93,7 @@
 /* hover / keyboard focus: the card lifts, its shadow deepens, and the character does its own small thing */
 .who:is(:hover, :focus-visible) { --lift: -8px; }
 .who:is(:hover, :focus-visible) .who-tile { box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), inset 0 -5px 0 rgb(0 0 0 / .1),
-  0 .7rem 0 rgb(110 0 0 / .3), 0 2.6rem 3.2rem -1.2rem rgb(60 0 0 / .8); }
+  0 .7rem 0 rgb(0 0 0 / .3), 0 2.6rem 3.2rem -1.2rem rgb(0 0 0 / .8); }
 .who:is(:hover, :focus-visible) .who:is(:hover, :focus-visible) .who:focus { outline: none; }
 .who:focus-visible .who-tile { outline: 3px solid #fff; outline-offset: 5px; }
 
@@ -164,7 +158,7 @@
 
 /* ---------- sign-up views: a white card on the red ---------- */
 .demo-page .auth-card:not(.is-demo) { width: min(100%, 520px); padding: 2.2rem 2rem 1.8rem; border-radius: 26px; background: #fff; color: var(--demo-ink);
-  text-align: start; box-shadow: 0 .5rem 0 rgb(110 0 0 / .3), 0 2rem 3rem -1.4rem rgb(60 0 0 / .6); }
+  text-align: start; box-shadow: 0 .5rem 0 rgb(0 0 0 / .3), 0 2rem 3rem -1.4rem rgb(0 0 0 / .6); }
 .demo-page .auth-card:not(.is-demo) h2 { font-family: var(--demo-font); font-weight: 800; font-size: 2.2rem; letter-spacing: -.03em; text-transform: none; color: var(--demo-ink); }
 .demo-page .auth-card:not(.is-demo) h2::after { content: none; }
 .demo-page .auth-card:not(.is-demo) .muted { color: rgb(26 13 13 / .62); }
@@ -234,7 +228,7 @@
 .intro-lock .demo-page .bar .brand, .intro-lock .bar .brand { visibility: hidden; }
 
 /* ---------- the whole landing page is red now, not only the first screen ---------- */
-.auth-page.demo-page { --accent: #fff; --accent-glow: rgb(110 0 0 / .45); --text-2: rgb(255 255 255 / .82); --text-3: rgb(255 255 255 / .6);
-  --hair: rgb(255 255 255 / .28); background: var(--demo-red); }
+.auth-page.demo-page { --accent: #fff; --accent-glow: rgb(0 0 0 / .45); --text-2: rgb(255 255 255 / .82); --text-3: rgb(255 255 255 / .6);
+  --hair: rgb(255 255 255 / .28); background: var(--demo-bg); }
 .demo-page .chapters, .demo-page .feature, .demo-page .closing, .demo-page .foot { color: #fff; }
-.demo-page .quote-band::after { background: linear-gradient(180deg, var(--demo-red) 0%, transparent 25%, transparent 75%, var(--demo-red) 100%); }
+.demo-page .quote-band::after { background: linear-gradient(180deg, var(--demo-bg) 0%, transparent 25%, transparent 75%, var(--demo-bg) 100%); }

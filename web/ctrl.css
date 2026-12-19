@@ -39,7 +39,7 @@ body.portal .topbar {
   border-bottom: 2px solid #000; display: flex; align-items: center; justify-content: space-between; box-shadow: none;
 }
 body.portal .brand-mark { display: inline-flex; align-items: center; gap: .6rem; }
-body.portal .portal-logo { height: 22px; width: auto; filter: brightness(0); }
+body.portal .portal-logo { height: 30px; width: auto; }
 body.portal .y-top { display: flex; align-items: center; gap: .6rem; }
 body.portal .y-round, body.portal .who-chip {
   background: transparent !important; color: #000 !important; border: 0 !important; box-shadow: none !important; padding: .1rem .4rem; font: 1.25rem var(--px-font);

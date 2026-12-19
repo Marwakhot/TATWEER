@@ -152,7 +152,7 @@ function playerBody() {
 function copyBody() {
   return el("div", { class: "win-copy" },
     el("div", { class: "win-copy-row" }, svgIcon("folderOpen", "win-mini"), el("span", { class: "win-flying" }, svgIcon("picture", "win-mini")), svgIcon("folder", "win-mini")),
-    el("p", { class: "win-mono" }, "From C:\\Liwa\\Festival_2026", el("br"), "to D:\\Dhafra\\Students"),
+    el("p", { class: "win-mono" }, "From C:\\Rawi\\Festival_2026", el("br"), "to D:\\Dhafra\\Students"),
     el("div", { class: "win-bar-prog" }, el("i")));
 }
 
@@ -160,7 +160,7 @@ function notesBody() {
   const item = (text, done) => el("label", { class: "win-check" }, el("input", { type: "checkbox", checked: done }), el("span", {}, text));
   const box = el("div", { class: "win-notes" }, el("p", { class: "win-dim" }, t("Loading…", "جارٍ التحميل…")));
   // the student's real next steps: gig invites waiting on them, then each collaboration's next step
-  Promise.all([Liwa.get(`${C}/applications`), Liwa.get(`${C}/collaborations`)]).then(([apps, collabs]) => {
+  Promise.all([Rawi.get(`${C}/applications`), Rawi.get(`${C}/collaborations`)]).then(([apps, collabs]) => {
     const todo = apps.filter((a) => a.status === "pending" && a.initiated_by === "business")
       .map((a) => t(`Reply to ${bizName(a.business)}'s gig invite`, `رد على دعوة ${bizName(a.business)}`));
     for (const c of collabs) { const n = nextFor(c); if (n) todo.push(n); }

@@ -58,7 +58,7 @@ async def lifespan(app: FastAPI):
 
 
 _docs = get_settings().api_docs_enabled
-app = FastAPI(title="Liwa API", version="1.0.0", lifespan=lifespan,
+app = FastAPI(title="Rawi API", version="1.0.0", lifespan=lifespan,
               docs_url="/docs" if _docs else None, redoc_url="/redoc" if _docs else None,
               openapi_url="/openapi.json" if _docs else None)
 

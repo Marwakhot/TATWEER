@@ -1,6 +1,6 @@
-# Liwa: backend
+# Rawi: backend
 
-The Liwa website backend has three portals: **organisers** (festival committee), **businesses** (farms, craft makers, guides) and **young creators** (students). There are also public pages for storefronts, guardian consent and certificate verification.
+The Rawi website backend has three portals: **organisers** (festival committee), **businesses** (farms, craft makers, guides) and **young creators** (students). There are also public pages for storefronts, guardian consent and certificate verification.
 
 The stack is FastAPI, PostgreSQL 16 (local Docker or Supabase), SQLAlchemy 2 and Alembic. The pages in `/web` are a throwaway UI that only exercises the API.
 
@@ -29,7 +29,7 @@ Install **Docker Desktop** (https://www.docker.com/products/docker-desktop/) and
    ```
    postgresql://postgres.abcdefgh:[YOUR-PASSWORD]@aws-0-eu-central-1.pooler.supabase.com:5432/postgres
    ```
-4. Turn it into the line Liwa needs, with three changes:
+4. Turn it into the line Rawi needs, with three changes:
    - `postgresql://` becomes **`postgresql+psycopg://`**,
    - `[YOUR-PASSWORD]` becomes your real password (no brackets),
    - **`?sslmode=require`** is added at the end.
@@ -216,7 +216,7 @@ This is the full loop: **organiser approves → business posts a gig → student
   - Creator codes for minors don't contain their name.
 - **Public heritage stories.** Story-session notes are public only when the session is completed, the student ticked `share_publicly` when submitting notes, the business hasn't hidden it (`hide_story` / `show_story`), and both accounts are active. Students appear by first name only, and contact details are removed with the under-18 rules for everyone.
 - **Calendar and booking (visitors, no login).** `GET /api/v1/public/calendar` lists published events that haven't ended (filters: `from`, `to`, `type`, `area`, `interest`, `family`, `business_id`) with `your_price_aed` (the base price less the visitor's stamp-level discount), `seats_left`, `min_tier`/`locked` for events kept for a higher level, and `my_booking`. `POST /api/v1/public/events/{id}/bookings` (`party_size` 1–10, optional `name` for the host's list) returns a `TK-…` ticket code; the first booking creates the passport cookie. Rules: the event must be published and not started, the visitor's level must reach `min_tier`, one active booking per visitor per event, and party sizes can't exceed the places left (the event row is locked while booking). The price and discount are fixed at booking. Booking follows the host. `GET /api/v1/public/passport/bookings` lists the visitor's tickets; `POST …/passport/bookings/{id}/cancel` frees the places before the event starts. The host checks the code in **Events → Attendees**, which adds a stamp and turns the follow into a stamp follow.
-- **Internships.** A business creates an internship (track: documenting, marketing, guiding, hosting or operations; a named supervisor; a stipend) as a draft and submits it. The organiser approves it and sets who funds the stipend (`committee`, `business` or `other`), or rejects it with a note. Students apply; the business accepts within the seats. Interns log hours (a date inside the internship, not in the future, at most 12 h); the business verifies each log. Completing needs verified hours: it records the stipend as an `owed` earning (type `stipend`, shown in Payments) and issues a `LIWA-…` code checked on `/verify`. Guardians of under-18 interns are told on acceptance and completion.
+- **Internships.** A business creates an internship (track: documenting, marketing, guiding, hosting or operations; a named supervisor; a stipend) as a draft and submits it. The organiser approves it and sets who funds the stipend (`committee`, `business` or `other`), or rejects it with a note. Students apply; the business accepts within the seats. Interns log hours (a date inside the internship, not in the future, at most 12 h); the business verifies each log. Completing needs verified hours: it records the stipend as an `owed` earning (type `stipend`, shown in Payments) and issues a `RAWI-…` code checked on `/verify`. Guardians of under-18 interns are told on acceptance and completion.
 - **Youth Ambassadors.** The organiser appoints a student for an area (`GET /api/v1/organiser/ambassadors/candidates` ranks students by gigs, stories, volunteer hours and internships). An ambassador sees students and interns in their area (no contact details; interns with no log for a week are flagged), and endorses students from their area, never themselves. Businesses see endorsements on `GET /api/v1/business/students` and on internship applicants. Ending the role hides the endorsements.
 - **Messages.** Contact details are redacted: phones (Western and Arabic-Indic digits, spaced or dashed), emails, @handles, wa.me / t.me / Instagram / Snapchat links, and numbers of 7+ digits written out in words.
   - For adults, only phones and emails are redacted.

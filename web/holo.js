@@ -11,7 +11,7 @@ function holoCard({ title, line, rows = [], initial = "?" }) {
     el("div", { class: "holo-grain" }), el("div", { class: "holo-glare" }), el("div", { class: "holo-sheen" }),
     el("div", { class: "holo-content" },
       el("div", { class: "holo-top" },
-        el("div", {}, el("p", { class: "holo-kicker" }, "LIWA 2026 · MAKER"), el("h3", { class: "holo-title" }, title), el("p", { class: "holo-line" }, line)),
+        el("div", {}, el("p", { class: "holo-kicker" }, "RAWI 2026 · MAKER"), el("h3", { class: "holo-title" }, title), el("p", { class: "holo-line" }, line)),
         el("div", { class: "holo-tile" }, el("span", { class: "pos" }, initial), el("span", { class: "neg" }, initial))),
       el("dl", { class: "holo-rows" }, rows.filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))))));
   root.append(card);

@@ -75,8 +75,10 @@ td.actions { white-space: nowrap; } td.actions button { margin: 2px; padding: .3
 .icon-btn span:nth-child(2) { width: 60%; }
 .icon-btn:hover { border-color: rgba(255,255,255,.3); filter: none; }
 .brand { display: block; line-height: 0; }
-.liwa-logo { display: block; overflow: visible; }
-.brand .liwa-logo { height: 52px; width: auto; filter: drop-shadow(0 0 10px rgba(232,38,42,.35)); }
+.rawi-logo { display: block; }
+.brand { justify-self: start; }
+.brand .rawi-logo { height: 64px; width: auto; }
+.mp-brand .rawi-logo { height: 36px; width: auto; }
 .bar nav { justify-self: end; display: flex; gap: 2.4rem; }
 .bar nav a { position: relative; font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: var(--text-2);
              padding: .4rem 0; transition: color .3s ease; }
@@ -1112,7 +1114,7 @@ body[data-section="home"] .page-head { display: none; }
 .mp-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
           padding: .8rem clamp(1rem, 4vw, 2.5rem); background: rgba(251,246,241,.86); backdrop-filter: blur(10px);
           border-bottom: 1px solid var(--mp-line); }
-.mp-brand { font-family: var(--serif); font-size: 1.45rem; font-weight: 700; color: var(--red-600); text-decoration: none; display: flex; align-items: baseline; gap: .6rem; }
+.mp-brand { font-family: var(--serif); font-size: 1.45rem; font-weight: 700; color: var(--red-600); text-decoration: none; display: flex; align-items: center; gap: .6rem; }
 .mp-brand span { font-family: system-ui, sans-serif; font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--mp-soft); }
 .mp-bar nav { display: flex; gap: .3rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .mp-bar nav a { white-space: nowrap; padding: .45rem .8rem; border-radius: 999px; color: var(--mp-ink); text-decoration: none; font-size: .9rem; }

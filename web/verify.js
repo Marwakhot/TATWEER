@@ -5,7 +5,7 @@ const code = new URLSearchParams(location.search).get("code") || location.pathna
 
 safe(async () => {
   let v;
-  try { v = await Liwa.get(`/api/v1/public/verify/${encodeURIComponent(code)}`); } catch (e) {
+  try { v = await Rawi.get(`/api/v1/public/verify/${encodeURIComponent(code)}`); } catch (e) {
     // Only a 404 means the code doesn't exist. A network error, rate limit or server error says nothing
     // about the certificate, so don't call a genuine one invalid.
     const missing = e.code === "NOT_FOUND";

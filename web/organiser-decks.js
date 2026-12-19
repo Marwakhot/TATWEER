@@ -77,7 +77,7 @@ const FACES = {
           ["Guardian", c ? `${c.guardian_name} (${words(c.relationship)})` : r.is_minor ? "No consent request yet" : null],
           ["Guardian contact", c ? [c.guardian_phone, c.guardian_email].filter(Boolean).join(" · ") : null],
           ["Guardian consent", c ? cap(c.status) : null]]),
-        r.proof_of_enrolment_url ? button("Enrolment document", () => Liwa.download(r.proof_of_enrolment_url, "enrolment"), "ghost sw-doc") : null],
+        r.proof_of_enrolment_url ? button("Enrolment document", () => Rawi.download(r.proof_of_enrolment_url, "enrolment"), "ghost sw-doc") : null],
     };
   },
   event(r) {
@@ -138,8 +138,8 @@ function blocked(type, r, deciding) {
 }
 
 function sendDecision(type, r, decision, note) {
-  if (type !== "internship") return Liwa.post(`${O}/approvals/${type}/${itemId(type, r)}`, { decision, note });
-  return Liwa.post(`${O}/internships/${r.id}/decision`, { decision, note, ...(decision === "approve"
+  if (type !== "internship") return Rawi.post(`${O}/approvals/${type}/${itemId(type, r)}`, { decision, note });
+  return Rawi.post(`${O}/internships/${r.id}/decision`, { decision, note, ...(decision === "approve"
     ? { funding_source: r.funder, funding_other: r.funder === "other" ? r.funder_other : undefined } : {}) });
 }
 
@@ -183,7 +183,7 @@ function approvalsTable() {
   }
   const node = el("section", { class: "og-card og-all" },
     el("div", { class: "og-head" }, el("h3", {}, "All approvals"), total), el("div", { class: "og-filters" }, kinds, states), body);
-  node.load = async () => { rows = await Liwa.get(`${O}/approvals/overview`); draw(); };
+  node.load = async () => { rows = await Rawi.get(`${O}/approvals/overview`); draw(); };
   node.filter = (t, s) => { type = t; status = s; draw(); };
   return node;
 }
@@ -194,7 +194,7 @@ const character = (who) => el("span", { class: `og-char ${who}` }, el("img", { c
 
 async function approvalsView() {
   const all = approvalsTable();
-  const [found] = await Promise.all([Promise.all(DECKS.map(async ([k]) => [k, await Liwa.get(pendingUrl(k))])), all.load()]);
+  const [found] = await Promise.all([Promise.all(DECKS.map(async ([k]) => [k, await Rawi.get(pendingUrl(k))])), all.load()]);
   const lists = Object.fromEntries(found);
   const area = el("div", { class: "og-decks-area" });
 

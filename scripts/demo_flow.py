@@ -1,4 +1,4 @@
-"""Walk through the whole Liwa loop against the seeded database, through the real API.
+"""Walk through the whole Rawi loop against the seeded database, through the real API.
 
     organiser approves a student → business posts a gig → student applies → business accepts →
     story session → deliverable approved → visitor orders through the creator code →

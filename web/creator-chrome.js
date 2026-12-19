@@ -29,7 +29,7 @@ function follow(key) {
 const Bell = {
   async count() {
     if (!ME) return;
-    const r = await Liwa.get("/api/v1/me/notifications?unread_only=true&page_size=100");
+    const r = await Rawi.get("/api/v1/me/notifications?unread_only=true&page_size=100");
     this.show(r.items.filter((n) => n.template_key !== "message.new").length);
   },
   show(n) {
@@ -40,8 +40,8 @@ const Bell = {
     const list = byId("bell-list");
     list.replaceChildren(el("h2", {}, t("Updates", "التنبيهات")), p("muted", t("Loading…", "جارٍ التحميل…")));
     try {
-      const r = await Liwa.get("/api/v1/me/notifications?page_size=50");
-      await Liwa.post("/api/v1/me/notifications/read");
+      const r = await Rawi.get("/api/v1/me/notifications?page_size=50");
+      await Rawi.post("/api/v1/me/notifications/read");
       this.show(0);
       list.lastChild.replaceWith(r.items.length ? el("ul", { class: "y-todo" }, r.items.map((n) => {
         const [text, key] = notice(n);
@@ -57,7 +57,7 @@ function setupTopbar() {
   popover(byId("me"), byId("me-menu"));
   // the board hides the top bar and the dock, so a log out button sits in the corner
   const out = byId("board-logout");
-  if (out) { out.prepend(navIcon("logout")); out.onclick = () => Liwa.logout(); }
+  if (out) { out.prepend(navIcon("logout")); out.onclick = () => Rawi.logout(); }
 }
 
 function paintTopbar() {
@@ -73,7 +73,7 @@ function paintTopbar() {
     // the page has no footer, so reporting and the photo credits live here
     ME.status === "active" ? el("button", { type: "button", class: "y-plain", onclick: safe(reportDialog) }, navIcon("reports"), t("Report a problem", "الإبلاغ عن مشكلة")) : null,
     el("button", { type: "button", class: "y-plain", onclick: creditsDialog }, navIcon("portfolio"), t("Photo credits", "مصادر الصور")),
-    el("button", { type: "button", class: "y-plain", onclick: () => Liwa.logout() }, navIcon("logout"), t("Log out", "تسجيل الخروج")));
+    el("button", { type: "button", class: "y-plain", onclick: () => Rawi.logout() }, navIcon("logout"), t("Log out", "تسجيل الخروج")));
 }
 
 // ------------------------------------------------------------------ photo credits and reporting (from the account menu)
@@ -95,7 +95,7 @@ const CREDITS = [
 ];
 
 async function reportDialog() {
-  const [collabs, vol] = await Promise.all([Liwa.get(`${C}/collaborations`), Liwa.get(`${C}/volunteering`)]);
+  const [collabs, vol] = await Promise.all([Rawi.get(`${C}/collaborations`), Rawi.get(`${C}/volunteering`)]);
   const seen = new Set();
   const about = [...collabs.filter((c) => c.gig).map((c) => ["gig:" + c.gig.id, `${gigTitle(c)} · ${bizName(c.business)}`]),
     ...vol.items.map((s) => ["event:" + s.event_id, `${pick(s, "event_title")} · ${pick(s, "host_name")}`])].filter(([id]) => !seen.has(id) && seen.add(id));
@@ -107,7 +107,7 @@ async function reportDialog() {
       { name: "details", label: t("Details (optional)", "تفاصيل (اختياري)"), type: "textarea", max: 2000 },
     ], t("Send report", "إرسال البلاغ"), async (d) => {
       const [target_type, target_id] = d.about.split(":");
-      await Liwa.post("/api/v1/reports", { target_type, target_id, reason: d.reason, details: d.details });
+      await Rawi.post("/api/v1/reports", { target_type, target_id, reason: d.reason, details: d.details });
       flash(t("Reported. An organiser will review it.", "تم الإبلاغ. سيراجعه أحد المنظمين."));
     });
 }

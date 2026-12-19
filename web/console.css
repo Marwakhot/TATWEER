@@ -500,7 +500,7 @@ body.portal.biz .flash:empty { display: none; }
 @media (prefers-reduced-motion: reduce) {
   body.portal.biz .intern-card, body.portal.biz .dock .nav-item { transition: none; }
 }
-/* the LIWA logo on the left of the top bar */
+/* the Rawi logo on the left of the top bar */
 body.portal.biz .topbar .brand-mark::before { content: none; }
 .portal .brand-mark .portal-logo { display: block; height: 38px; width: auto; }
 

@@ -152,7 +152,7 @@ def place_order(business_id: uuid.UUID, data: PublicOrderIn, request: Request, d
         db, business_id, data.customer_name, data.customer_phone,
         [line.model_dump() for line in data.items], data.channel, data.creator_code,
         request.cookies.get(attribution.REF_COOKIE),
-        # A visitor with a Liwa Passport sees this order under the shop's stamp. Never creates a passport.
+        # A visitor with a Rawi Passport sees this order under the shop's stamp. Never creates a passport.
         passport_holder_id=getattr(_holder(request, db), "id", None),
     )
     return PublicOrderOut(reference=order.reference, total_aed=order.total_aed, whatsapp_url=wa)
@@ -261,7 +261,7 @@ class PassportLoginIn(In):
 
 @router.post("/passport/register", status_code=201, dependencies=[Depends(ratelimit.limit("passport_register", 10, 3600))])
 def passport_register(data: PassportSignupIn, request: Request, response: Response, db: Session = Depends(get_db)):
-    """A visitor's account in the Liwa Passport app. The passport this browser already has (stamps included) becomes
+    """A visitor's account in the Rawi Passport app. The passport this browser already has (stamps included) becomes
     the account, unless it already belongs to another account; then a new passport is made."""
     email = data.email.lower()
     if db.scalar(select(PassportHolder.id).where(PassportHolder.email == email)) is not None:
@@ -388,7 +388,7 @@ class StampIn(In):
 
 @router.post("/passport/stamps", dependencies=[Depends(ratelimit.limit("passport_stamp", 30, 60))])
 def stamp_passport(data: StampIn, request: Request, response: Response, db: Session = Depends(get_db)):
-    """The Liwa Passport app's scanner: the same as opening /s/{token}, but answers with JSON instead of a redirect.
+    """The Rawi Passport app's scanner: the same as opening /s/{token}, but answers with JSON instead of a redirect.
     Stamps this visitor's passport and follows the producer. `new` is false for a stall already stamped."""
     code = data.code.strip()
     token = code.rsplit("/s/", 1)[1].split("?", 1)[0] if "/s/" in code else code
@@ -477,7 +477,7 @@ DEMO_STAMPS = 7   # with the seeded levels: Friend of Liwa, 15% off events, 3 st
 
 @router.post("/demo/passport", dependencies=[Depends(ratelimit.limit("demo_passport", 20, 600))])
 def start_demo_passport(request: Request, response: Response, db: Session = Depends(get_db)):
-    """Demo only (DEMO_MODE=true), for the Liwa Passport app: a passport of this browser's own that already holds
+    """Demo only (DEMO_MODE=true), for the Rawi Passport app: a passport of this browser's own that already holds
     DEMO_STAMPS stamps from this year's stalls, so a demo shows levels, discounts and tickets straight away.
     Unlike /demo/passport (one shared seeded visitor), every browser gets its own, so one person's bookings don't
     show up for the next. A browser whose passport already has stamps keeps it unchanged."""

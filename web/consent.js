@@ -6,19 +6,19 @@ const api = `/api/v1/public/consent/${encodeURIComponent(token)}`;
 
 safe(async () => {
   let c;
-  try { c = await Liwa.get(api); } catch (e) {
+  try { c = await Rawi.get(api); } catch (e) {
     show("main", el("h1", {}, "Guardian consent"), el("p", {}, e.message)); return;
   }
   const decide = (decision) => async () => {
-    const r = await Liwa.post(api, { decision });
+    const r = await Rawi.post(api, { decision });
     show("main", el("h1", {}, "Thank you"), el("p", {}, r.status === "approved"
-      ? `You approved ${c.student_first_name}'s participation in Liwa.`
+      ? `You approved ${c.student_first_name}'s participation in Rawi.`
       : `You declined. ${c.student_first_name} won't be able to take part.`));
   };
   show("main",
     el("h1", {}, "Guardian consent · موافقة ولي الأمر"),
     el("p", {}, `Dear ${c.guardian_name},`),
-    el("p", {}, `${c.student_first_name}${c.institution_name ? " (" + c.institution_name + ")" : ""} wants to join the Liwa platform as a young creator. ` +
+    el("p", {}, `${c.student_first_name}${c.institution_name ? " (" + c.institution_name + ")" : ""} wants to join the Rawi platform as a young creator. ` +
       "The platform connects students with local Al Dhafra businesses to tell heritage stories. Story sessions with under-18s always " +
       "take place in public places with a named supervisor, contact details are hidden in messages, and you'll be told " +
       "when they accept a collaboration, schedule a story session or are approved to volunteer."),

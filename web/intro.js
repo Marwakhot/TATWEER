@@ -7,12 +7,12 @@
 (() => {
   const root = document.getElementById("intro");
   const arrive = () => document.body.classList.add("arrived");
-  if (!root || !document.querySelector(".bar .brand .liwa-logo")) { if (root) root.remove(); arrive(); return; }
+  if (!root || !document.querySelector(".bar .brand .rawi-logo")) { if (root) root.remove(); arrive(); return; }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || location.hash === "#login") { root.remove(); arrive(); return; }
   document.documentElement.classList.add("intro-lock");
 
   const cv = root.querySelector(".intro-lines"), ctx = cv.getContext("2d");
-  const brand = document.querySelector(".bar .brand .liwa-logo");
+  const brand = document.querySelector(".bar .brand .rawi-logo");
 
   // Timeline, in seconds.
   const BUILD = 0.3, BUILD_LEN = 2.9, POP = 0.22;           // every pixel appears at a random moment in 0.3s..3.2s

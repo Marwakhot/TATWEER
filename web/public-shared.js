@@ -35,7 +35,7 @@ const MP = {
   price(p) { return `${p.price_aed} AED${p.unit ? " / " + p.unit : ""}`; },
   async toggleSave(b, btn, onChange) {
     const saving = !btn.classList.contains("on");
-    await Liwa.call(saving ? "POST" : "DELETE", `/api/v1/public/passport/saved/${encodeURIComponent(b.id)}`);
+    await Rawi.call(saving ? "POST" : "DELETE", `/api/v1/public/passport/saved/${encodeURIComponent(b.id)}`);
     MP.paintSave(btn, saving);
     if (onChange) onChange(saving);
   },

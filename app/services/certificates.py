@@ -22,7 +22,8 @@ from app.models import BusinessProfile, Certificate, Event, StudentProfile, Volu
 from app.services.attribution import REF_ALPHABET
 from app.services.common import DUBAI, now_utc
 
-CODE_PREFIX = "LIWA-"
+CODE_PREFIX = "RAWI-"
+ACCEPTED_PREFIXES = (CODE_PREFIX, "LIWA-")  # certificates issued before the rename to Rawi still verify
 CODE_LENGTH = 10  # 31^10 ≈ 8e14 possibilities; the verify endpoint is also rate limited
 CERT_DIR = "certificates"
 
@@ -115,7 +116,7 @@ def _write_pdf(db: Session, cert: Certificate, student: StudentProfile, rows) ->
 
 def verify(db: Session, code: str) -> dict[str, Any]:
     code = (code or "").strip().upper()
-    if not code.startswith(CODE_PREFIX) or len(code) > 16:
+    if not code.startswith(ACCEPTED_PREFIXES) or len(code) > 16:
         raise not_found("certificate")
     cert = db.scalars(select(Certificate).where(Certificate.verification_code == code)).first()
     if cert is None:
@@ -190,8 +191,8 @@ def render_pdf(full_name: str, cert: Certificate, rows) -> bytes:
     font = _font()
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
-    c.setTitle(f"Liwa volunteering certificate {cert.verification_code}")
-    c.setAuthor("Liwa")
+    c.setTitle(f"Rawi volunteering certificate {cert.verification_code}")
+    c.setAuthor("Rawi")
     width, height = A4
     left, right = 56, width - 56
     issued = cert.issued_at.astimezone(DUBAI).date().isoformat()
@@ -199,7 +200,7 @@ def render_pdf(full_name: str, cert: Certificate, rows) -> bytes:
 
     def header() -> float:
         c.setFont(font, 22)
-        c.drawCentredString(width / 2, height - 80, "Liwa Volunteering Certificate")
+        c.drawCentredString(width / 2, height - 80, "Rawi Volunteering Certificate")
         return height - 140
 
     y = header()

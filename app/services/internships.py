@@ -27,7 +27,7 @@ from app.services.common import dubai_today, is_minor, now_utc
 from app.services.notifications import first_name, notify_guardian, notify_user
 
 EDITABLE = ("draft", "rejected")
-CODE_PREFIX = "LIWA-"
+CODE_PREFIX = "RAWI-"
 MAX_HOURS_PER_DAY = Decimal("12")  # across all entries for one day (a single entry is already capped at 12)
 
 

@@ -7,7 +7,7 @@ sig   = base64url(HMAC_SHA256(qr_secret, f"{stall_id}:{step}"))[:16]
 verify_token accepts the current step and the previous one.
 
 The QR image encodes scan_url(token), {APP_BASE_URL}/s/{token}: a phone camera opens it on the
-website (stamp + follow). The future Liwa Passport app can read the token from the same URL."""
+website (stamp + follow). The future Rawi Passport app can read the token from the same URL."""
 
 import base64
 import hashlib

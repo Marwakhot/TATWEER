@@ -84,7 +84,7 @@ SnapchatUrl = Annotated[str | None, AfterValidator(_social(("snapchat.com",)))]
 
 
 def _upload_url(v: str | None) -> str | None:
-    """Image fields only accept files uploaded to Liwa (served from /uploads/...)."""
+    """Image fields only accept files uploaded to Rawi (served from /uploads/...)."""
     if v is None or v == "":
         return None
     if not v.startswith("/uploads/") or ".." in v or len(v) > 200:

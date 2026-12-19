@@ -47,7 +47,7 @@ async function enter(email, fromEl, colour) {
   fromEl.closest(".who, .more-chip")?.classList.add("chosen");
   let g = colour ? grow(fromEl, colour) : null;
   try {
-    const user = await Liwa.login(email, DEMO_PASSWORD);
+    const user = await Rawi.login(email, DEMO_PASSWORD);
     const c = COLOUR[user.role] || colour;
     if (!g) g = grow(fromEl, c);
     await g.done;
@@ -94,7 +94,7 @@ function loginView() {
   document.getElementById("login").classList.add("is-demo");
   show("auth",
     el("div", { class: "demo-head" },
-      el("p", { class: "demo-eyebrow" }, "Liwa 2026 · the demo"),
+      el("p", { class: "demo-eyebrow" }, "Rawi 2026 · the demo"),
       el("h2", { class: "demo-title" }, "Who are you at the festival?"),
       el("p", { class: "demo-lede" }, "Pick a card and step straight in. One click, no password.")),
     demoLogins(),
@@ -129,7 +129,7 @@ function businessView() {
     ["category", "Category", "select", ["farm", "date_grower", "food", "crafts", "family_business", "tour_guide", "experience", "other"]],
     ["email", "Email", "email"], ["phone", "Phone"], ["password", "Password (8+ characters)", "password"],
   ], "Create business account", async (d) => {
-    go(await Liwa.register({ email: d.email, password: d.password, phone: d.phone, role: "business",
+    go(await Rawi.register({ email: d.email, password: d.password, phone: d.phone, role: "business",
       business: { name_en: d.name_en, category: d.category } }));
   }));
 }
@@ -140,14 +140,17 @@ function studentView() {
     ["education_level", "Education", "select", ["school", "university"]],
     ["email", "Email", "email"], ["phone", "Phone"], ["password", "Password (8+ characters)", "password"],
   ], "Create student account", async (d) => {
-    go(await Liwa.register({ email: d.email, password: d.password, phone: d.phone, role: "student",
+    go(await Rawi.register({ email: d.email, password: d.password, phone: d.phone, role: "student",
       student: { full_name: d.full_name, date_of_birth: d.date_of_birth, education_level: d.education_level } }));
   }));
 }
 
 loginView();
 // "/#login" (where logging out lands) opens the page at the top: the demo is the first screen, under the bar.
-if (location.hash === "#login") addEventListener("load", () => scrollTo(0, 0));
+if (location.hash === "#login") addEventListener("load", () => {
+  scrollTo(0, 0);
+  history.replaceState(null, "", "/");   // drop the hash, so a refresh plays the intro again
+});
 // Coming back with the browser's Back button after picking a card: undo the colour that grew over the page.
 addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
@@ -183,4 +186,4 @@ if (new URLSearchParams(location.search).get("scan") === "expired") {
 
 // Already logged in? Go straight to the portal.
 // Only resume a session this browser actually started (an anonymous visit makes no refresh call).
-if (Liwa.hasSession()) Liwa.refresh().then((ok) => { if (ok) go(Liwa.me()); });
+if (Rawi.hasSession()) Rawi.refresh().then((ok) => { if (ok) go(Rawi.me()); });

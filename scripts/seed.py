@@ -286,8 +286,8 @@ def seed(db) -> None:
     tiers = []
     for i, (en, ar, mn, disc) in enumerate(TIERS):
         t = StampTier(name_en=en, name_ar=ar, min_stamps=mn, discount_percent=Decimal(disc), sort_order=i,
-                      perks_en=f"{disc}% off Liwa event bookings" if disc else "Welcome to the Liwa passport",
-                      perks_ar=f"خصم {disc}٪ على حجوزات فعاليات ليوا" if disc else "مرحبًا بك في جواز ليوا")
+                      perks_en=f"{disc}% off Liwa event bookings" if disc else "Welcome to the Rawi passport",
+                      perks_ar=f"خصم {disc}٪ على حجوزات فعاليات ليوا" if disc else "مرحبًا بك في جواز راوي")
         db.add(t)
         tiers.append(t)
     db.flush()

@@ -254,7 +254,7 @@ function productForm(existing) {
   file.addEventListener("change", safe(async () => {
     if (!file.files[0]) return;
     drop.classList.add("busy");
-    try { const up = await Liwa.upload("image", file.files[0]); image.value = up.url; flash("Photo uploaded"); }
+    try { const up = await Rawi.upload("image", file.files[0]); image.value = up.url; flash("Photo uploaded"); }
     finally { drop.classList.remove("busy"); }
     paint();
   }));
@@ -330,7 +330,7 @@ function productForm(existing) {
     const v = (k) => (f.elements[k].value || "").trim() || null;
     if (!v("name_en") && !v("name_ar")) { flash("Give the product a name (English or Arabic).", true); f.elements.name_en.focus(); return; }
     if (v("price_aed") === null || Number(v("price_aed")) < 0) { flash("Add a price in AED.", true); f.elements.price_aed.focus(); return; }
-    await Liwa.post(`${B}/products`, { name_en: v("name_en"), name_ar: v("name_ar"), description_en: v("description_en"),
+    await Rawi.post(`${B}/products`, { name_en: v("name_en"), name_ar: v("name_ar"), description_en: v("description_en"),
       description_ar: v("description_ar"), price_aed: v("price_aed"), unit: v("unit"), image_url: v("image_url"), is_available: stock.checked });
     flash("Product added"); go("products");
   }));
@@ -448,7 +448,7 @@ function ordersChart(opts = {}) {
       }
       days = Math.round((to - from) / 864e5) + 1;
     } else {
-      const st = await Liwa.get(`${B}/stats?from=${isoDay(from)}&to=${isoDay(to)}`);
+      const st = await Rawi.get(`${B}/stats?from=${isoDay(from)}&to=${isoDay(to)}`);
       byDay = Object.fromEntries((st.orders_per_day || []).map((r) => [r.day, r]));
     }
     const data = [];
@@ -513,7 +513,7 @@ function ordersChart(opts = {}) {
 
 // ---- student profile: a box that grows out of the clicked card into the middle of the screen ----
 async function openStudent(id, fromEl, target) {
-  const s = await Liwa.get(`${B}/students/${id}`);
+  const s = await Rawi.get(`${B}/students/${id}`);
   document.querySelector(".drawer")?.remove();
   const zoom = (panel, back) => {
     if (!fromEl || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
@@ -530,7 +530,7 @@ async function openStudent(id, fromEl, target) {
   const stars = Number(s.rating_avg || 0);
   const avatar = el("div", { class: "dr-avatar" }, s.avatar_url ? null : (s.full_name || "?").charAt(0));
   if (s.avatar_url) avatar.style.backgroundImage = `url("${s.avatar_url}")`;
-  const gigs = (await Liwa.get(`${B}/gigs`)).filter((g) => g.status === "open");
+  const gigs = (await Rawi.get(`${B}/gigs`)).filter((g) => g.status === "open");
   const pickGig = el("select", {}, gigs.map((g) => el("option", { value: g.id }, g.title_en || g.title_ar)));
   const d = el("div", { class: "drawer stu-modal" },
     el("div", { class: "drawer-scrim", onclick: close }),
@@ -560,7 +560,7 @@ async function openStudent(id, fromEl, target) {
       el("div", { class: "dr-invite" },
         el("p", { class: "dr-label" }, "Invite to a gig"),
         gigs.length ? el("div", { class: "row-actions" }, pickGig, button("Send invite", async () => {
-          await Liwa.post(`${B}/gigs/${pickGig.value}/invite`, { student_id: s.id }); flash(`Invited ${s.full_name}`); }))
+          await Rawi.post(`${B}/gigs/${pickGig.value}/invite`, { student_id: s.id }); flash(`Invited ${s.full_name}`); }))
           : el("p", { class: "muted" }, "Open a gig first to invite students."))));
   if (target) {                                   // side-pane mode: show the profile beside the grid
     const panel = d.querySelector(".drawer-panel"); panel.querySelector(".drawer-x").remove();
@@ -578,7 +578,7 @@ const studentLink = (id, name) => id ? el("button", { type: "button", class: "na
 
 const views = {
   async home() {
-    const [p, stall] = await Promise.all([Liwa.get(`${B}/profile`), views.stall().catch(() => null)]);
+    const [p, stall] = await Promise.all([Rawi.get(`${B}/profile`), views.stall().catch(() => null)]);
     const CATS = ["farm", "date_grower", "food", "crafts", "family_business", "tour_guide", "experience", "other"];
     const AREAS = ["liwa", "madinat_zayed", "ghayathi", "ruwais", "mirfa", "sila", "delma", "other"];
     // The profile card: read-only boxes; one Edit button turns every box into an input, one Save sends them all.
@@ -609,7 +609,7 @@ const views = {
       const save = safe(async () => {
         const d = {};
         for (const [k, , o = {}] of FIELDS) { const v = o.bool ? !!inputs[k].value : inputs[k].value.trim(); d[k] = v === "" ? null : v; }
-        await Liwa.put(`${B}/profile`, d); Object.assign(p, d); title.textContent = p.name_en || "Your business"; flash("Saved"); view();
+        await Rawi.put(`${B}/profile`, d); Object.assign(p, d); title.textContent = p.name_en || "Your business"; flash("Saved"); view();
       });
       card.classList.remove("pf-holo");
       card.replaceChildren(el("div", { class: "pf-head" }, el("h3", {}, "Your profile"),
@@ -627,7 +627,7 @@ const views = {
   // The at-a-glance figures, orders chart and coming-up list (shown at the top of Overview).
   async glance() {
     const [products, orders, events, gigs] = await Promise.all([
-      Liwa.get(`${B}/products`), Liwa.get(`${B}/orders?page_size=100`), Liwa.get(`${B}/events`), Liwa.get(`${B}/gigs`)]);
+      Rawi.get(`${B}/products`), Rawi.get(`${B}/orders?page_size=100`), Rawi.get(`${B}/events`), Rawi.get(`${B}/gigs`)]);
     const now = new Date();
     const upcoming = events.filter((e) => e.starts_at && new Date(e.starts_at) >= now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
     const pending = orders.items.filter((o) => o.status === "pending").length;
@@ -644,7 +644,7 @@ const views = {
   },
 
   async profile() {
-    const p = await Liwa.get(`${B}/profile`);
+    const p = await Rawi.get(`${B}/profile`);
     const fields = [
       ["name_en", "Business name"],
       ["category", "Category", "select", ["farm", "date_grower", "food", "crafts", "family_business", "tour_guide", "experience", "other"]],
@@ -657,7 +657,7 @@ const views = {
     ];
     const f = form(fields, "Save changes", async (d) => {
       if (d.opening_hours) d.opening_hours = d.opening_hours.trim() === "by_appointment" ? "by_appointment" : JSON.parse(d.opening_hours);
-      await Liwa.put(`${B}/profile`, d); flash("Saved"); go("profile");
+      await Rawi.put(`${B}/profile`, d); flash("Saved"); go("profile");
     });
     for (const [name, , type] of fields) {
       const v = p[name];
@@ -681,7 +681,7 @@ const views = {
       const file = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", class: "hidden" });
       file.addEventListener("change", safe(async () => {
         if (!file.files[0]) return;
-        const up = await Liwa.upload("image", file.files[0]); input.value = up.url; paint(); flash("Uploaded. Press Save changes to keep it.");
+        const up = await Rawi.upload("image", file.files[0]); input.value = up.url; paint(); flash("Uploaded. Press Save changes to keep it.");
       }));
       preview.append(el("span", {}, "Click to upload"));
       preview.addEventListener("click", () => file.click());
@@ -745,10 +745,10 @@ const views = {
       for (const p of PHOTOS) { const w = p.split("-").filter((x) => x.length > 2 && !/^x?\d+(g|kg|l)?$/.test(x)); const hit = w.filter((x) => n.includes(x)).length / (w.length || 1); if (hit > score) { score = hit; best = p; } }
       return score >= .5 ? `/img/products/${best}.jpg` : null;
     };
-    const rows = await Liwa.get(`${B}/products`);
+    const rows = await Rawi.get(`${B}/products`);
     const move = (i, dir) => async () => {
       const ids = rows.map((r) => r.id); const j = i + dir; if (j < 0 || j >= ids.length) return;
-      [ids[i], ids[j]] = [ids[j], ids[i]]; await Liwa.post(`${B}/products/reorder`, { ids }); go("products");
+      [ids[i], ids[j]] = [ids[j], ids[i]]; await Rawi.post(`${B}/products/reorder`, { ids }); go("products");
     };
     const card = (r, i) => el("article", { class: "pcard" + (r.is_available ? "" : " off") },
       el("div", { class: "pcard-img" }, el("img", { src: photoFor(r) || r.image_url || pic(i), alt: "", loading: "lazy", draggable: "false" }),
@@ -760,9 +760,9 @@ const views = {
         el("div", { class: "pcard-actions" },
           button("←", move(i, -1), "ghost round"), button("→", move(i, 1), "ghost round"),
           button(r.is_available ? "Pause" : "Restock", async () => {
-            await Liwa.patch(`${B}/products/${r.id}`, { is_available: !r.is_available }); go("products"); }, "ghost"),
-          button("Price", async () => { await Liwa.patch(`${B}/products/${r.id}`, { price_aed: Number(ask("New price", r.price_aed)) }); go("products"); }, "ghost"),
-          button("Delete", async () => { await Liwa.del(`${B}/products/${r.id}`); go("products"); }, "ghost danger"))));
+            await Rawi.patch(`${B}/products/${r.id}`, { is_available: !r.is_available }); go("products"); }, "ghost"),
+          button("Price", async () => { await Rawi.patch(`${B}/products/${r.id}`, { price_aed: Number(ask("New price", r.price_aed)) }); go("products"); }, "ghost"),
+          button("Delete", async () => { await Rawi.del(`${B}/products/${r.id}`); go("products"); }, "ghost danger"))));
     const inStock = rows.filter((r) => r.is_available).length;
     return el("div", {}, el("h2", {}, "Products"),
       rows.length ? el("div", { class: "prod-split" }, statRow([{ value: pad(rows.length), label: "Products", accent: true }, { value: pad(inStock), label: "In stock" },
@@ -772,8 +772,8 @@ const views = {
   },
 
   async orders() {
-    const page = await Liwa.get(`${B}/orders?page_size=100`);
-    const act = (r, status) => button(status, async () => { await Liwa.patch(`${B}/orders/${r.id}`, { status }); go("orders"); });
+    const page = await Rawi.get(`${B}/orders?page_size=100`);
+    const act = (r, status) => button(status, async () => { await Rawi.patch(`${B}/orders/${r.id}`, { status }); go("orders"); });
     // Split page: filters, numbers and the order list on the left; the graph (bars or pie) on the right follows the filters.
     const all = page.items;
     const chart = ordersChart({ split: true, pie: true, orders: all });
@@ -814,7 +814,7 @@ const views = {
   },
 
   async stall() {
-    const stalls = await Liwa.get(`${B}/stalls`);
+    const stalls = await Rawi.get(`${B}/stalls`);
     const active = stalls.find((x) => x.is_active);
     let garden = null;
     if (active) {
@@ -826,13 +826,13 @@ const views = {
     if (garden) return garden;
     return el("div", {}, el("h2", {}, "Register for the current festival"),
       form([["stall_label", "Stall label (e.g. A-12)"]], "Register stall", async (d) => {
-        await Liwa.post(`${B}/stalls`, d); go("home"); }));
+        await Rawi.post(`${B}/stalls`, d); go("home"); }));
   },
 
   async gigs() {
-    const gigs = await Liwa.get(`${B}/gigs`);
+    const gigs = await Rawi.get(`${B}/gigs`);
     // every gig's applicants, shown on its card (no extra click)
-    const apps = await Promise.all(gigs.map((g) => Liwa.get(`${B}/gigs/${g.id}/applications`).catch(() => [])));
+    const apps = await Promise.all(gigs.map((g) => Rawi.get(`${B}/gigs/${g.id}/applications`).catch(() => [])));
     const DELIV = { reel: "reel", post: "post", story: "story", video: "video", photo_set: "photo set", article: "article", other: "other" };
     const delivText = (ds) => (ds || []).map((d) => `${d.count} ${DELIV[d.type] || words(d.type)}${d.count > 1 ? "s" : ""} on ${words(d.platform)}`).join(" · ");
     const applicant = (g, a) => el("li", { class: "gg-app" },
@@ -843,8 +843,8 @@ const views = {
         a.message ? el("q", {}, a.message) : null),
       el("span", { class: "gg-act" }, el("span", { class: "t-chip " + ({ accepted: "good", pending: "wait" }[a.status] || "bad") }, words(a.status)),
         a.status === "pending" && a.initiated_by === "student" ? [
-          button("Accept", async () => { await Liwa.patch(`${B}/applications/${a.id}`, { status: "accepted" }); flash("Accepted: collaboration started"); go("gigs"); }),
-          button("Reject", async () => { await Liwa.patch(`${B}/applications/${a.id}`, { status: "rejected" }); go("gigs"); }, "ghost danger")] : null));
+          button("Accept", async () => { await Rawi.patch(`${B}/applications/${a.id}`, { status: "accepted" }); flash("Accepted: collaboration started"); go("gigs"); }),
+          button("Reject", async () => { await Rawi.patch(`${B}/applications/${a.id}`, { status: "rejected" }); go("gigs"); }, "ghost danger")] : null));
     const card = (g, i) => {
       const list = apps[i] || [];
       const im = el("div", { class: "gg-img" }, el("span", { class: "t-chip " + ({ open: "good", completed: "good", draft: "wait", filled: "wait" }[g.status] || "bad") }, words(g.status)));
@@ -862,10 +862,10 @@ const views = {
           el("p", { class: "gg-deliv" }, el("b", {}, "To deliver: "), delivText(g.deliverables) || "—"),
           (g.skills_needed || []).length ? el("span", { class: "chips" }, g.skills_needed.map((x) => el("span", {}, words(x)))) : null,
           el("div", { class: "row-actions" },
-            g.status === "draft" ? button("Open it to students", async () => { await Liwa.post(`${B}/gigs/${g.id}/open`); go("gigs"); }) : null,
+            g.status === "draft" ? button("Open it to students", async () => { await Rawi.post(`${B}/gigs/${g.id}/open`); go("gigs"); }) : null,
             g.status === "open" ? button("Invite a student", async () => {
-              await Liwa.post(`${B}/gigs/${g.id}/invite`, { student_id: ask("Student id (see the Students tab)") }); flash("Invited"); go("gigs"); }, "ghost") : null,
-            ["draft", "open", "filled"].includes(g.status) ? button("Cancel gig", async () => { await Liwa.post(`${B}/gigs/${g.id}/cancel`); go("gigs"); }, "ghost danger") : null)),
+              await Rawi.post(`${B}/gigs/${g.id}/invite`, { student_id: ask("Student id (see the Students tab)") }); flash("Invited"); go("gigs"); }, "ghost") : null,
+            ["draft", "open", "filled"].includes(g.status) ? button("Cancel gig", async () => { await Rawi.post(`${B}/gigs/${g.id}/cancel`); go("gigs"); }, "ghost danger") : null)),
         el("div", { class: "gg-apps" },
           el("h4", {}, "Applicants ", el("span", { class: "dz-count" }, String(list.length))),
           list.length ? el("ul", {}, list.map((a) => applicant(g, a)))
@@ -922,12 +922,12 @@ const views = {
           text: v.brief_en || "The brief appears here.",
           facts: [["Fee", `${fmt(v.fee_aed || 0)} AED`], ["Commission", `${fmt(v.commission_percent || 0)}%`], ["Deadline", v.deadline ? when(v.deadline) : "Open"],
                   ["Deliver", delivText(v.deliverables) || "—"]] }),
-        onSubmit: async (d) => { await Liwa.post(`${B}/gigs`, d); flash("Gig saved as a draft"); go("gigs"); },
+        onSubmit: async (d) => { await Rawi.post(`${B}/gigs`, d); flash("Gig saved as a draft"); go("gigs"); },
       }));
   },
 
   async students(query = "") {
-    const page = await Liwa.get(`${B}/students?page_size=100${query}`);
+    const page = await Rawi.get(`${B}/students?page_size=100${query}`);
     const pane = el("aside", { class: "stu-pane" }, el("p", { class: "muted" }, "Pick a creator to see their profile here."));
     let grid;
     grid = page.items.length ? el("div", { class: "stu-grid" }, page.items.map((st, i) => {
@@ -981,7 +981,7 @@ const views = {
   },
 
   async collabs() {
-    const list = await Liwa.get(`${B}/collaborations`);
+    const list = await Rawi.get(`${B}/collaborations`);
     const out = el("div", {}, el("h2", {}, "Collaborations"));
     const STAGES = [["story_session", "Story session"], ["creating", "Creating"], ["submitted", "Work submitted"], ["approved", "Approved"]];
     const day = (d) => d ? new Date(d).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : "Not set";
@@ -1000,11 +1000,11 @@ const views = {
         publicLabel(x) ? el("p", { class: "muted" }, publicLabel(x)) : null,
         el("div", { class: "row-actions" },
           x.status === "scheduled" ? [
-            button("Confirm it happened", async () => { await Liwa.patch(`${B}/story-sessions/${x.id}`, { action: "confirm" }); go("collabs"); }),
-            button("Cancel", async () => { await Liwa.patch(`${B}/story-sessions/${x.id}`, { action: "cancel" }); go("collabs"); }, "ghost danger")]
+            button("Confirm it happened", async () => { await Rawi.patch(`${B}/story-sessions/${x.id}`, { action: "confirm" }); go("collabs"); }),
+            button("Cancel", async () => { await Rawi.patch(`${B}/story-sessions/${x.id}`, { action: "cancel" }); go("collabs"); }, "ghost danger")]
           : x.status === "completed" && x.shared_publicly ? (x.hidden_by_business_at
-              ? button("Show on my page", async () => { await Liwa.patch(`${B}/story-sessions/${x.id}`, { action: "show_story" }); go("collabs"); })
-              : button("Hide from public", async () => { await Liwa.patch(`${B}/story-sessions/${x.id}`, { action: "hide_story" }); go("collabs"); }, "ghost")) : null))))
+              ? button("Show on my page", async () => { await Rawi.patch(`${B}/story-sessions/${x.id}`, { action: "show_story" }); go("collabs"); })
+              : button("Hide from public", async () => { await Rawi.patch(`${B}/story-sessions/${x.id}`, { action: "hide_story" }); go("collabs"); }, "ghost")) : null))))
         : el("p", { class: "muted" }, "No story session booked yet.");
       const work = c.deliverables.length ? el("ul", { class: "cl-list" }, c.deliverables.map((d) => el("li", {},
         el("div", { class: "cl-row" }, el("b", {}, words(d.platform)), chip(d.status, toneOf(d.status))),
@@ -1012,8 +1012,8 @@ const views = {
         d.caption ? el("p", {}, d.caption) : null,
         d.feedback ? el("p", { class: "muted" }, `Your feedback: ${d.feedback}`) : null,
         d.status === "submitted" ? el("div", { class: "row-actions" },
-          button("Approve", async () => { await Liwa.patch(`${B}/deliverables/${d.id}`, { status: "approved" }); go("collabs"); }),
-          button("Request changes", async () => { await Liwa.patch(`${B}/deliverables/${d.id}`, { status: "changes_requested", feedback: ask("Feedback") }); go("collabs"); }, "ghost")) : null)))
+          button("Approve", async () => { await Rawi.patch(`${B}/deliverables/${d.id}`, { status: "approved" }); go("collabs"); }),
+          button("Request changes", async () => { await Rawi.patch(`${B}/deliverables/${d.id}`, { status: "changes_requested", feedback: ask("Feedback") }); go("collabs"); }, "ghost")) : null)))
         : el("p", { class: "muted" }, "Nothing submitted yet.");
       out.append(el("article", { class: "card collab-card cl" },
         el("header", { class: "cl-head" },
@@ -1029,40 +1029,40 @@ const views = {
           el("section", {}, el("h4", {}, "Story session"), sessions),
           el("section", {}, el("h4", {}, "Their work"), work)),
         c.status === "approved" && !c.my_rating ? el("div", { class: "row-actions" }, button("Rate this student", async () => {
-          await Liwa.post(`${B}/collaborations/${c.id}/ratings`, { stars: Number(ask("Stars 1-5", "5")), comment: ask("Comment") }); go("collabs"); })) : null));
+          await Rawi.post(`${B}/collaborations/${c.id}/ratings`, { stars: Number(ask("Stars 1-5", "5")), comment: ask("Comment") }); go("collabs"); })) : null));
     }
     if (!list.length) out.append(el("p", { class: "muted" }, "No collaborations yet."));
     return out;
   },
 
   async events() {
-    const list = await Liwa.get(`${B}/events`);
+    const list = await Rawi.get(`${B}/events`);
     const panel = el("div");
     const actions = (e) => [
-        e.status === "draft" ? button("Submit for approval", async () => { await Liwa.post(`${B}/events/${e.id}/submit`); go("events"); }) : null,
+        e.status === "draft" ? button("Submit for approval", async () => { await Rawi.post(`${B}/events/${e.id}/submit`); go("events"); }) : null,
         ["draft", "pending", "published"].includes(e.status) ? button("Capacity", async () => {
-          await Liwa.patch(`${B}/events/${e.id}`, { capacity: Number(ask("Capacity", e.capacity)) }); go("events"); }, "ghost") : null,
-        e.status === "published" ? button("Completed", async () => { await Liwa.patch(`${B}/events/${e.id}`, { status: "completed" }); go("events"); }, "ghost") : null,
-        ["draft", "pending", "published"].includes(e.status) ? button("Cancel", async () => { await Liwa.patch(`${B}/events/${e.id}`, { status: "cancelled" }); go("events"); }, "ghost danger") : null,
+          await Rawi.patch(`${B}/events/${e.id}`, { capacity: Number(ask("Capacity", e.capacity)) }); go("events"); }, "ghost") : null,
+        e.status === "published" ? button("Completed", async () => { await Rawi.patch(`${B}/events/${e.id}`, { status: "completed" }); go("events"); }, "ghost") : null,
+        ["draft", "pending", "published"].includes(e.status) ? button("Cancel", async () => { await Rawi.patch(`${B}/events/${e.id}`, { status: "cancelled" }); go("events"); }, "ghost danger") : null,
         button("Attendees", async () => {
-          const att = await Liwa.get(`${B}/events/${e.id}/attendees`);
+          const att = await Rawi.get(`${B}/events/${e.id}/attendees`);
           show(panel, el("h3", {}, `Attendees: ${e.title_en}`),
             form([["ticket_code", "Ticket code"]], "Check in", async (d) => {
-              const r = await Liwa.post(`${B}/events/${e.id}/checkin`, d);
+              const r = await Rawi.post(`${B}/events/${e.id}/checkin`, d);
               flash(r.already_checked_in ? "Already checked in" : `Checked in (party of ${r.party_size})`); }),
             table(att, ["ticket_code", "holder_display_name", "party_size", "status", "checked_in_at"]));
           panel.scrollIntoView({ behavior: "smooth", block: "start" });
         }, "ghost"),
         button("Volunteers", async () => {
-          const vols = await Liwa.get(`${B}/events/${e.id}/volunteers`);
+          const vols = await Rawi.get(`${B}/events/${e.id}/volunteers`);
           const rows = vols.map((v) => ({ ...v, student_name: v.student.full_name, is_minor: v.student.is_minor }));
           show(panel, el("h3", {}, `Volunteers: ${e.title_en}`), table(rows, ["student_name", "is_minor", "role_text", "status", "hours"], (v) =>
             v.status === "applied" ? [
-              button("Approve", async () => { await Liwa.patch(`${B}/volunteer-signups/${v.id}`, { status: "approved" }); flash("Approved"); }),
-              button("Reject", async () => { await Liwa.patch(`${B}/volunteer-signups/${v.id}`, { status: "rejected" }); flash("Rejected"); }, "danger")]
+              button("Approve", async () => { await Rawi.patch(`${B}/volunteer-signups/${v.id}`, { status: "approved" }); flash("Approved"); }),
+              button("Reject", async () => { await Rawi.patch(`${B}/volunteer-signups/${v.id}`, { status: "rejected" }); flash("Rejected"); }, "danger")]
             : v.status === "approved" ? [
-              button("Attended", async () => { await Liwa.patch(`${B}/volunteer-signups/${v.id}`, { status: "attended", hours: Number(ask("Hours", "3")) }); flash("Hours verified"); }),
-              button("No-show", async () => { await Liwa.patch(`${B}/volunteer-signups/${v.id}`, { status: "no_show" }); flash("Marked no-show"); }, "secondary")] : []));
+              button("Attended", async () => { await Rawi.patch(`${B}/volunteer-signups/${v.id}`, { status: "attended", hours: Number(ask("Hours", "3")) }); flash("Hours verified"); }),
+              button("No-show", async () => { await Rawi.patch(`${B}/volunteer-signups/${v.id}`, { status: "no_show" }); flash("Marked no-show"); }, "secondary")] : []));
           panel.scrollIntoView({ behavior: "smooth", block: "start" });
         }, "ghost"),
     ];
@@ -1195,7 +1195,7 @@ const views = {
           d.duration_minutes ??= Math.round((new Date(d.ends_at) - new Date(d.starts_at)) / 60000);
           const [lat, lng] = AREA_CENTRE[d.area] || AREA_CENTRE.liwa;
           d.lat ??= lat; d.lng ??= lng;
-          await Liwa.post(`${B}/events`, d); flash("Event saved as a draft"); go("events");
+          await Rawi.post(`${B}/events`, d); flash("Event saved as a draft"); go("events");
         },
       }));
     showDetail(chosen);
@@ -1203,15 +1203,15 @@ const views = {
   },
 
   async internships() {
-    const list = await Liwa.get(`${B}/internships`);
-    const pls = await Promise.all(list.map((i) => ["open", "closed"].includes(i.status) ? Liwa.get(`${B}/internships/${i.id}/placements`).catch(() => []) : []));
+    const list = await Rawi.get(`${B}/internships`);
+    const pls = await Promise.all(list.map((i) => ["open", "closed"].includes(i.status) ? Rawi.get(`${B}/internships/${i.id}/placements`).catch(() => []) : []));
     const TRACK_PIC = { documenting: "/img/ch-stories.jpg", marketing: "/img/ch-crafts.jpg", guiding: "/img/ch-desert.jpg",
                         hosting: "/img/ch-festival.jpg", operations: "/img/ch-farms.jpg" };
     const panel = el("div", { class: "intern-detail" });
     const endorsementText = (es) => es.map((e) => `${e.ambassador_first_name} (${words(e.area)}): "${e.note}"`).join(" · ");
     const fmtDay = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString([], { day: "2-digit", month: "short" }) : "—";
     const showPlacements = async (i) => {
-      const rows = await Liwa.get(`${B}/internships/${i.id}/placements`);
+      const rows = await Rawi.get(`${B}/internships/${i.id}/placements`);
       const view = rows.map((p) => ({ ...p, student_name: p.student.full_name, under_18: p.student.is_minor,
         school: p.student.institution_name, endorsed_by_ambassador: endorsementText(p.endorsements) }));
       show(panel, el("section", { class: "panel" },
@@ -1219,17 +1219,17 @@ const views = {
         el("p", { class: "muted" }, `Supervisor: ${i.supervisor_name}. Under-18 interns' guardians are told when they're accepted and when they finish.`),
         table(view, ["student_name", "under_18", "school", "status", "message", "endorsed_by_ambassador", "hours_verified", "hours_submitted", "verification_code"], (p) =>
           p.status === "applied" ? [
-            button("Accept", async () => { await Liwa.patch(`${B}/internship-placements/${p.id}`, { decision: "accept" }); flash("Accepted"); showPlacements(i); }),
-            button("Reject", async () => { await Liwa.patch(`${B}/internship-placements/${p.id}`, { decision: "reject" }); flash("Rejected"); showPlacements(i); }, "danger")]
+            button("Accept", async () => { await Rawi.patch(`${B}/internship-placements/${p.id}`, { decision: "accept" }); flash("Accepted"); showPlacements(i); }),
+            button("Reject", async () => { await Rawi.patch(`${B}/internship-placements/${p.id}`, { decision: "reject" }); flash("Rejected"); showPlacements(i); }, "danger")]
           : p.status === "active" ? [
             button("Hours", () => show(panel, el("section", { class: "panel" },
               el("div", { class: "panel-head" }, el("h2", {}, `${p.student.full_name}: hours`)),
               table(p.logs, ["work_date", "hours", "summary", "status"], (lg) => lg.status === "submitted" ? [
-                button("Verify", async () => { await Liwa.patch(`${B}/internship-logs/${lg.id}`, { decision: "verify" }); flash("Verified"); showPlacements(i); }),
-                button("Reject", async () => { await Liwa.patch(`${B}/internship-logs/${lg.id}`, { decision: "reject" }); flash("Rejected"); showPlacements(i); }, "danger")] : []),
+                button("Verify", async () => { await Rawi.patch(`${B}/internship-logs/${lg.id}`, { decision: "verify" }); flash("Verified"); showPlacements(i); }),
+                button("Reject", async () => { await Rawi.patch(`${B}/internship-logs/${lg.id}`, { decision: "reject" }); flash("Rejected"); showPlacements(i); }, "danger")] : []),
               button("Back", () => showPlacements(i), "secondary")))),
             button("Complete", async () => {
-              const r = await Liwa.post(`${B}/internship-placements/${p.id}/complete`, { note: ask("A short note about their work (optional)") || null });
+              const r = await Rawi.post(`${B}/internship-placements/${p.id}/complete`, { note: ask("A short note about their work (optional)") || null });
               flash(`Completed: ${r.verified_hours} hours. Verification code ${r.verification_code}`); showPlacements(i);
             }, "secondary")]
           : [])));
@@ -1246,8 +1246,8 @@ const views = {
           p.message ? el("q", {}, p.message) : null),
         el("span", { class: "gg-act" }, el("span", { class: "t-chip " + ({ active: "good", completed: "good", applied: "wait" }[p.status] || "bad") }, words(p.status)),
           p.status === "applied" ? [
-            button("Accept", async () => { await Liwa.patch(`${B}/internship-placements/${p.id}`, { decision: "accept" }); flash("Accepted"); go("internships"); }),
-            button("Reject", async () => { await Liwa.patch(`${B}/internship-placements/${p.id}`, { decision: "reject" }); go("internships"); }, "ghost danger")] : null))))
+            button("Accept", async () => { await Rawi.patch(`${B}/internship-placements/${p.id}`, { decision: "accept" }); flash("Accepted"); go("internships"); }),
+            button("Reject", async () => { await Rawi.patch(`${B}/internship-placements/${p.id}`, { decision: "reject" }); go("internships"); }, "ghost danger")] : null))))
         : el("p", { class: "muted" }, ["open", "closed"].includes(i.status) ? "No one has applied yet." : "Students can apply once the organisers approve it."));
     const cards = list.map((i, n) => el("div", { class: "ic-row" }, el("article", { class: "intern-card" },
       el("div", { class: "ic-pic" }, el("img", { src: realPic(i.title_en, n), alt: "", loading: "lazy" }),
@@ -1263,9 +1263,9 @@ const views = {
         el("p", { class: "muted" }, `Funding: ${words(i.funding_source || i.funding_requested)}${i.funding_source ? "" : " (requested)"} · Supervisor: ${i.supervisor_name}`),
         i.review_note ? el("p", { class: "ic-note" }, `Organiser's note: ${i.review_note}`) : null,
         el("div", { class: "ic-actions" },
-          ["draft", "rejected"].includes(i.status) ? button("Submit for approval", async () => { await Liwa.post(`${B}/internships/${i.id}/submit`); flash("Sent to the organisers"); go("internships"); }) : null,
+          ["draft", "rejected"].includes(i.status) ? button("Submit for approval", async () => { await Rawi.post(`${B}/internships/${i.id}/submit`); flash("Sent to the organisers"); go("internships"); }) : null,
           ["open", "closed"].includes(i.status) ? button("Applicants & interns", () => showPlacements(i)) : null,
-          i.status === "open" ? button("Close", async () => { await Liwa.post(`${B}/internships/${i.id}/close`); go("internships"); }, "secondary") : null))), applicantsBox(i, pls[n])));
+          i.status === "open" ? button("Close", async () => { await Rawi.post(`${B}/internships/${i.id}/close`); go("internships"); }, "secondary") : null))), applicantsBox(i, pls[n])));
     const tile = (n, label, accent) => el("div", { class: "stat-tile" + (accent ? " accent" : "") }, el("b", {}, pad(n)), el("span", {}, label));
     return el("div", {},
       el("h2", {}, "Internships"),
@@ -1303,12 +1303,12 @@ const views = {
           title: v.title_en || "Your internship's title", text: v.description_en || "What the intern will do appears here.",
           facts: [["Dates", v.starts_on ? `${day(v.starts_on)} – ${day(v.ends_on)}` : "Not set"], ["Hours", v.hours_per_week ? `${v.hours_per_week} a week` : "—"],
                   ["Places", v.seats ?? 1], ["Stipend", `${fmt(v.stipend_aed || 0)} AED`]] }),
-        onSubmit: async (d) => { await Liwa.post(`${B}/internships`, d); flash("Draft created. Submit it for approval."); go("internships"); },
+        onSubmit: async (d) => { await Rawi.post(`${B}/internships`, d); flash("Draft created. Submit it for approval."); go("internships"); },
       }));
   },
 
   async results(query = "") {
-    const [stats, codes] = await Promise.all([Liwa.get(`${B}/stats${query}`), Liwa.get(`${B}/codes`)]);
+    const [stats, codes] = await Promise.all([Rawi.get(`${B}/stats${query}`), Rawi.get(`${B}/codes`)]);
     const q = new URLSearchParams(query.replace(/^\?/, ""));
     const sum = (rows, k) => (rows || []).reduce((t, r) => t + Number(r[k] || 0), 0);
     const filter = form([["from", "From", "date"], ["to", "To", "date"]], "Apply", async (d) => render(await views.results("?" + new URLSearchParams(d).toString())));
@@ -1363,7 +1363,7 @@ const views = {
   },
 
   async earnings() {
-    const page = await Liwa.get(`${B}/earnings?page_size=100`);
+    const page = await Rawi.get(`${B}/earnings?page_size=100`);
     const selected = new Set();
     return el("div", { class: "dz dz-pay" },
       el("div", { class: "dz-top" }, el("div", {}, el("p", { class: "dz-kicker" }, "Gig fees, commission and stipends you owe young creators"),
@@ -1380,7 +1380,7 @@ const views = {
       el("div", { class: "dz-sheet green" }, el("h3", {}, "Mark as paid"),
         el("p", { class: "muted" }, "Tick the owed payments you have settled above, add a note if you like, then mark them paid. This is a record only: no money moves here."),
         form([["note", "Note"]], "Mark selected as paid by us", async (d) => {
-          await Liwa.post(`${B}/earnings/mark-paid`, { ids: [...selected], funding_source: "business", ...d }); go("earnings"); })));
+          await Rawi.post(`${B}/earnings/mark-paid`, { ids: [...selected], funding_source: "business", ...d }); go("earnings"); })));
   },
 
   messages: () => threadsView(),
@@ -1401,7 +1401,7 @@ function mountGarden(box, stall, timerEl, linkEl) {
   const tick = safe(async () => {
     if (canvas.isConnected) shown = true;
     else if (shown) { clearInterval(timer); return; }
-    const q = await Liwa.get(`${B}/stalls/${stall.id}/qr/current`);
+    const q = await Rawi.get(`${B}/stalls/${stall.id}/qr/current`);
     src.src = q.png_data_url;
     if (linkEl && q.scan_url) linkEl.href = q.scan_url;
     if (timerEl) timerEl.textContent = `Code refreshes in ${q.expires_in}s`;
@@ -1447,7 +1447,7 @@ const Chat = {
     setInterval(() => { if (!document.hidden && this.box.hidden) this.refresh().catch(() => {}); }, 30000);
   },
   async refresh() {
-    this.threads = await Liwa.get("/api/v1/threads");
+    this.threads = await Rawi.get("/api/v1/threads");
     this.count.textContent = this.threads.filter((th) => this.isNew(th)).length || "";
   },
   close() { clearInterval(this.timer); this.box.hidden = true; this.btn.setAttribute("aria-expanded", "false"); this.btn.focus(); },
@@ -1474,7 +1474,7 @@ const Chat = {
     const log = el("div", { class: "bc-log" });
     let newest = "";
     const load = async () => {
-      const r = await Liwa.get(`/api/v1/threads/${th.id}/messages?page_size=100`);
+      const r = await Rawi.get(`/api/v1/threads/${th.id}/messages?page_size=100`);
       const top = r.items[0]?.id || "none";
       if (top === newest || !log.isConnected) return;
       newest = top;
@@ -1484,7 +1484,7 @@ const Chat = {
         const mine = m.sender_user_id === ME.id;
         const report = mine ? null : el("button", { type: "button", class: "bc-report", onclick: safe(async () => {
           const reason = prompt("Why are you reporting this message?"); if (!reason) return;
-          await Liwa.post("/api/v1/reports", { target_type: "message", target_id: m.id, reason }); flash("Reported. An organiser will review it.");
+          await Rawi.post("/api/v1/reports", { target_type: "message", target_id: m.id, reason }); flash("Reported. An organiser will review it.");
         }) }, "Report");
         return el("div", { class: "bc-msg" + (mine ? " me" : "") }, m.body,
           el("small", {}, this.when(m.created_at), m.was_redacted ? " · contact details hidden" : "", report ? " · " : "", report));
@@ -1497,11 +1497,11 @@ const Chat = {
     send.addEventListener("submit", safe(async (ev) => {
       ev.preventDefault();
       const text = input.value.trim(); if (!text) return;
-      await Liwa.post(`/api/v1/threads/${th.id}/messages`, { body: text });
+      await Rawi.post(`/api/v1/threads/${th.id}/messages`, { body: text });
       input.value = ""; await load();
     }));
     this.box.replaceChildren(this.head(th.student_name || "Student", th.gig_title_en, true), log,
-      el("p", { class: "bc-note" }, "Keep chats on Liwa. With under-18s, phone numbers, emails and handles are hidden."), send);
+      el("p", { class: "bc-note" }, "Keep chats on Rawi. With under-18s, phone numbers, emails and handles are hidden."), send);
     await load(); input.focus();
     this.timer = setInterval(() => { if (!log.isConnected) clearInterval(this.timer); else if (!document.hidden) load().catch(() => {}); }, 8000);
   },
@@ -1531,7 +1531,7 @@ const go = safe(async (key) => {
 });
 
 (async () => {
-  ME = await Liwa.boot("business");
+  ME = await Rawi.boot("business");
   if (!ME) return;
   const banner = statusBanner(ME);
   if (banner) show("banner", banner);

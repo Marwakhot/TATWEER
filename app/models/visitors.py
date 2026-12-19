@@ -1,4 +1,4 @@
-"""Visitor data. Written by the future Liwa Passport app; seed-only in this build."""
+"""Visitor data. Written by the future Rawi Passport app; seed-only in this build."""
 
 import uuid
 from datetime import datetime

@@ -40,10 +40,10 @@ def _ascii_slug(text: str | None, max_len: int) -> str:
 
 
 def make_code_string(student: StudentProfile, business: BusinessProfile) -> str:
-    """e.g. SARA-NAKHEEL7. For minors the student's name is left out (LIWA-NAKHEEL42)."""
+    """e.g. SARA-NAKHEEL7. For minors the student's name is left out (RAWI-NAKHEEL42)."""
     first = _ascii_slug((student.full_name or "").split(" ")[0], 10)
     if is_minor(student.date_of_birth) or not first:
-        first = "LIWA"
+        first = "RAWI"
     biz = _ascii_slug(business.name_en, 10) or "SHOP"
     return f"{first}-{biz}{secrets.randbelow(90) + 10}"
 
@@ -65,7 +65,7 @@ def get_or_create_code(db: Session, student: StudentProfile, business: BusinessP
         if db.scalar(select(CreatorCode.id).where(CreatorCode.code == code)) is None:
             break
     else:  # pragma: no cover - astronomically unlikely
-        code = f"LIWA-{secrets.token_hex(4).upper()}"
+        code = f"RAWI-{secrets.token_hex(4).upper()}"
     cc = CreatorCode(code=code, student_id=student.id, business_id=business.id,
                      collaboration_id=collaboration.id if collaboration else None,
                      commission_percent=commission_percent)
@@ -173,7 +173,7 @@ def create_order(db: Session, business_id: uuid.UUID, customer_name: str, custom
 def whatsapp_url(business: BusinessProfile, order: Order, code: CreatorCode | None) -> str | None:
     if not business.whatsapp_number:
         return None
-    lines = [f"New Liwa order {order.reference}"]
+    lines = [f"New Rawi order {order.reference}"]
     for it in order.items:
         lines.append(f"- {it['qty']} x {it['name']} @ {it['unit_price']} AED")
     lines.append(f"Total: {money(order.total_aed)} AED")

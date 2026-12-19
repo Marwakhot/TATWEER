@@ -1,7 +1,7 @@
 """Visitors on the website: scan a stall's QR to save that producer, and come back to them all year.
 
 A visitor has no account. The first scan or save creates an anonymous PassportHolder and puts its id
-in a signed, httpOnly cookie. The future Liwa Passport app can write to the same tables.
+in a signed, httpOnly cookie. The future Rawi Passport app can write to the same tables.
 
 Stamp means follow (concept §05): scanning a stall records a stamp and follows the business.
 Saving from a storefront without scanning is a "manual" follow and records no stamp."""
@@ -144,7 +144,7 @@ def passport(db: Session, holder: PassportHolder | None) -> dict[str, Any]:
     ids = [b.id for b, _, _ in rows]
     latest = _latest_posts(db, ids)
     return {
-        # For the Liwa Passport app's data page: a stable passport number derived from the holder's id.
+        # For the Rawi Passport app's data page: a stable passport number derived from the holder's id.
         "holder": {"display_name": holder.display_name, "number": str(holder.id.int)[:10],
                    "issued_at": holder.created_at, "home_country": holder.home_country, "photo": holder.photo,
                    "email": holder.email},
