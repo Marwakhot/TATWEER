@@ -189,8 +189,8 @@ function approvalsTable() {
 }
 
 // The character standing on a deck, with the hand that was cut out of the drawing put back in its place.
-const character = (who) => el("span", { class: `og-char ${who}` }, el("img", { class: "og-body", src: `/img/demo/${who}.webp`, alt: "", draggable: "false" }),
-  who === "student" ? null : el("img", { class: "og-hand", src: `/img/demo/${who}-hand.webp`, alt: "", draggable: "false" }));
+const character = (who) => el("span", { class: `og-char ${who}` }, el("img", { class: "og-body", src: `/img/demo/${who}.webp?v=9`, alt: "", draggable: "false" }),
+  who === "student" ? null : el("img", { class: "og-hand", src: `/img/demo/${who}-hand.webp?v=9`, alt: "", draggable: "false" }));
 
 async function approvalsView() {
   const all = approvalsTable();

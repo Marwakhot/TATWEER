@@ -90,11 +90,11 @@ body.portal.biz.org button.og-deck:focus-visible { outline: 0; } .og-deck:focus-
 .og-deck:is(:hover, :focus-visible) .og-pile { transform: translateY(-8px); }
 .og-deck:is(:hover, :focus-visible) .og-pile > i:nth-child(1) { transform: rotate(12deg) translate(18px, 4px); } .og-deck:is(:hover, :focus-visible) .og-pile > i:nth-child(2) { transform: rotate(-9deg) translate(-13px, 4px); }
 /* the characters: heads come out over the top of the tile, like on the demo page */
-.og-char { position: absolute; left: 4%; right: 4%; bottom: 0; aspect-ratio: 729 / 720; overflow: hidden; border-radius: 0 0 var(--cx-r-lg) var(--cx-r-lg); filter: drop-shadow(0 6px 7px rgb(40 20 0 / .2)); }
-.og-char.student { aspect-ratio: 785 / 770; } .og-char.organiser { aspect-ratio: 703 / 712; }
+.og-char { position: absolute; left: 4%; right: 4%; bottom: 0; aspect-ratio: 808 / 738; overflow: hidden; border-radius: 0 0 var(--cx-r-lg) var(--cx-r-lg); filter: drop-shadow(0 6px 7px rgb(40 20 0 / .2)); }
+.og-char.student { aspect-ratio: 587 / 738; } .og-char.organiser { aspect-ratio: 688 / 738; }
 .og-char img { position: absolute; display: block; max-width: none; user-select: none; pointer-events: none; }
-.og-body { left: 0; top: 0; width: 100%; } .og-hand { transition: transform .4s; }
-.og-char.farm .og-hand { left: 79.42%; top: 29.3%; width: 19.2%; transform-origin: 38% 96%; } .og-char.organiser .og-hand { left: 81.65%; top: 45.2%; width: 16.79%; transform-origin: 46% 94%; }
+.og-body { left: 0; top: 0; width: 100%; height: 100%; z-index: 1; } .og-hand { z-index: 0; transition: transform .4s; }
+.og-char.farm .og-hand { left: 81.90%; top: 32.00%; width: 17.08%; height: 26.68%; transform-origin: 45% 66%; } .og-char.organiser .og-hand { left: 79.86%; top: 13.39%; width: 19.37%; height: 50.21%; transform-origin: 42% 83%; }
 .og-deck:is(:hover, :focus-visible) .og-hand { animation: og-wave 1.5s ease-in-out infinite; }
 @keyframes og-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } }
 .k-internship .og-char { left: auto; right: -5%; width: 68%; } .k-internship .og-char.farm { left: -3%; right: auto; width: 70%; }
