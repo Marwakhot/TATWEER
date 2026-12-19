@@ -45,24 +45,27 @@
 
 /* ---------- the three cards ---------- */
 .demo-page .demo-logins { margin: 0; padding: 0; border: 0; text-align: start; }
-/* the cards are as wide as their tiles in the artwork (351 : 362 : 391); on short screens they get narrower so all three fit */
-.who-row { display: grid; grid-template-columns: 351fr 362fr 391fr; gap: clamp(1.2rem, 3.2vw, 2.8rem); align-items: start;
-  width: min(100%, 1080px, calc((100svh - 430px) * 3.2)); min-width: min(100%, 720px); margin: clamp(2.8rem, 6.5vh, 4rem) auto 0; }
+/* one straight-edged block cut in three equal parts by two slants that lean opposite ways */
+.who-row { --row-h: clamp(320px, calc(100svh - 345px), 680px); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; align-items: start;
+  width: calc(100vw - 2 * clamp(.6rem, 2vw, 2rem)); max-width: none; margin-left: 50% !important; translate: -50% 0; margin: clamp(1.4rem, 3.5vh, 2.4rem) auto 0; }
 
 .who { --c: #fff; --lift: 0px; position: relative; display: flex; flex-direction: column; gap: 0; padding: 0; margin: 0; border: 0; background: none;
   color: #fff; font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transform: translateY(var(--lift)); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), opacity .4s ease, filter .4s ease; }
 .who:hover { filter: none; }
-.who-organiser { --c: #ffa805; --c-ink: #1c1305; }
-.who-farm { --c: #0f8d7f; --c-ink: #fff; }
-.who-student { --c: #3286dc; --c-ink: #fff; }
+.who-organiser { --c: #ffa805; --c-ink: #1c1305; z-index: 3; }
+.who-farm { --c: #0f8d7f; --c-ink: #fff; z-index: 2; }
+.who-student { --c: #3286dc; --c-ink: #fff; z-index: 1; }
 
-.who-art { position: relative; display: block; width: 100%; }
-.who-organiser .who-art { aspect-ratio: 703 / 667; }
-.who-farm .who-art { aspect-ratio: 729 / 665; }
-.who-student .who-art { aspect-ratio: 785 / 665; }
+.who-art { position: relative; display: block; width: 100%; height: var(--row-h); container-type: size; }
+.who-organiser .who-art {}
+.who-organiser .who-tile { left: 0.00%; right: -18.69%; clip-path: polygon(0.0% 0.0%, 100.0% 0.0%, 64.7% 100.0%, 0.0% 100.0%); }
+.who-farm .who-art {}
+.who-farm .who-tile { left: -20.44%; right: -14.48%; clip-path: polygon(31.0% 0.0%, 77.8% 0.0%, 100.0% 100.0%, 0.0% 100.0%); }
+.who-student .who-art {}
+.who-student .who-tile { left: -12.72%; right: 0.00%; clip-path: polygon(0.0% 0.0%, 100.0% 0.0%, 100.0% 100.0%, 26.6% 100.0%); }
 
-.who-tile { position: absolute; inset: 0; border-radius: clamp(16px, 2vw, 26px); background-color: var(--c);
+.who-tile { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background-color: var(--c);
   background-image: radial-gradient(110% 80% at 25% 0%, rgb(255 255 255 / .22), transparent 60%),
                     linear-gradient(to top, rgb(0 0 0 / .1), transparent 35%);
   box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), inset 0 -5px 0 rgb(0 0 0 / .1),
@@ -72,20 +75,26 @@
 .who-body, .who-hand { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none;
   filter: drop-shadow(0 6px 7px rgb(40 0 0 / .22)); }
 .who-body { left: 0; width: 100%; transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); transform-origin: 50% 100%; }
-.who-organiser .who-body { top: -6.74%; height: 114.69%; }
-.who-farm .who-body { top: -8.27%; height: 115.04%; }
-.who-student .who-body { top: -13.98%; height: 119.1%; }
-/* the moving hands sit exactly where they were cut out of the body */
-.who-organiser .who-hand { left: 81.65%; top: 41.53%; width: 16.79%; height: 41.98%; transform-origin: 46% 94%; }
-.who-farm .who-hand { left: 79.42%; top: 23.46%; width: 19.2%; height: 29.77%; transform-origin: 38% 96%; }
+.who-organiser .who-body { left: 0.80%; width: 69.92cqh; top: 25.00%; height: 75.00%; }
+.who-farm .who-body { left: -6.94%; width: 82.10cqh; top: 25.00%; height: 75.00%; }
+.who-student .who-body { left: 14.51%; width: 59.64cqh; top: 25.00%; height: 75.00%; }
+/* the moving hands sit where they were cut out, behind the body: the sleeve hides the forearm as the hand lifts */
+.who-hand { z-index: 0; } .who-body { z-index: 1; }
+.who-organiser .who-hand { left: calc(0.80% + 55.84cqh); top: 35.04%; width: 13.54cqh; height: 37.66%; transform-origin: 42% 83%; }
+.who-farm .who-hand { left: calc(-6.94% + 67.24cqh); top: 49.00%; width: 14.02cqh; height: 20.01%; transform-origin: 45% 66%; }
 
-.who-fx { position: absolute; inset: 0; pointer-events: none; }
+.who-fx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .who-fx i { position: absolute; display: block; opacity: 0; }
 
-.who-label { display: grid; gap: .35rem; margin-top: 1.7rem; padding: 0 .2rem; }
-.who-label strong { font-size: clamp(1.4rem, 2vw, 1.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
-.who-label > span { font-size: .84rem; line-height: 1.4; color: rgb(255 255 255 / .82); }
+.who-label { position: absolute; z-index: 3; display: grid; gap: .4rem; margin: 0; padding: 0; background: none; top: 6%; max-width: 80%; }
+/* each label sits at the top of its part; the person stands below it */
+.who-organiser .who-label { right: -4%; max-width: 48%; text-align: right; color: var(--c-ink); }
+.who-student .who-label { right: 4%; max-width: 36%; text-align: right; }
+.who-farm .who-label { right: 22%; top: 5%; max-width: 54%; text-align: right; }
+.who-label strong { font-size: clamp(1.15rem, 1.7vw, 2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.who-label > span { font-size: clamp(.8rem, .9vw, 1.02rem); line-height: 1.4; color: rgb(255 255 255 / .82); }
 .who-label b { font-weight: 700; color: #fff; }
+.who-organiser .who-label > span, .who-organiser .who-label b { color: var(--c-ink); }
 
 /* hover / keyboard focus: the card lifts, its shadow deepens, and the character does its own small thing */
 .who:is(:hover, :focus-visible) { --lift: -8px; }
@@ -98,13 +107,13 @@
 .who-organiser:is(:hover, :focus-visible) .who-body { animation: org-nod 2.2s ease-in-out infinite; }
 .who-organiser:is(:hover, :focus-visible) .who-hand { animation: org-radio 2.2s ease-in-out infinite; }
 @keyframes org-nod { 0%, 100% { transform: none; } 30% { transform: translateY(-1.2%) rotate(-.6deg); } 60% { transform: translateY(-.4%) rotate(.3deg); } }
-@keyframes org-radio { 0%, 100% { transform: none; } 18% { transform: translateY(-9%) rotate(-9deg); } 30%, 62% { transform: translateY(-11%) rotate(-12deg); }
-  36%, 48% { transform: translateY(-11%) rotate(-9deg); } 42%, 54% { transform: translateY(-11%) rotate(-13deg); } 78% { transform: translateY(-3%) rotate(-3deg); } }
-.who-organiser .who-fx i { left: 96%; top: 24%; width: 9%; aspect-ratio: 1; border: 3px solid #fff; border-color: #fff #fff transparent transparent;
+@keyframes org-radio { 0%, 100% { transform: none; } 18% { transform: translateY(-6%) rotate(-9deg); } 30%, 62% { transform: translateY(-7%) rotate(-12deg); }
+  36%, 48% { transform: translateY(-7%) rotate(-9deg); } 42%, 54% { transform: translateY(-7%) rotate(-13deg); } 78% { transform: translateY(-3%) rotate(-3deg); } }
+.who-organiser .who-fx i { left: calc(0.80% + 65.7cqh); top: calc(35.5% - 8.3cqh); width: 8.3cqh; aspect-ratio: 1; border: 3px solid #fff; border-color: #fff #fff transparent transparent;
   border-radius: 50%; transform: rotate(45deg) scale(.4); transform-origin: 0 100%; }
 .who-organiser:is(:hover, :focus-visible) .who-fx i { animation: org-wave 2.2s ease-out infinite; }
-.who-organiser .who-fx i:nth-child(2) { animation-delay: .18s !important; width: 15%; top: 21%; left: 94%; }
-.who-organiser .who-fx i:nth-child(3) { animation-delay: .36s !important; width: 21%; top: 18%; left: 92%; }
+.who-organiser .who-fx i:nth-child(2) { animation-delay: .18s !important; left: calc(0.80% + 64.6cqh); top: calc(35.5% - 13.7cqh); width: 13.7cqh; }
+.who-organiser .who-fx i:nth-child(3) { animation-delay: .36s !important; left: calc(0.80% + 63.6cqh); top: calc(35.5% - 19.0cqh); width: 19.0cqh; }
 @keyframes org-wave { 0%, 22% { opacity: 0; transform: rotate(45deg) scale(.4); } 34% { opacity: 1; } 60%, 100% { opacity: 0; transform: rotate(45deg) scale(1); } }
 
 /* farm: waves hello */
@@ -118,11 +127,12 @@
 /* student: presses the shutter, the flash goes off at the lens */
 .who-student:is(:hover, :focus-visible) .who-body { animation: stu-snap 1.9s ease-in-out infinite; }
 @keyframes stu-snap { 0%, 30%, 100% { transform: none; } 40% { transform: translateY(1.1%) scale(1, .992); } 48% { transform: translateY(-.6%); } 58% { transform: none; } }
-.who-student .who-fx i:nth-child(1) { left: 24.4%; top: 58.7%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+.who-student .who-fx i:nth-child(1) { left: calc(14.51% + 9.33cqh); top: 73.0%; width: 15.9cqh; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
   background: radial-gradient(circle, #fff 0 18%, rgb(255 255 255 / .85) 30%, rgb(255 255 255 / 0) 68%); }
-.who-student .who-fx i:nth-child(2) { left: 24.4%; top: 58.7%; width: 40%; aspect-ratio: 1; translate: -50% -50%; background: #fff;
+.who-student .who-fx i:nth-child(2) { left: calc(14.51% + 9.33cqh); top: 73.0%; width: 24.6cqh; aspect-ratio: 1; translate: -50% -50%; background: #fff;
   clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); }
-.who-student .who-fx i:nth-child(3) { inset: 0; border-radius: clamp(16px, 2vw, 26px); background: #fff; }
+.who-student .who-fx i:nth-child(3) { top: 0; bottom: 0; left: -12.72%; right: 0%; background: #fff;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 26.6% 100%); }
 .who-student:is(:hover, :focus-visible) .who-fx i:nth-child(1) { animation: stu-flash 1.9s ease-out infinite; }
 .who-student:is(:hover, :focus-visible) .who-fx i:nth-child(2) { animation: stu-star 1.9s ease-out infinite; }
 .who-student:is(:hover, :focus-visible) .who-fx i:nth-child(3) { animation: stu-wash 1.9s ease-out infinite; }
@@ -193,6 +203,11 @@
 @media (max-width: 860px) {
   .demo-page .hero.demo { padding: 1.4rem 1.1rem 7rem; justify-content: flex-start; }
   .who-row { grid-template-columns: minmax(0, 1fr); width: min(100%, 360px); min-width: 0; gap: 3.6rem; margin-top: 3.2rem; }
+  .who-tile, .who-student .who-fx i:nth-child(3) { left: 0 !important; right: 0 !important; clip-path: none !important; border-radius: 22px; }
+  .who-row { --row-h: 340px; }
+  .who-row { margin-left: auto !important; translate: none; }
+  .who-label { text-align: left !important; }
+  .who-farm .who-label { left: 6%; right: auto; max-width: 88%; }
   .demo-foot { bottom: 1rem; }
 }
 
