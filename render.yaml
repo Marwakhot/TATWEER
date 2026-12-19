@@ -1,5 +1,5 @@
 # Render Blueprint: one Docker web service that serves both the API and the pages in /web.
-# The database lives on Supabase (see README, "Set it up"). In Render: New > Blueprint > pick this repo.
+# The database lives on Supabase (see docs/TECHNICAL.md, "Set it up"). In Render: New > Blueprint > pick this repo.
 services:
   - type: web
     name: liwa
@@ -15,7 +15,7 @@ services:
     dockerCommand: sh docker/render-start.sh
     envVars:
       - key: DATABASE_URL
-        sync: false       # Render asks for it: the Supabase session-pooler URL, as in the README
+        sync: false       # Render asks for it: the Supabase session-pooler URL, as in docs/TECHNICAL.md
       - key: JWT_SECRET
         generateValue: true
       - key: QR_STEP_SECONDS
