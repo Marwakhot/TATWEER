@@ -1,7 +1,13 @@
 <p align="center"><img src="web/img/rawi-logo.svg" alt="Rawi" width="260"></p>
 <p align="center"><em>From visitors to opportunity</em></p>
 
-<h3 align="center"><a href="https://liwa-sui3.onrender.com/">▶ Open the live website</a></h3>
+<h3 align="center">
+  <a href="https://liwa-sui3.onrender.com/">▶ Open the website</a>
+  &nbsp;·&nbsp;
+  <a href="https://app-tatweer.vercel.app/">📱 Open the visitor app</a>
+</h3>
+
+<p align="center">The <b>website</b> is for organisers, local businesses and students.<br>The <b>visitor app</b> is the festival passport, designed for phones.</p>
 
 **Rawi** (راوي, Arabic for "storyteller") turns festival visitors into lasting income for the people of Al Dhafra. It connects the Liwa Festival's visitors with local farms and family businesses, and pays young people to tell their stories.
 
@@ -18,26 +24,35 @@ A festival brings crowds for a few days. When it ends, local businesses lose tou
 
 ## Try it in two minutes
 
-Open **https://liwa-sui3.onrender.com/** and click a card. No sign-up or password is needed. If the site has been idle, the first load can take about a minute.
+No sign-up or password is needed for either demo. If they have been idle, the first load can take about a minute.
+
+**1. The website:** open **https://liwa-sui3.onrender.com/** and click a card.
 
 | Try this | What to look at |
 |---|---|
 | **Organiser** card | The festival dashboard, then **Approvals** |
 | **Local business** card | The stall's live QR code, then **Gigs & internships** |
 | **Student** card | **Explore** for paid work, then **My work** for codes and earnings |
-| [Visitor with a passport](https://liwa-sui3.onrender.com/demo/passport) | The events calendar with a 15% discount from 7 stamps |
 | [Certificate check](https://liwa-sui3.onrender.com/verify/LIWA-DEMO-CERT) | A student's volunteering certificate, verified online |
+
+**2. The visitor app:** open **https://app-tatweer.vercel.app/** and tap **Try a demo as a visitor**. You get a passport that already has stamps, so you can see the rewards, book an event and browse the shops.
 
 All people, businesses and figures in the demo are fictional.
 
 ## Features
 
-### 🧭 Visitors: no account needed
+### 🧭 Visitors: the passport app
+
+Available at **https://app-tatweer.vercel.app/**. The calendar and storefronts are also on the website, with no account needed.
 
 - **Digital passport.** Scan a stall's QR code to collect a stamp and follow the business.
 - **Rewards.** More stamps unlock higher levels, with up to 25% off event bookings. Hosts can add their own offers.
 - **Year-round calendar.** Find and book farm visits, tours and workshops after the festival ends.
 - **Online storefronts.** Read a business's story, browse its products and place an order.
+- **Map.** See where the businesses are.
+- **Abud, the camel helper.** Ask in chat to find events, book tickets or order from a shop.
+
+<p align="center"><img src="docs/images/visitor-app.jpg" alt="The visitor app, showing a Rawi passport with 7 stamps" width="260"></p>
 
 ![The events calendar](docs/images/calendar.jpg)
 
