@@ -21,9 +21,24 @@ const Rawi = (() => {
     return fetch(path, { method, headers, body: payload, credentials: "same-origin" });
   }
 
-  async function refresh() {
+  // One refresh at a time: requests that expire together share it. Each refresh token works once, and the server
+  // ends the session when one is used twice.
+  let refreshing = null;
+  const refresh = () => (refreshing ??= doRefresh().finally(() => { refreshing = null; }));
+
+  let inPortal = false;   // boot() let someone in
+  let retryAt = 0;        // after a failed refresh that isn't a "no" (rate limit, server asleep), wait before asking again
+
+  async function doRefresh() {
+    if (Date.now() < retryAt) return false;
     const r = await fetch("/api/v1/auth/refresh", { method: "POST", credentials: "same-origin" });
-    if (!r.ok) { accessToken = null; me = null; hint(false); return false; }
+    if (r.status === 401 || r.status === 403) {
+      accessToken = null; me = null; hint(false);
+      // The session is over. Leave the portal, so its timers don't keep asking and use up the refresh limit.
+      if (inPortal) { inPortal = false; retryAt = Infinity; location.href = "/#login"; }
+      return false;
+    }
+    if (!r.ok) { retryAt = Date.now() + 30000; return false; }
     const data = await r.json();
     accessToken = data.access_token; me = data.user; hint(true);
     return true;
@@ -64,6 +79,7 @@ const Rawi = (() => {
   async function boot(role) {
     if (!accessToken && !(await refresh())) { location.href = "/"; return null; }
     if (role && me.role !== role) { location.href = "/"; return null; }
+    inPortal = true;
     return me;
   }
 
